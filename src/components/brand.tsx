@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Cpu, Loader2, Inbox } from "lucide-react";
+import { Loader2, Inbox } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -10,8 +10,8 @@ export function Logo({ light = false, className }: { light?: boolean; className?
       className={cn("flex items-center gap-2.5", className)}
       aria-label="Eng Mousa الرئيسية"
     >
-      <span className="grid size-10 place-items-center rounded-xl bg-brand-gradient text-primary-foreground shadow-soft">
-        <Cpu className="size-5" />
+      <span className="grid size-10 place-items-center overflow-hidden rounded-xl bg-brand-gradient shadow-soft">
+        <img src="/logo.png" alt="Eng Mousa Logo" className="size-full object-cover" />
       </span>
       <span className="leading-tight">
         <span
