@@ -1,0 +1,117 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, BookCheck, ClipboardCheck, Percent } from "lucide-react";
+import { Empty, Loading, PageTitle } from "@/components/brand";
+import { Card } from "@/components/forms";
+import { supabase } from "@/integrations/supabase/client";
+import { useMe } from "@/hooks/use-me";
+import { percent } from "@/lib/identity";
+
+export const Route = createFileRoute("/_authenticated/app/results")({ component: Results });
+
+const STATUS: Record<string, string> = {
+  in_progress: "جاري",
+  submitted: "تم التسليم",
+  expired: "انتهى الوقت",
+};
+
+function Results() {
+  const { data: me } = useMe();
+  const q = useQuery({
+    queryKey: ["my-results", me?.id],
+    enabled: !!me,
+    queryFn: async () => {
+      const [att, prog] = await Promise.all([
+        supabase
+          .from("assessment_attempts")
+          .select("*, assessments(title, passing_score)")
+          .eq("student_id", me!.id)
+          .order("started_at", { ascending: false }),
+        supabase.from("student_progress").select("status").eq("student_id", me!.id),
+      ]);
+      return { att: att.data ?? [], prog: prog.data ?? [] };
+    },
+  });
+  if (q.isLoading || !q.data) return <Loading />;
+  const { att, prog } = q.data;
+  const graded = att.filter(
+    (a) => a.status !== "in_progress" && a.grading_status !== "needs_review",
+  );
+  const avg = graded.length
+    ? Math.round(graded.reduce((s, a) => s + percent(a.score, a.max_score), 0) / graded.length)
+    : 0;
+  return (
+    <div>
+      <PageTitle title="نتايجي ومستوايا" sub="كل محاولاتك ودرجاتك في مكان واحد." />
+      <div className="mb-6 grid grid-cols-3 gap-3">
+        {[
+          {
+            l: "دروس خلصتها",
+            v: prog.filter((p) => p.status === "completed").length,
+            i: BookCheck,
+          },
+          {
+            l: "اختبارات",
+            v: att.filter((a) => a.status !== "in_progress").length,
+            i: ClipboardCheck,
+          },
+          { l: "متوسط درجاتك", v: `${avg}%`, i: Percent },
+        ].map((s) => (
+          <Card key={s.l} className="p-4 text-center">
+            <s.i className="mx-auto size-6 text-primary" />
+            <p className="mt-2 text-2xl font-black text-navy">{s.v}</p>
+            <p className="text-xs font-bold text-muted-foreground">{s.l}</p>
+          </Card>
+        ))}
+      </div>
+      {att.length === 0 ? (
+        <Empty title="لسه مفيش نتايج" hint="ادخل أي اختبار ونتيجتك هتظهر هنا." />
+      ) : (
+        <ul className="space-y-2">
+          {att.map((a: any) => (
+            <li key={a.id}>
+              {a.status === "in_progress" ? (
+                <Link
+                  to="/app/assessment/$assessmentId"
+                  params={{ assessmentId: a.assessment_id }}
+                  className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card p-4 shadow-soft"
+                >
+                  <Row a={a} />
+                </Link>
+              ) : (
+                <Link
+                  to="/app/attempt/$attemptId"
+                  params={{ attemptId: a.id }}
+                  className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card p-4 shadow-soft"
+                >
+                  <Row a={a} />
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Row({ a }: { a: any }) {
+  return (
+    <>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-bold text-navy">{a.assessments?.title}</p>
+        <p className="text-xs text-muted-foreground">
+          {STATUS[a.status]} · {new Date(a.started_at).toLocaleDateString("ar-EG")}
+        </p>
+      </div>
+      <span className="font-black text-primary">
+        {a.status === "in_progress"
+          ? ""
+          : a.grading_status === "needs_review"
+            ? "قيد التصحيح"
+            : `${percent(a.score, a.max_score)}%`}
+      </span>
+      <ArrowLeft className="size-4 text-muted-foreground" />
+    </>
+  );
+}

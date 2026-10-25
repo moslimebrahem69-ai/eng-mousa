@@ -1,0 +1,110 @@
+import { Link } from "@tanstack/react-router";
+import { Cpu, Loader2, Inbox } from "lucide-react";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+export function Logo({ light = false, className }: { light?: boolean; className?: string }) {
+  return (
+    <Link
+      to="/"
+      className={cn("flex items-center gap-2.5", className)}
+      aria-label="Eng Mousa الرئيسية"
+    >
+      <span className="grid size-10 place-items-center rounded-xl bg-brand-gradient text-primary-foreground shadow-soft">
+        <Cpu className="size-5" />
+      </span>
+      <span className="leading-tight">
+        <span
+          className={cn("block text-base font-black", light ? "text-navy-foreground" : "text-navy")}
+          dir="ltr"
+        >
+          Eng Mousa
+        </span>
+        <span
+          className={cn(
+            "block text-[11px] font-semibold",
+            light ? "text-navy-foreground/70" : "text-muted-foreground",
+          )}
+        >
+          م. موسى بخيت
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+export function Loading({ label = "جاري التحميل..." }: { label?: string }) {
+  return (
+    <div
+      className="flex flex-col items-center justify-center gap-3 py-16 text-muted-foreground"
+      role="status"
+    >
+      <Loader2 className="size-7 animate-spin text-primary" />
+      <span className="text-sm font-semibold">{label}</span>
+    </div>
+  );
+}
+
+export function Empty({
+  title,
+  hint,
+  icon,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  icon?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center rounded-3xl border border-dashed bg-card px-6 py-12 text-center">
+      <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-accent text-primary">
+        {icon ?? <Inbox className="size-6" />}
+      </div>
+      <h3 className="text-lg font-bold text-navy">{title}</h3>
+      {hint && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{hint}</p>}
+      {children && <div className="mt-5">{children}</div>}
+    </div>
+  );
+}
+
+export function PageTitle({
+  title,
+  sub,
+  action,
+}: {
+  title: string;
+  sub?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-rise">
+      <div>
+        <h1 className="text-2xl font-black text-navy md:text-3xl">{title}</h1>
+        {sub && <p className="mt-1 text-muted-foreground">{sub}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function StatusPill({
+  on,
+  onLabel = "منشور",
+  offLabel = "مسودة",
+}: {
+  on: boolean;
+  onLabel?: string;
+  offLabel?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold",
+        on ? "bg-success/15 text-success" : "bg-muted text-muted-foreground",
+      )}
+    >
+      {on ? onLabel : offLabel}
+    </span>
+  );
+}
