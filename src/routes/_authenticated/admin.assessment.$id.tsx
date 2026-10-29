@@ -1,8 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable no-useless-escape */
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowRight, Plus, Trash2, Eye } from "lucide-react";
+import { ArrowRight, Plus, Trash2, Eye, Wand2, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,6 +28,9 @@ const QTYPES: Record<string, string> = {
 function AssessmentEditor() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
+  const [fastModeText, setFastModeText] = useState("");
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const q = useQuery({
     queryKey: ["admin-asm", id],
     queryFn: async () => {
@@ -35,10 +41,13 @@ function AssessmentEditor() {
       return { a: a.data!, qs: qs.data ?? [] };
     },
   });
+
   const [s, setS] = useState<any>(null);
+
   useEffect(() => {
     if (q.data) setS(q.data.a);
   }, [q.data]);
+
   if (q.isLoading || !q.data || !s) return <Loading />;
 
   const save = async () => {
@@ -63,6 +72,7 @@ function AssessmentEditor() {
       q.refetch();
     }
   };
+
   const addQ = async (t: string) => {
     const { error } = await supabase.from("questions").insert({
       assessment_id: id,
@@ -75,41 +85,147 @@ function AssessmentEditor() {
     if (error) toast.error(error.message);
     else q.refetch();
   };
+
+  const processFastText = async () => {
+    if (!fastModeText.trim()) return toast.error("أدخل النص أولاً!");
+    setIsProcessing(true);
+
+    try {
+      const rawBlocks = fastModeText.split(/\n(?=\s*\.?\d+[\s\-\.\)])/g).filter((b) => b.trim());
+      const blocks =
+        rawBlocks.length > 0 ? rawBlocks : fastModeText.split(/\n\s*\n/).filter((b) => b.trim());
+
+      const newQuestions = [];
+      let sortOrderStart = q.data.qs.length + 1;
+
+      for (const block of blocks) {
+        const lines = block
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (lines.length < 2) continue;
+
+        const firstLine = lines[0] || "";
+        const questionText = firstLine.replace(/^(\.?\d+[\.\-)]|س\d*[:\.-])\s*/, "").trim();
+
+        const options: string[] = [];
+        let correctAnswer = "";
+
+        for (let i = 1; i < lines.length; i++) {
+          const line = lines[i] || "";
+
+          if (/^(الإجابة|الاجابة|الحل):/i.test(line)) {
+            const rawAns = line.replace(/^(الإجابة|الاجابة|الحل):\s*/i, "").trim();
+            correctAnswer = rawAns;
+          } else {
+            const cleanedOpt = line.replace(/^[أبجدهـو}{\(\)\.\-\s]+/, "").trim();
+            if (cleanedOpt) {
+              options.push(cleanedOpt);
+            }
+          }
+        }
+
+        let finalCorrect = "";
+        if (/^[أبجدهـو]$/.test(correctAnswer)) {
+          const arabicLetters = ["أ", "ب", "ج", "د", "هـ", "و"];
+          const idx = arabicLetters.indexOf(correctAnswer);
+          if (idx !== -1 && options[idx]) {
+            finalCorrect = options[idx] || "";
+          }
+        } else {
+          const matched = options.find(
+            (o) => o.includes(correctAnswer) || correctAnswer.includes(o),
+          );
+          finalCorrect = matched || correctAnswer || "";
+        }
+
+        if (!finalCorrect && options.length > 0) {
+          finalCorrect = options[0] || "";
+        }
+
+        if (questionText && options.length > 0) {
+          newQuestions.push({
+            assessment_id: id,
+            question_type: "mcq",
+            question_text: questionText,
+            options: options,
+            correct_answer: finalCorrect,
+            sort_order: sortOrderStart++,
+            max_marks: 1,
+          });
+        }
+      }
+
+      if (newQuestions.length === 0) {
+        toast.error("لم يتم التعرف على الأسئلة. تأكد من وجود خيارات لكل سؤال.");
+        setIsProcessing(false);
+        return;
+      }
+
+      const { error } = await supabase.from("questions").insert(newQuestions);
+      if (error) throw error;
+
+      toast.success(`تم استيراد ${newQuestions.length} سؤال بنجاح وترتيبهم بدقة!`);
+      setFastModeText("");
+      q.refetch();
+    } catch (err: any) {
+      toast.error(err.message || "حدث خطأ أثناء المعالجة");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   const total = q.data.qs.reduce((x, y) => x + Number(y.max_marks), 0);
   const toLocal = (v: string | null) => (v ? new Date(v).toISOString().slice(0, 16) : "");
 
   return (
-    <div className="max-w-3xl">
-      <Link
-        to="/admin/assessments"
-        className="mb-3 inline-flex items-center gap-1 text-sm font-bold text-primary"
-      >
-        <ArrowRight className="size-4" /> الاختبارات
-      </Link>
-      <PageTitle
-        title="إعداد الاختبار"
-        sub={`${q.data.qs.length} سؤال · ${total} درجة`}
-        action={
-          <Button asChild variant="outline">
+    <div className="max-w-4xl mx-auto space-y-6">
+      <div className="flex justify-between items-center bg-card p-4 rounded-2xl shadow-sm border border-border">
+        <Link
+          to="/admin/assessments"
+          className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-primary transition-colors"
+        >
+          <ArrowRight className="size-4" /> العودة للاختبارات
+        </Link>
+        <div className="flex gap-2">
+          <Button
+            onClick={save}
+            className="rounded-xl font-bold bg-primary text-primary-foreground shadow-lift"
+          >
+            حفظ الإعدادات
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            className="rounded-xl font-bold border-primary text-primary"
+          >
             <Link to="/app/assessment/$assessmentId" params={{ assessmentId: id }}>
-              <Eye /> معاينة
+              <Eye className="mr-2 size-4" /> معاينة كطالب
             </Link>
           </Button>
-        }
-      />
-      <Card className="space-y-4">
-        <Field label="العنوان">
-          <Input value={s.title} onChange={(e) => setS({ ...s, title: e.target.value })} />
+        </div>
+      </div>
+
+      <PageTitle title="إعداد الاختبار" sub={`${q.data.qs.length} سؤال · ${total} درجة`} />
+
+      <Card className="space-y-5 p-6 rounded-3xl border-border shadow-soft">
+        <Field label="عنوان الاختبار">
+          <Input
+            className="text-lg font-bold"
+            value={s.title}
+            onChange={(e) => setS({ ...s, title: e.target.value })}
+          />
         </Field>
-        <Field label="التعليمات">
+        <Field label="تعليمات للطلاب (اختياري)">
           <Textarea
             rows={3}
             value={s.instructions ?? ""}
             onChange={(e) => setS({ ...s, instructions: e.target.value })}
           />
         </Field>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <Field label="الوقت (دقائق)" hint="فاضي = مفتوح">
+
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <Field label="الوقت (بالدقائق)" hint="اتركه فارغاً ليصبح بدون وقت">
             <Input
               type="number"
               min={1}
@@ -119,7 +235,7 @@ function AssessmentEditor() {
               }
             />
           </Field>
-          <Field label="درجة النجاح %">
+          <Field label="درجة النجاح (%)">
             <Input
               type="number"
               min={0}
@@ -136,7 +252,20 @@ function AssessmentEditor() {
               onChange={(e) => setS({ ...s, max_attempts: e.target.value })}
             />
           </Field>
-          <Field label="متاح من">
+          <Field label="ظهور النتيجة للطالب">
+            <NativeSelect
+              value={s.show_results}
+              onChange={(e) => setS({ ...s, show_results: e.target.value })}
+            >
+              <option value="immediate">تلقائي فور الانتهاء</option>
+              <option value="after_grading">بعد المراجعة والاعتماد</option>
+              <option value="hidden">مخفية (للمدرس فقط)</option>
+            </NativeSelect>
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/30 p-4 rounded-2xl">
+          <Field label="تاريخ بداية الاختبار (متاح من)">
             <Input
               type="datetime-local"
               value={toLocal(s.available_from)}
@@ -148,7 +277,7 @@ function AssessmentEditor() {
               }
             />
           </Field>
-          <Field label="متاح حتى">
+          <Field label="تاريخ نهاية الاختبار (متاح حتى)">
             <Input
               type="datetime-local"
               value={toLocal(s.available_until)}
@@ -160,61 +289,99 @@ function AssessmentEditor() {
               }
             />
           </Field>
-          <Field label="ظهور النتيجة">
-            <NativeSelect
-              value={s.show_results}
-              onChange={(e) => setS({ ...s, show_results: e.target.value })}
-            >
-              <option value="immediate">فوراً</option>
-              <option value="after_grading">بعد التصحيح</option>
-              <option value="hidden">مخفية</option>
-            </NativeSelect>
-          </Field>
         </div>
-        <div className="flex flex-wrap gap-6">
-          <label className="flex items-center gap-2 font-bold">
-            إظهار الإجابات الصحيحة{" "}
+
+        <div className="flex flex-wrap gap-8 py-2">
+          <label className="flex items-center gap-3 font-bold text-foreground cursor-pointer">
             <Switch
               checked={s.show_explanations}
               onCheckedChange={(v) => setS({ ...s, show_explanations: v })}
             />
+            إظهار الإجابات الصحيحة للطالب بعد الحل
           </label>
-          <label className="flex items-center gap-2 font-bold">
-            منشور{" "}
+          <label className="flex items-center gap-3 font-bold text-foreground cursor-pointer">
             <Switch
               checked={s.is_published}
               onCheckedChange={(v) => setS({ ...s, is_published: v })}
             />
+            نشر الاختبار (مرئي للطلاب)
           </label>
         </div>
-        <div className="flex gap-2">
-          <Button onClick={save}>حفظ الإعدادات</Button>
+      </Card>
+
+      <Card className="p-6 rounded-3xl border-2 border-primary/20 bg-primary/5 shadow-soft">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 bg-primary text-primary-foreground rounded-xl shadow-lg">
+            <Wand2 className="size-6" />
+          </div>
+          <div>
+            <h2 className="text-xl font-black text-foreground">
+              المُعالج السريع للأسئلة (نسخ ولصق من الوورد مباشرة)
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              انسخ الأسئلة من الوورد والصقها هنا، وسيقوم النظام بتوزيعها كإختبار إلكتروني مرتب بدقة.
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-card border border-border p-4 rounded-2xl mb-4 text-sm text-muted-foreground">
+          <strong>مثال التنسيق المدعوم:</strong>
+          <br />
+          .1 أي من التقنيات التالية تسمح للأجهزة بالاتصال؟
+          <br />
+          أ) AI
+          <br />
+          ب) IoT
+          <br />
+          الإجابة: ب
+        </div>
+
+        <Textarea
+          rows={10}
+          placeholder="الصق الأسئلة هنا..."
+          className="text-base leading-relaxed bg-card rounded-2xl border-border font-mono"
+          value={fastModeText}
+          onChange={(e) => setFastModeText(e.target.value)}
+        />
+
+        <div className="mt-4 flex justify-end">
           <Button
-            variant="ghost"
-            className="text-destructive"
-            onClick={async () => {
-              if (confirm("حذف الاختبار وكل محاولاته؟")) {
-                await supabase.from("assessments").delete().eq("id", id);
-                navigate({ to: "/admin/assessments" });
-              }
-            }}
+            onClick={processFastText}
+            disabled={isProcessing}
+            className="bg-primary hover:bg-primary/90 rounded-xl font-bold px-8 shadow-lift"
           >
-            <Trash2 /> حذف
+            {isProcessing ? (
+              <RefreshCcw className="mr-2 animate-spin" />
+            ) : (
+              <Wand2 className="mr-2" />
+            )}
+            تحويل الأسئلة وإضافتها للاختبار
           </Button>
         </div>
       </Card>
 
-      <h2 className="mb-3 mt-8 text-xl font-black text-navy">الأسئلة</h2>
-      <div className="space-y-3">
+      <div className="flex items-center justify-between mt-12 mb-4">
+        <h2 className="text-2xl font-black text-foreground">
+          الأسئلة الحالية ({q.data.qs.length})
+        </h2>
+        <div className="flex gap-2">
+          {Object.entries(QTYPES).map(([k, v]) => (
+            <Button
+              key={k}
+              variant="outline"
+              size="sm"
+              onClick={() => addQ(k)}
+              className="rounded-xl border-border font-bold"
+            >
+              <Plus className="mr-1 size-4" /> {v}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-4">
         {q.data.qs.map((x, i) => (
           <QuestionEditor key={x.id} q={x} n={i + 1} onChange={() => q.refetch()} />
-        ))}
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {Object.entries(QTYPES).map(([k, v]) => (
-          <Button key={k} variant="secondary" onClick={() => addQ(k)}>
-            <Plus /> {v}
-          </Button>
         ))}
       </div>
     </div>
@@ -226,7 +393,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
   const save = async () => {
     const opts = x.options.map((o: string) => o.trim()).filter(Boolean);
     if (x.question_type === "mcq" && !opts.includes(x.correct_answer))
-      return toast.error("اختار الإجابة الصحيحة من الاختيارات");
+      return toast.error("اختار الإجابة الصحيحة من الاختيارات المكتوبة بالأسفل");
     const { error } = await supabase
       .from("questions")
       .update({
@@ -239,47 +406,56 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
       .eq("id", q.id);
     if (error) toast.error(error.message);
     else {
-      toast.success(`تم حفظ سؤال ${n}`);
+      toast.success(`تم حفظ تعديلات السؤال`);
       onChange();
     }
   };
   return (
-    <Card className="space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-black text-primary">
+    <Card className="p-5 rounded-2xl border border-border shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+      <div className="absolute top-0 right-0 w-1.5 h-full bg-primary/40 group-hover:bg-primary transition-colors" />
+      <div className="flex items-start justify-between mb-4">
+        <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-foreground text-sm font-bold">
           سؤال {n} · {QTYPES[q.question_type]}
         </span>
         <Button
-          size="icon"
-          variant="ghost"
-          aria-label="حذف السؤال"
+          size="sm"
+          variant="destructive"
+          className="rounded-lg opacity-80 hover:opacity-100"
           onClick={async () => {
-            await supabase.from("questions").delete().eq("id", q.id);
-            onChange();
+            if (confirm("متأكد من حذف هذا السؤال؟")) {
+              await supabase.from("questions").delete().eq("id", q.id);
+              onChange();
+            }
           }}
         >
-          <Trash2 className="text-destructive" />
+          <Trash2 className="size-4" />
         </Button>
       </div>
+
       <Textarea
         rows={2}
+        className="font-bold text-lg mb-4 rounded-xl border-border bg-card"
         value={x.question_text}
         onChange={(e) => setX({ ...x, question_text: e.target.value })}
-        aria-label="نص السؤال"
+        placeholder="اكتب نص السؤال هنا..."
       />
+
       {x.question_type === "mcq" && (
-        <div className="space-y-2">
+        <div className="space-y-3 bg-muted/20 p-4 rounded-2xl border border-border/50">
+          <p className="text-sm font-bold text-muted-foreground mb-2">
+            الاختيارات (علم على الإجابة الصحيحة):
+          </p>
           {x.options.map((o: string, k: number) => (
-            <div key={k} className="flex items-center gap-2">
+            <div key={k} className="flex items-center gap-3">
               <input
                 type="radio"
                 name={`c-${q.id}`}
-                className="size-5 accent-primary"
+                className="size-5 accent-primary cursor-pointer"
                 checked={x.correct_answer === o}
                 onChange={() => setX({ ...x, correct_answer: o })}
-                aria-label="الإجابة الصحيحة"
               />
               <Input
+                className={`rounded-xl ${x.correct_answer === o ? "border-primary border-2 bg-primary/5" : "border-border"}`}
                 value={o}
                 onChange={(e) => {
                   const opts = [...x.options];
@@ -295,26 +471,29 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
               <Button
                 size="icon"
                 variant="ghost"
+                className="text-destructive hover:bg-destructive/10 rounded-xl"
                 onClick={() =>
                   setX({ ...x, options: x.options.filter((_: any, j: number) => j !== k) })
                 }
-                aria-label="حذف الاختيار"
               >
-                <Trash2 />
+                <Trash2 className="size-4" />
               </Button>
             </div>
           ))}
           <Button
             size="sm"
-            variant="ghost"
+            variant="secondary"
+            className="rounded-xl mt-2 font-bold"
             onClick={() => setX({ ...x, options: [...x.options, ""] })}
           >
-            <Plus /> اختيار
+            <Plus className="mr-1 size-4" /> إضافة اختيار
           </Button>
         </div>
       )}
+
       {x.question_type === "true_false" && (
         <NativeSelect
+          className="mb-4 rounded-xl font-bold"
           value={x.correct_answer ?? "صح"}
           onChange={(e) => setX({ ...x, correct_answer: e.target.value })}
         >
@@ -322,37 +501,47 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
           <option>غلط</option>
         </NativeSelect>
       )}
+
       {x.question_type === "short_answer" && (
-        <Field
-          label="الإجابة النموذجية"
-          hint="بتتصحح تلقائياً لو الإجابة مطابقة. سيبها فاضية للتصحيح اليدوي."
-        >
+        <Field label="الإجابة النموذجية" hint="المنصة هتصحح بناءً على الكلمة دي.">
           <Input
+            className="mb-4 rounded-xl font-bold border-primary"
             value={x.correct_answer ?? ""}
             onChange={(e) => setX({ ...x, correct_answer: e.target.value })}
           />
         </Field>
       )}
-      <div className="grid grid-cols-[120px_1fr] gap-3">
-        <Field label="الدرجة">
+
+      <div className="grid grid-cols-[100px_1fr] gap-4 mt-4 bg-muted/30 p-4 rounded-2xl border border-border/50">
+        <Field label="درجة السؤال">
           <Input
             type="number"
             min={0}
             step="0.5"
+            className="rounded-xl font-bold"
             value={x.max_marks}
             onChange={(e) => setX({ ...x, max_marks: e.target.value })}
           />
         </Field>
-        <Field label="شرح بعد الإجابة (اختياري)">
+        <Field label="شرح الإجابة للطالب (اختياري)">
           <Input
+            className="rounded-xl"
+            placeholder="يظهر للطالب بعد انتهاء الامتحان..."
             value={x.explanation ?? ""}
             onChange={(e) => setX({ ...x, explanation: e.target.value })}
           />
         </Field>
       </div>
-      <Button size="sm" onClick={save}>
-        حفظ السؤال
-      </Button>
+
+      <div className="mt-4 flex justify-end">
+        <Button
+          size="sm"
+          onClick={save}
+          className="rounded-xl bg-primary text-primary-foreground font-bold px-6"
+        >
+          حفظ تعديلات السؤال
+        </Button>
+      </div>
     </Card>
   );
 }

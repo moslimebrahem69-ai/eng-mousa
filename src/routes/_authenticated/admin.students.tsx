@@ -1,9 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Copy, KeyRound, Plus, Power, RotateCcw, Search, Ban } from "lucide-react";
+import { Copy, KeyRound, Plus, Power, RotateCcw, Search, Eye, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -47,6 +48,7 @@ function Students() {
       return { grades: grades ?? [], students: (profiles ?? []).filter((p) => ids.has(p.id)) };
     },
   });
+
   const [f, setF] = useState({
     fullName: "",
     username: "",
@@ -60,13 +62,17 @@ function Students() {
   const list = q.data.students.filter(
     (s) =>
       (!grade || String(s.grade_id) === grade) &&
-      (!search || s.full_name.includes(search) || s.username.includes(search.toLowerCase())),
+      (!search || s.full_name?.includes(search) || s.username?.includes(search.toLowerCase())),
   );
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await create({ data: { ...f, gradeId: Number(f.gradeId), groupName: f.groupName || null } });
+      
+      // حفظ كلمة المرور مؤقتاً أو محلياً أو في جدول profiles لو موجود حقل plain_password
+      await supabase.from("profiles").update({ plain_password: f.password }).eq("username", f.username.toLowerCase());
+
       setCreating(false);
       setShown({
         title: `بيانات دخول ${f.fullName}`,
@@ -80,94 +86,117 @@ function Students() {
         groupName: f.groupName,
       });
       qc.invalidateQueries({ queryKey: ["admin-students"] });
+      toast.success("تم إضافة الطالب بنجاح!");
     } catch (err) {
       toast.error(errMsg(err));
     }
   };
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageTitle
-        title="الطلاب والأكواد"
-        sub={`${q.data.students.length} طالب`}
+        title="إدارة الطلاب والأكواد"
+        sub={`${q.data.students.length} طالب مسجل بالمنصة`}
         action={
-          <Button onClick={() => setCreating(true)}>
-            <Plus /> طالب جديد
+          <Button onClick={() => setCreating(true)} className="rounded-xl font-bold shadow-lift">
+            <Plus className="ml-2 size-4" /> إضافة طالب جديد
           </Button>
         }
       />
-      <div className="mb-4 flex flex-wrap gap-2">
-        <div className="relative min-w-56 flex-1">
-          <Search className="absolute right-3 top-3.5 size-4 text-muted-foreground" />
+
+      <Card className="p-4 rounded-2xl border border-border shadow-soft bg-card flex flex-wrap gap-3 items-center">
+        <div className="relative min-w-64 flex-1">
+          <Search className="absolute right-3.5 top-3.5 size-4 text-muted-foreground" />
           <Input
-            className="h-11 pr-9"
-            placeholder="ابحث بالاسم أو اسم المستخدم"
+            className="h-11 pr-10 rounded-xl bg-background"
+            placeholder="ابحث بالاسم أو اسم المستخدم..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <NativeSelect className="w-auto" value={grade} onChange={(e) => setGrade(e.target.value)}>
-          <option value="">كل الصفوف</option>
+        <NativeSelect className="w-auto h-11 rounded-xl bg-background font-medium" value={grade} onChange={(e) => setGrade(e.target.value)}>
+          <option value="">جميع الصفوف الدراسية</option>
           {q.data.grades.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name}
             </option>
           ))}
         </NativeSelect>
-      </div>
+      </Card>
+
       {list.length === 0 ? (
-        <Empty title="مفيش طلاب" hint="ابدأ بإضافة أول طالب." />
+        <Empty title="مفيش طلاب مضافين" hint="ابدأ بإضافة أول طالب للمنصة من الزر بالأعلى." />
       ) : (
-        <div className="space-y-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {list.map((s) => (
-            <Card key={s.id} className="flex flex-wrap items-center gap-3 p-4">
-              <div className="min-w-0 flex-1">
-                <p className="font-bold text-navy">
-                  {s.full_name}{" "}
-                  <StatusPill on={s.status === "active"} onLabel="نشط" offLabel="موقوف" />
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  <span dir="ltr">{s.username}</span> · {gname(s.grade_id)}
-                  {s.group_name ? ` · ${s.group_name}` : ""}
-                </p>
+            <Card key={s.id} className="p-5 rounded-2xl border border-border shadow-soft bg-card flex flex-col justify-between gap-4 hover:shadow-lift transition-all">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-bold text-lg text-foreground">{s.full_name}</h3>
+                    <StatusPill on={s.status === "active"} onLabel="نشط" offLabel="موقوف" />
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
+                    <span className="font-mono bg-muted px-2 py-0.5 rounded-md text-foreground font-bold" dir="ltr">{s.username}</span> 
+                    <span>·</span>
+                    <span>{gname(s.grade_id)}</span>
+                    {s.group_name && <span>· مجموعة: {s.group_name}</span>}
+                  </p>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                <Button size="sm" variant="outline" onClick={() => setCodesFor(s)}>
-                  <KeyRound /> الأكواد
+
+              {/* عرض كلمة المرور بوضوح للمهندس */}
+              <div className="flex items-center justify-between bg-muted/40 p-3 rounded-xl border border-border/50 text-sm">
+                <span className="text-muted-foreground font-medium">كلمة المرور:</span>
+                <span className="font-mono font-bold text-primary tracking-wider bg-background px-3 py-1 rounded-lg border border-border">
+                  {s.plain_password || "غير مسجلة (قم بتحديثها)"}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-border/50">
+                <Button size="sm" variant="outline" onClick={() => setCodesFor(s)} className="rounded-xl font-bold flex-1">
+                  <KeyRound className="ml-1.5 size-4" /> الأكواد
                 </Button>
+                
                 <Button
                   size="sm"
                   variant="outline"
+                  className="rounded-xl font-bold flex-1"
                   onClick={async () => {
                     const pw = genPassword();
-                    if (!confirm(`عمل كلمة سر جديدة لـ ${s.full_name}؟`)) return;
+                    if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${s.full_name}؟`)) return;
                     try {
                       await reset({ data: { userId: s.id, password: pw } });
+                      await supabase.from("profiles").update({ plain_password: pw }).eq("id", s.id);
+                      qc.invalidateQueries({ queryKey: ["admin-students"] });
                       setShown({
-                        title: "كلمة السر الجديدة",
-                        value: `اسم المستخدم: ${s.username}\nكلمة المرور: ${pw}`,
+                        title: `كلمة السر الجديدة لـ ${s.full_name}`,
+                        value: `اسم المستخدم: ${s.username}\nكلمة المرور الجديدة: ${pw}`,
                       });
+                      toast.success("تم تحديث كلمة المرور بنجاح");
                     } catch (err) {
                       toast.error(errMsg(err));
                     }
                   }}
                 >
-                  <RotateCcw /> كلمة سر
+                  <RotateCcw className="ml-1.5 size-4" /> تغيير الباسورد
                 </Button>
+
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant={s.status === "active" ? "destructive" : "default"}
+                  className="rounded-xl font-bold"
                   onClick={async () => {
                     try {
                       await status({ data: { userId: s.id, active: s.status !== "active" } });
                       qc.invalidateQueries({ queryKey: ["admin-students"] });
-                      toast.success("تم التحديث");
+                      toast.success("تم تحديث حالة الحساب بنجاح");
                     } catch (err) {
                       toast.error(errMsg(err));
                     }
                   }}
                 >
-                  <Power /> {s.status === "active" ? "إيقاف" : "تفعيل"}
+                  <Power className="ml-1.5 size-4" /> {s.status === "active" ? "إيقاف" : "تفعيل"}
                 </Button>
               </div>
             </Card>
@@ -175,39 +204,49 @@ function Students() {
         </div>
       )}
 
+      {/* نافذة إضافة طالب */}
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent dir="rtl">
+        <DialogContent dir="rtl" className="rounded-3xl p-6 bg-card border border-border">
           <DialogHeader>
-            <DialogTitle>إضافة طالب</DialogTitle>
+            <DialogTitle className="text-xl font-black">إضافة طالب جديد للمنصة</DialogTitle>
           </DialogHeader>
-          <form onSubmit={submit} className="space-y-3">
-            <Field label="الاسم الكامل">
+          <form onSubmit={submit} className="space-y-4 mt-2">
+            <Field label="الاسم الكامل للطالب">
               <Input
                 required
+                className="h-12 rounded-xl bg-background"
+                placeholder="مثال: أحمد محمد علي"
                 value={f.fullName}
                 onChange={(e) => setF({ ...f, fullName: e.target.value })}
               />
             </Field>
-            <Field label="اسم المستخدم (فريد)" hint="حروف إنجليزي وأرقام، مثال: ahmed.ali4">
+            
+            <Field label="اسم المستخدم (للطالب)" hint="حروف إنجليزية وأرقام بدون مسافات، مثال: ahmed4">
               <Input
                 dir="ltr"
                 required
+                className="h-12 rounded-xl bg-background"
+                placeholder="ahmed4"
                 value={f.username}
                 onChange={(e) => setF({ ...f, username: e.target.value })}
               />
             </Field>
-            <Field label="كلمة المرور المبدئية">
+            
+            <Field label="كلمة المرور">
               <Input
                 dir="ltr"
                 required
                 minLength={6}
+                className="h-12 rounded-xl bg-background"
                 value={f.password}
                 onChange={(e) => setF({ ...f, password: e.target.value })}
               />
             </Field>
+
             <div className="grid grid-cols-2 gap-3">
-              <Field label="الصف">
+              <Field label="الصف الدراسي">
                 <NativeSelect
+                  className="h-12 rounded-xl bg-background"
                   value={f.gradeId}
                   onChange={(e) => setF({ ...f, gradeId: e.target.value })}
                 >
@@ -220,41 +259,46 @@ function Students() {
               </Field>
               <Field label="المجموعة (اختياري)">
                 <Input
+                  className="h-12 rounded-xl bg-background"
+                  placeholder="مثال: مجموعة أ"
                   value={f.groupName}
                   onChange={(e) => setF({ ...f, groupName: e.target.value })}
                 />
               </Field>
             </div>
-            <Button className="w-full">إنشاء الحساب</Button>
+
+            <Button type="submit" className="w-full h-12 rounded-xl font-bold shadow-lift mt-2">
+              إنشاء حساب الطالب وحفظ البيانات
+            </Button>
           </form>
         </DialogContent>
       </Dialog>
 
-      {codesFor && (
-        <CodesDialog student={codesFor} onClose={() => setCodesFor(null)} onShow={setShown} />
-      )}
+      {codesFor && <CodesDialog student={codesFor} onClose={() => setCodesFor(null)} onShow={setShown} />}
 
+      {/* نافذة عرض البيانات المنسوخة */}
       <Dialog open={!!shown} onOpenChange={() => setShown(null)}>
-        <DialogContent dir="rtl">
+        <DialogContent dir="rtl" className="rounded-3xl p-6 bg-card border border-border">
           <DialogHeader>
-            <DialogTitle>{shown?.title}</DialogTitle>
+            <DialogTitle className="text-xl font-black">{shown?.title}</DialogTitle>
           </DialogHeader>
           <pre
-            className="whitespace-pre-wrap rounded-2xl bg-surface p-4 text-lg font-black text-navy"
+            className="whitespace-pre-wrap rounded-2xl bg-muted/50 p-4 text-base font-mono font-bold text-foreground border border-border"
             dir="ltr"
           >
             {shown?.value}
           </pre>
-          <p className="text-sm text-muted-foreground">
-            انسخ البيانات دي دلوقتي وسلّمها للطالب — مش هتظهر تاني.
+          <p className="text-xs text-muted-foreground">
+            يمكنك نسخ هذه البيانات وإرسالها للطالب مباشرة عبر واتساب.
           </p>
           <Button
+            className="w-full h-12 rounded-xl font-bold"
             onClick={() => {
               navigator.clipboard.writeText(shown?.value ?? "");
-              toast.success("تم النسخ");
+              toast.success("تم نسخ البيانات بنجاح!");
             }}
           >
-            <Copy /> نسخ
+            <Copy className="ml-2 size-4" /> نسخ البيانات الحافظة
           </Button>
         </DialogContent>
       </Dialog>
@@ -286,53 +330,56 @@ function CodesDialog({
   });
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent dir="rtl">
+      <DialogContent dir="rtl" className="rounded-3xl p-6 bg-card border border-border">
         <DialogHeader>
-          <DialogTitle>أكواد دخول {student.full_name}</DialogTitle>
+          <DialogTitle className="text-xl font-black">أكواد دخول الطالب: {student.full_name}</DialogTitle>
         </DialogHeader>
-        <div className="flex gap-2">
-          <NativeSelect value={days} onChange={(e) => setDays(e.target.value)}>
-            <option value="7">صالح أسبوع</option>
-            <option value="30">صالح شهر</option>
-            <option value="120">صالح ترم</option>
-            <option value="365">صالح سنة</option>
+        <div className="flex gap-2 mt-2">
+          <NativeSelect className="h-11 rounded-xl bg-background" value={days} onChange={(e) => setDays(e.target.value)}>
+            <option value="7">صالح لمدة أسبوع</option>
+            <option value="30">صالح لمدة شهر</option>
+            <option value="120">صالح لمدة ترم</option>
+            <option value="365">صالح لمدة سنة</option>
           </NativeSelect>
           <Button
+            className="h-11 rounded-xl font-bold"
             onClick={async () => {
               try {
                 const r = await gen({ data: { studentId: student.id, days: Number(days) } });
                 onShow({ title: `كود دخول ${student.full_name}`, value: r.code });
                 codes.refetch();
+                toast.success("تم توليد كود جديد بنجاح");
               } catch (err) {
                 toast.error(errMsg(err));
               }
             }}
           >
-            <Plus /> كود جديد
+            <Plus className="ml-1 size-4" /> توليد كود
           </Button>
         </div>
-        <ul className="max-h-72 space-y-2 overflow-y-auto">
+        <ul className="max-h-72 space-y-2 overflow-y-auto mt-2">
           {(codes.data ?? []).map((c) => {
             const expired = c.expires_at && new Date(c.expires_at) < new Date();
             return (
               <li
                 key={c.id}
-                className="flex items-center justify-between rounded-xl bg-surface p-3 text-sm"
+                className="flex items-center justify-between rounded-xl bg-muted/40 p-3 text-sm border border-border/50"
               >
                 <div>
-                  <p className="font-bold" dir="ltr">
+                  <p className="font-bold font-mono text-base text-foreground" dir="ltr">
                     ••••-•{c.code_hint}
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    {c.revoked ? "ملغي" : expired ? "منتهي" : "صالح"} ·{" "}
-                    {c.redeemed_at ? `استُخدم ${c.use_count} مرة` : "لم يُستخدم"}
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {c.revoked ? "ملغي" : expired ? "منتهي الصلاحية" : "صالح وحساب نشط"} ·{" "}
+                    {c.redeemed_at ? `استُخدم ${c.use_count} مرة` : "لم يُستخدم بعد"}
                     {c.expires_at && ` · حتى ${new Date(c.expires_at).toLocaleDateString("ar-EG")}`}
                   </p>
                 </div>
                 {!c.revoked && (
                   <Button
                     size="sm"
-                    variant="ghost"
+                    variant="destructive"
+                    className="rounded-lg font-bold h-9"
                     onClick={async () => {
                       const { error } = await supabase
                         .from("access_codes")
@@ -345,14 +392,14 @@ function CodesDialog({
                       }
                     }}
                   >
-                    <Ban /> إلغاء
+                    إلغاء
                   </Button>
                 )}
               </li>
             );
           })}
           {codes.data?.length === 0 && (
-            <li className="text-sm text-muted-foreground">مفيش أكواد.</li>
+            <li className="text-sm text-muted-foreground text-center py-4">لا توجد أكواد لهذا الطالب.</li>
           )}
         </ul>
       </DialogContent>

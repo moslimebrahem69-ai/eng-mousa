@@ -18,9 +18,9 @@ import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/ap
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAnnouncementsRouteImport } from './routes/_authenticated/admin.announcements'
 import { Route as AuthenticatedAdminAssessmentsRouteImport } from './routes/_authenticated/admin.assessments'
+import { Route as AuthenticatedAdminBooksRouteImport } from './routes/_authenticated/admin.books'
 import { Route as AuthenticatedAdminCurriculumRouteImport } from './routes/_authenticated/admin.curriculum'
 import { Route as AuthenticatedAdminResultsRouteImport } from './routes/_authenticated/admin.results'
-import { Route as AuthenticatedAdminStaffRouteImport } from './routes/_authenticated/admin.staff'
 import { Route as AuthenticatedAdminStudentsRouteImport } from './routes/_authenticated/admin.students'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/app.profile'
@@ -78,6 +78,11 @@ const AuthenticatedAdminAssessmentsRoute =
     path: '/assessments',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminBooksRoute = AuthenticatedAdminBooksRouteImport.update({
+  id: '/books',
+  path: '/books',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminCurriculumRoute =
   AuthenticatedAdminCurriculumRouteImport.update({
     id: '/curriculum',
@@ -90,11 +95,6 @@ const AuthenticatedAdminResultsRoute =
     path: '/results',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminStaffRoute = AuthenticatedAdminStaffRouteImport.update({
-  id: '/staff',
-  path: '/staff',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
 const AuthenticatedAdminStudentsRoute =
   AuthenticatedAdminStudentsRouteImport.update({
     id: '/students',
@@ -161,9 +161,9 @@ export interface FileRoutesByFullPath {
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/admin/assessments': typeof AuthenticatedAdminAssessmentsRoute
+  '/admin/books': typeof AuthenticatedAdminBooksRoute
   '/admin/curriculum': typeof AuthenticatedAdminCurriculumRoute
   '/admin/results': typeof AuthenticatedAdminResultsRoute
-  '/admin/staff': typeof AuthenticatedAdminStaffRoute
   '/admin/students': typeof AuthenticatedAdminStudentsRoute
   '/app/profile': typeof AuthenticatedAppProfileRoute
   '/app/results': typeof AuthenticatedAppResultsRoute
@@ -182,9 +182,9 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/admin/assessments': typeof AuthenticatedAdminAssessmentsRoute
+  '/admin/books': typeof AuthenticatedAdminBooksRoute
   '/admin/curriculum': typeof AuthenticatedAdminCurriculumRoute
   '/admin/results': typeof AuthenticatedAdminResultsRoute
-  '/admin/staff': typeof AuthenticatedAdminStaffRoute
   '/admin/students': typeof AuthenticatedAdminStudentsRoute
   '/app/profile': typeof AuthenticatedAppProfileRoute
   '/app/results': typeof AuthenticatedAppResultsRoute
@@ -207,9 +207,9 @@ export interface FileRoutesById {
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/_authenticated/admin/assessments': typeof AuthenticatedAdminAssessmentsRoute
+  '/_authenticated/admin/books': typeof AuthenticatedAdminBooksRoute
   '/_authenticated/admin/curriculum': typeof AuthenticatedAdminCurriculumRoute
   '/_authenticated/admin/results': typeof AuthenticatedAdminResultsRoute
-  '/_authenticated/admin/staff': typeof AuthenticatedAdminStaffRoute
   '/_authenticated/admin/students': typeof AuthenticatedAdminStudentsRoute
   '/_authenticated/app/profile': typeof AuthenticatedAppProfileRoute
   '/_authenticated/app/results': typeof AuthenticatedAppResultsRoute
@@ -232,9 +232,9 @@ export interface FileRouteTypes {
     | '/app'
     | '/admin/announcements'
     | '/admin/assessments'
+    | '/admin/books'
     | '/admin/curriculum'
     | '/admin/results'
-    | '/admin/staff'
     | '/admin/students'
     | '/app/profile'
     | '/app/results'
@@ -253,9 +253,9 @@ export interface FileRouteTypes {
     | '/setup'
     | '/admin/announcements'
     | '/admin/assessments'
+    | '/admin/books'
     | '/admin/curriculum'
     | '/admin/results'
-    | '/admin/staff'
     | '/admin/students'
     | '/app/profile'
     | '/app/results'
@@ -277,9 +277,9 @@ export interface FileRouteTypes {
     | '/_authenticated/app'
     | '/_authenticated/admin/announcements'
     | '/_authenticated/admin/assessments'
+    | '/_authenticated/admin/books'
     | '/_authenticated/admin/curriculum'
     | '/_authenticated/admin/results'
-    | '/_authenticated/admin/staff'
     | '/_authenticated/admin/students'
     | '/_authenticated/app/profile'
     | '/_authenticated/app/results'
@@ -365,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAssessmentsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/books': {
+      id: '/_authenticated/admin/books'
+      path: '/books'
+      fullPath: '/admin/books'
+      preLoaderRoute: typeof AuthenticatedAdminBooksRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/curriculum': {
       id: '/_authenticated/admin/curriculum'
       path: '/curriculum'
@@ -377,13 +384,6 @@ declare module '@tanstack/react-router' {
       path: '/results'
       fullPath: '/admin/results'
       preLoaderRoute: typeof AuthenticatedAdminResultsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/staff': {
-      id: '/_authenticated/admin/staff'
-      path: '/staff'
-      fullPath: '/admin/staff'
-      preLoaderRoute: typeof AuthenticatedAdminStaffRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/students': {
@@ -462,9 +462,9 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAnnouncementsRoute: typeof AuthenticatedAdminAnnouncementsRoute
   AuthenticatedAdminAssessmentsRoute: typeof AuthenticatedAdminAssessmentsRoute
+  AuthenticatedAdminBooksRoute: typeof AuthenticatedAdminBooksRoute
   AuthenticatedAdminCurriculumRoute: typeof AuthenticatedAdminCurriculumRoute
   AuthenticatedAdminResultsRoute: typeof AuthenticatedAdminResultsRoute
-  AuthenticatedAdminStaffRoute: typeof AuthenticatedAdminStaffRoute
   AuthenticatedAdminStudentsRoute: typeof AuthenticatedAdminStudentsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminAssessmentIdRoute: typeof AuthenticatedAdminAssessmentIdRoute
@@ -474,9 +474,9 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAnnouncementsRoute: AuthenticatedAdminAnnouncementsRoute,
   AuthenticatedAdminAssessmentsRoute: AuthenticatedAdminAssessmentsRoute,
+  AuthenticatedAdminBooksRoute: AuthenticatedAdminBooksRoute,
   AuthenticatedAdminCurriculumRoute: AuthenticatedAdminCurriculumRoute,
   AuthenticatedAdminResultsRoute: AuthenticatedAdminResultsRoute,
-  AuthenticatedAdminStaffRoute: AuthenticatedAdminStaffRoute,
   AuthenticatedAdminStudentsRoute: AuthenticatedAdminStudentsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminAssessmentIdRoute: AuthenticatedAdminAssessmentIdRoute,
