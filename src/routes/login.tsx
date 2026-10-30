@@ -47,18 +47,24 @@ function Login() {
     setBusy(true);
     setError(null);
     try {
-      // بما أن Supabase يعتمد افتراضياً على البريد، سنقوم بتحويل اسم المستخدم المكتوب إلى البريد الوهمي النظامي
-      // (مثال: mousa -> mousa@engmousa.local)
-      const cleanUsername = username.trim().toLowerCase();
-      const syntheticEmail = `${cleanUsername}@engmousa.local`;
+      const inputVal = username.trim().toLowerCase();
+      let loginEmail = inputVal;
+
+      if (!inputVal.includes("@")) {
+        if (inputVal === "mousa" || inputVal === "admin") {
+          loginEmail = `${inputVal}@engmousa.local`;
+        } else {
+          loginEmail = `${inputVal}@students.engmousa.app`;
+        }
+      }
 
       const { error: authErr } = await supabase.auth.signInWithPassword({
-        email: syntheticEmail,
+        email: loginEmail,
         password,
       });
 
       if (authErr) throw new Error("اسم المستخدم أو كلمة المرور غير صحيحة");
-      
+
       await routeAfterLogin(navigate);
       toast.success("أهلاً بيك يا بشمهندس! 👋");
     } catch (err: unknown) {
@@ -80,7 +86,7 @@ function Login() {
             <span className="text-sun">لإدارة دروسك واختباراتك!</span>
           </h2>
           <p className="mt-4 max-w-md text-lg text-navy-foreground/80">
-            سجّل دخولك الآن بـاسم المستخدم وكلمة المرور لمتابعة مستواك التعليمي.
+            سجّل دخولك الآن باسم المستخدم وكلمة المرور لمتابعة مستواك.
           </p>
         </div>
         <p className="relative text-sm text-navy-foreground/60">منصة المهندس موسى بخيت التعليمية.</p>
@@ -91,23 +97,28 @@ function Login() {
           <div className="mb-6 lg:hidden">
             <Logo />
           </div>
-          
-          <h1 className="text-3xl font-black text-foreground">تسجيل الدخول</h1>
-          <p className="mt-2 text-sm text-muted-foreground">أدخل اسم المستخدم وكلمة المرور للمتابعة.</p>
 
-          <form onSubmit={onLogin} className="mt-6 space-y-4">
+          <div className="flex items-center justify-between mb-2">
+            <h1 className="text-3xl font-black text-foreground">تسجيل الدخول</h1>
+            <Link to="/signup" className="text-sm font-bold text-primary hover:underline">
+              إنشاء حساب جديد
+            </Link>
+          </div>
+          <p className="text-sm text-muted-foreground mb-6">أدخل اسم المستخدم وكلمة المرور للمتابعة.</p>
+
+          <form onSubmit={onLogin} className="space-y-4">
             <Field label="اسم المستخدم">
               <div className="relative">
                 <span className="absolute right-4 top-3.5 text-muted-foreground">
                   <UserRound className="size-5" />
                 </span>
                 <Input
-                  className="h-12 pr-11 rounded-xl text-base bg-background"
+                  className="h-12 pr-11 rounded-xl text-base bg-background font-mono"
                   dir="ltr"
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="مثال: mousa"
+                  placeholder="مثال: ahmed4"
                 />
               </div>
             </Field>
@@ -118,7 +129,7 @@ function Login() {
                   <KeyRound className="size-5" />
                 </span>
                 <Input
-                  className="h-12 pr-11 rounded-xl text-base bg-background"
+                  className="h-12 pr-11 rounded-xl text-base bg-background font-mono"
                   dir="ltr"
                   type="password"
                   required
@@ -154,12 +165,6 @@ function Login() {
               <MessageCircle className="size-4" /> تواصل مع المهندس عبر واتساب
             </a>
           </div>
-
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            <Link to="/" className="font-bold text-primary hover:underline">
-              ← الرجوع للرئيسية
-            </Link>
-          </p>
         </div>
       </div>
     </div>

@@ -4,7 +4,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useRef } from "react";
 import { toast } from "sonner";
-import { Book as BookIcon, FileText, Trash2, UploadCloud, ExternalLink, Eye, X } from "lucide-react";
+import {
+  Book as BookIcon,
+  FileText,
+  Trash2,
+  UploadCloud,
+  ExternalLink,
+  Eye,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageTitle, Loading, Empty } from "@/components/brand";
@@ -46,7 +54,7 @@ function AdminBooks() {
   const [term, setTerm] = useState(TERMS[0]);
   const [file, setFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  
+
   // حالة نافذة المعاينة الداخلية (Modal)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewTitle, setPreviewTitle] = useState<string>("");
@@ -120,10 +128,7 @@ function AdminBooks() {
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       // @ts-ignore
-      const { error } = await supabase
-        .from("books")
-        .delete()
-        .eq("id", id);
+      const { error } = await supabase.from("books").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -179,9 +184,9 @@ function AdminBooks() {
 
                 <div className="flex w-full sm:w-auto items-center gap-2">
                   {/* زر معاينة داخل المنصة */}
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
+                  <Button
+                    variant="outline"
+                    size="sm"
                     className="flex-1 sm:flex-none"
                     onClick={() => {
                       setPreviewUrl(book.file_url);
@@ -304,9 +309,9 @@ function AdminBooks() {
                     <ExternalLink className="mr-1.5 size-4" /> فتح في نافذة خارجية
                   </a>
                 </Button>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
+                <Button
+                  variant="ghost"
+                  size="icon"
                   className="rounded-xl hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => setPreviewUrl(null)}
                 >
@@ -316,8 +321,8 @@ function AdminBooks() {
             </div>
 
             <div className="flex-1 w-full bg-muted/20 relative">
-              <iframe 
-                src={`${previewUrl}#toolbar=0`} 
+              <iframe
+                src={`${previewUrl}#toolbar=0`}
                 title={previewTitle}
                 className="w-full h-full border-0"
               />

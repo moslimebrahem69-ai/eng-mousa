@@ -69,9 +69,12 @@ function Students() {
     e.preventDefault();
     try {
       await create({ data: { ...f, gradeId: Number(f.gradeId), groupName: f.groupName || null } });
-      
+
       // حفظ كلمة المرور مؤقتاً أو محلياً أو في جدول profiles لو موجود حقل plain_password
-      await supabase.from("profiles").update({ plain_password: f.password }).eq("username", f.username.toLowerCase());
+      await supabase
+        .from("profiles")
+        .update({ plain_password: f.password })
+        .eq("username", f.username.toLowerCase());
 
       setCreating(false);
       setShown({
@@ -114,7 +117,11 @@ function Students() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <NativeSelect className="w-auto h-11 rounded-xl bg-background font-medium" value={grade} onChange={(e) => setGrade(e.target.value)}>
+        <NativeSelect
+          className="w-auto h-11 rounded-xl bg-background font-medium"
+          value={grade}
+          onChange={(e) => setGrade(e.target.value)}
+        >
           <option value="">جميع الصفوف الدراسية</option>
           {q.data.grades.map((g) => (
             <option key={g.id} value={g.id}>
@@ -129,7 +136,10 @@ function Students() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {list.map((s) => (
-            <Card key={s.id} className="p-5 rounded-2xl border border-border shadow-soft bg-card flex flex-col justify-between gap-4 hover:shadow-lift transition-all">
+            <Card
+              key={s.id}
+              className="p-5 rounded-2xl border border-border shadow-soft bg-card flex flex-col justify-between gap-4 hover:shadow-lift transition-all"
+            >
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
@@ -137,7 +147,12 @@ function Students() {
                     <StatusPill on={s.status === "active"} onLabel="نشط" offLabel="موقوف" />
                   </div>
                   <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
-                    <span className="font-mono bg-muted px-2 py-0.5 rounded-md text-foreground font-bold" dir="ltr">{s.username}</span> 
+                    <span
+                      className="font-mono bg-muted px-2 py-0.5 rounded-md text-foreground font-bold"
+                      dir="ltr"
+                    >
+                      {s.username}
+                    </span>
                     <span>·</span>
                     <span>{gname(s.grade_id)}</span>
                     {s.group_name && <span>· مجموعة: {s.group_name}</span>}
@@ -154,10 +169,15 @@ function Students() {
               </div>
 
               <div className="flex flex-wrap gap-2 pt-2 border-t border-border/50">
-                <Button size="sm" variant="outline" onClick={() => setCodesFor(s)} className="rounded-xl font-bold flex-1">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setCodesFor(s)}
+                  className="rounded-xl font-bold flex-1"
+                >
                   <KeyRound className="ml-1.5 size-4" /> الأكواد
                 </Button>
-                
+
                 <Button
                   size="sm"
                   variant="outline"
@@ -220,8 +240,11 @@ function Students() {
                 onChange={(e) => setF({ ...f, fullName: e.target.value })}
               />
             </Field>
-            
-            <Field label="اسم المستخدم (للطالب)" hint="حروف إنجليزية وأرقام بدون مسافات، مثال: ahmed4">
+
+            <Field
+              label="اسم المستخدم (للطالب)"
+              hint="حروف إنجليزية وأرقام بدون مسافات، مثال: ahmed4"
+            >
               <Input
                 dir="ltr"
                 required
@@ -231,7 +254,7 @@ function Students() {
                 onChange={(e) => setF({ ...f, username: e.target.value })}
               />
             </Field>
-            
+
             <Field label="كلمة المرور">
               <Input
                 dir="ltr"
@@ -274,7 +297,9 @@ function Students() {
         </DialogContent>
       </Dialog>
 
-      {codesFor && <CodesDialog student={codesFor} onClose={() => setCodesFor(null)} onShow={setShown} />}
+      {codesFor && (
+        <CodesDialog student={codesFor} onClose={() => setCodesFor(null)} onShow={setShown} />
+      )}
 
       {/* نافذة عرض البيانات المنسوخة */}
       <Dialog open={!!shown} onOpenChange={() => setShown(null)}>
@@ -332,10 +357,16 @@ function CodesDialog({
     <Dialog open onOpenChange={onClose}>
       <DialogContent dir="rtl" className="rounded-3xl p-6 bg-card border border-border">
         <DialogHeader>
-          <DialogTitle className="text-xl font-black">أكواد دخول الطالب: {student.full_name}</DialogTitle>
+          <DialogTitle className="text-xl font-black">
+            أكواد دخول الطالب: {student.full_name}
+          </DialogTitle>
         </DialogHeader>
         <div className="flex gap-2 mt-2">
-          <NativeSelect className="h-11 rounded-xl bg-background" value={days} onChange={(e) => setDays(e.target.value)}>
+          <NativeSelect
+            className="h-11 rounded-xl bg-background"
+            value={days}
+            onChange={(e) => setDays(e.target.value)}
+          >
             <option value="7">صالح لمدة أسبوع</option>
             <option value="30">صالح لمدة شهر</option>
             <option value="120">صالح لمدة ترم</option>
@@ -399,7 +430,9 @@ function CodesDialog({
             );
           })}
           {codes.data?.length === 0 && (
-            <li className="text-sm text-muted-foreground text-center py-4">لا توجد أكواد لهذا الطالب.</li>
+            <li className="text-sm text-muted-foreground text-center py-4">
+              لا توجد أكواد لهذا الطالب.
+            </li>
           )}
         </ul>
       </DialogContent>
