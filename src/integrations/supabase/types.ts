@@ -325,6 +325,36 @@ export type Database = {
           },
         ]
       }
+      books: {
+        Row: {
+          created_at: string
+          file_path: string
+          grade: string
+          id: string
+          subtitle: string | null
+          term: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          file_path: string
+          grade: string
+          id?: string
+          subtitle?: string | null
+          term: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          file_path?: string
+          grade?: string
+          id?: string
+          subtitle?: string | null
+          term?: string
+          title?: string
+        }
+        Relationships: []
+      }
       grades: {
         Row: {
           description: string | null
