@@ -145,11 +145,15 @@ function Dashboard() {
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
             {studentBooks.map((b: any) => (
-              <a
+              <button
+                type="button"
                 key={b.id}
-                href={b.file_url}
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={async () => {
+                  const { data } = await supabase.storage
+                    .from("resources")
+                    .createSignedUrl(b.file_path, 600, { download: true });
+                  if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
+                }}
                 className="group flex flex-col justify-between rounded-3xl border bg-card p-5 shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift"
               >
                 <div>
@@ -175,7 +179,7 @@ function Dashboard() {
                 <div className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-primary/5 py-2.5 text-sm font-bold text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
                   <Download className="size-4" /> تحميل / عرض الملف
                 </div>
-              </a>
+              </button>
             ))}
           </div>
         </section>

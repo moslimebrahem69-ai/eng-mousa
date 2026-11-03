@@ -40,7 +40,7 @@ type BookRecord = {
   subtitle: string | null;
   grade: string;
   term: string;
-  file_url: string;
+  file_path: string;
   created_at: string;
 };
 
@@ -62,7 +62,6 @@ function AdminBooks() {
   const { data: books, isLoading } = useQuery({
     queryKey: ["books"],
     queryFn: async () => {
-      // @ts-ignore
       const { data, error } = await supabase
         .from("books")
         .select("*")
@@ -88,23 +87,20 @@ function AdminBooks() {
     try {
       const fileExt = file.name.split(".").pop();
       const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
-      const filePath = `grades/${fileName}`;
+      const filePath = `books/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage.from("pdfs").upload(filePath, file);
+      const { error: uploadError } = await supabase.storage
+        .from("resources")
+        .upload(filePath, file);
 
       if (uploadError) throw uploadError;
 
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from("pdfs").getPublicUrl(filePath);
-
-      // @ts-ignore
       const { error: dbError } = await supabase.from("books").insert({
         title,
         subtitle,
         grade,
         term,
-        file_url: publicUrl,
+        file_path: filePath,
       });
 
       if (dbError) throw dbError;
@@ -127,7 +123,6 @@ function AdminBooks() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      // @ts-ignore
       const { error } = await supabase.from("books").delete().eq("id", id);
       if (error) throw error;
     },
@@ -188,8 +183,15 @@ function AdminBooks() {
                     variant="outline"
                     size="sm"
                     className="flex-1 sm:flex-none"
-                    onClick={() => {
-                      setPreviewUrl(book.file_url);
+                    onClick={async () => {
+                      const { data } = await supabase.storage
+                        .from("resources")
+                        .createSignedUrl(book.file_path, 600);
+                      if (!data?.signedUrl) {
+                        toast.error("الملف غير موجود في التخزين");
+                        return;
+                      }
+                      setPreviewUrl(data.signedUrl);
                       setPreviewTitle(book.title);
                     }}
                   >
@@ -197,10 +199,18 @@ function AdminBooks() {
                   </Button>
 
                   {/* زر الفتح في تاب جديدة */}
-                  <Button asChild variant="ghost" size="icon" title="فتح في تاب جديدة">
-                    <a href={book.file_url} target="_blank" rel="noopener noreferrer">
-                      <ExternalLink className="size-4" />
-                    </a>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title="فتح في تاب جديدة"
+                    onClick={async () => {
+                      const { data } = await supabase.storage
+                        .from("resources")
+                        .createSignedUrl(book.file_path, 600);
+                      if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
+                    }}
+                  >
+                    <ExternalLink className="size-4" />
                   </Button>
 
                   <Button

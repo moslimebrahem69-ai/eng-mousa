@@ -38,9 +38,10 @@ function Signup() {
       .select("id, name")
       .order("sort_order")
       .then(({ data }) => {
-        if (data && data.length > 0) {
+        const first = data?.[0];
+        if (first) {
           setGrades(data);
-          setGradeId(String(data[0].id));
+          setGradeId(String(first.id));
         }
       });
   }, []);

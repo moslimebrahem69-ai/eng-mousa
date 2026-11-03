@@ -91,17 +91,28 @@ function StudentBooksPage() {
                   variant="outline"
                   size="sm"
                   className="flex-1 rounded-xl font-bold"
-                  onClick={() => {
-                    setPreviewUrl(b.file_url);
+                  onClick={async () => {
+                    const { data } = await supabase.storage
+                      .from("resources")
+                      .createSignedUrl(b.file_path, 600);
+                    if (!data?.signedUrl) return;
+                    setPreviewUrl(data.signedUrl);
                     setPreviewTitle(b.title);
                   }}
                 >
                   <Eye className="mr-1.5 size-4 text-primary" /> معاينة
                 </Button>
-                <Button asChild size="sm" className="flex-1 rounded-xl font-bold">
-                  <a href={b.file_url} download target="_blank" rel="noopener noreferrer">
-                    <Download className="mr-1.5 size-4" /> تحميل
-                  </a>
+                <Button
+                  size="sm"
+                  className="flex-1 rounded-xl font-bold"
+                  onClick={async () => {
+                    const { data } = await supabase.storage
+                      .from("resources")
+                      .createSignedUrl(b.file_path, 600, { download: true });
+                    if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
+                  }}
+                >
+                  <Download className="mr-1.5 size-4" /> تحميل
                 </Button>
               </div>
             </div>
