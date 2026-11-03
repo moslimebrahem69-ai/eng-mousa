@@ -70,12 +70,6 @@ function Students() {
     try {
       await create({ data: { ...f, gradeId: Number(f.gradeId), groupName: f.groupName || null } });
 
-      // حفظ كلمة المرور مؤقتاً أو محلياً أو في جدول profiles لو موجود حقل plain_password
-      await supabase
-        .from("profiles")
-        .update({ plain_password: f.password })
-        .eq("username", f.username.toLowerCase());
-
       setCreating(false);
       setShown({
         title: `بيانات دخول ${f.fullName}`,
@@ -160,13 +154,6 @@ function Students() {
                 </div>
               </div>
 
-              {/* عرض كلمة المرور بوضوح للمهندس */}
-              <div className="flex items-center justify-between bg-muted/40 p-3 rounded-xl border border-border/50 text-sm">
-                <span className="text-muted-foreground font-medium">كلمة المرور:</span>
-                <span className="font-mono font-bold text-primary tracking-wider bg-background px-3 py-1 rounded-lg border border-border">
-                  {s.plain_password || "غير مسجلة (قم بتحديثها)"}
-                </span>
-              </div>
 
               <div className="flex flex-wrap gap-2 pt-2 border-t border-border/50">
                 <Button
@@ -187,7 +174,6 @@ function Students() {
                     if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${s.full_name}؟`)) return;
                     try {
                       await reset({ data: { userId: s.id, password: pw } });
-                      await supabase.from("profiles").update({ plain_password: pw }).eq("id", s.id);
                       qc.invalidateQueries({ queryKey: ["admin-students"] });
                       setShown({
                         title: `كلمة السر الجديدة لـ ${s.full_name}`,
