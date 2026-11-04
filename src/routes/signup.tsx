@@ -84,9 +84,6 @@ function Signup() {
         throw new Error("كلمة المرور يجب ألا تقل عن 6 أحرف أو أرقام.");
       }
 
-      // تكوين إيميل صالح 100% لنظام Supabase Auth
-      const syntheticEmail = `${cleanUsername}@students.engmousa.app`;
-
       // 4. الحساب بيتعمل على السيرفر بأمان (بدور طالب فقط)
       await signup({
         data: {
