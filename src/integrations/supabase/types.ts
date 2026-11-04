@@ -486,6 +486,8 @@ export type Database = {
           grade_id: number | null
           group_name: string | null
           id: string
+          parent_phone: string | null
+          phone: string | null
           status: string
           updated_at: string
           username: string
@@ -496,6 +498,8 @@ export type Database = {
           grade_id?: number | null
           group_name?: string | null
           id: string
+          parent_phone?: string | null
+          phone?: string | null
           status?: string
           updated_at?: string
           username: string
@@ -506,6 +510,8 @@ export type Database = {
           grade_id?: number | null
           group_name?: string | null
           id?: string
+          parent_phone?: string | null
+          phone?: string | null
           status?: string
           updated_at?: string
           username?: string
