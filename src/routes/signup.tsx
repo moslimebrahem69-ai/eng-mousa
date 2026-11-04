@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { KeyRound, Loader2, UserRound, Phone, UserCheck } from "lucide-react";
@@ -9,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Field, NativeSelect } from "@/components/forms";
 import { Logo } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
+import { selfSignup } from "@/lib/accounts.functions";
+import { usernameToEmail } from "@/lib/identity";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -22,6 +25,7 @@ export const Route = createFileRoute("/signup")({
 
 function Signup() {
   const navigate = useNavigate();
+  const signup = useServerFn(selfSignup);
   const [grades, setGrades] = useState<any[]>([]);
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
@@ -80,40 +84,38 @@ function Signup() {
         throw new Error("كلمة المرور يجب ألا تقل عن 6 أحرف أو أرقام.");
       }
 
-      // تكوين إيميل صالح 100% لنظام Supabase Auth
-      const syntheticEmail = `${cleanUsername}@students.engmousa.app`;
+      // 4. الحساب بيتعمل على السيرفر بأمان (بدور طالب فقط)
+      await signup({
+        data: {
+          fullName: fullName.trim(),
+          username: cleanUsername,
+          password,
+          phone: phone.trim(),
+          parentPhone: parentPhone.trim() || undefined,
+          gradeId: Number(gradeId),
+        },
+      });
 
-      const { data: authData, error: authErr } = await supabase.auth.signUp({
-        email: syntheticEmail,
+      // 5. تسجيل الدخول فوراً بنفس البيانات
+      const { error: signInErr } = await supabase.auth.signInWithPassword({
+        email: usernameToEmail(cleanUsername),
         password,
       });
-
-      if (authErr) {
-        if (authErr.message.includes("already registered") || authErr.message.includes("User already registered")) {
-          throw new Error("اسم المستخدم مستخدم من قبل، اختر اسم آخر.");
-        }
-        throw new Error(authErr.message);
+      if (signInErr) {
+        toast.success("تم إنشاء الحساب! سجل دخولك دلوقتي.");
+        navigate({ to: "/login", replace: true });
+        return;
       }
-
-      if (!authData.user) throw new Error("فشل إنشاء الحساب.");
-
-      // @ts-ignore
-      const { error: profileErr } = await (supabase as any).from("profiles").upsert({
-        id: authData.user.id,
-        full_name: fullName.trim(),
-        username: cleanUsername,
-        phone: phone.trim(),
-        parent_phone: parentPhone.trim() || null,
-        grade_id: Number(gradeId),
-        status: "active",
-      });
-
-      if (profileErr) throw profileErr;
 
       toast.success("تم إنشاء الحساب بنجاح! أهلاً بك.");
       navigate({ to: "/app", replace: true });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "حدث خطأ غير متوقع");
+      const raw = err instanceof Error ? err.message : "";
+      if (raw.includes("known to be weak")) {
+        setError("كلمة المرور ضعيفة أو مكشوفة سابقاً. استخدم كلمة أقوى (حروف وأرقام).");
+      } else {
+        setError(raw || "حدث خطأ غير متوقع");
+      }
     } finally {
       setBusy(false);
     }

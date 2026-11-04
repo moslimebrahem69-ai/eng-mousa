@@ -36,6 +36,8 @@ async function createAccount(
     role: "admin" | "teacher" | "student";
     gradeId?: number | null | undefined;
     groupName?: string | null | undefined;
+    phone?: string | null | undefined;
+    parentPhone?: string | null | undefined;
   },
 ) {
   const { data: existing } = await admin
@@ -56,6 +58,8 @@ async function createAccount(
     id,
     full_name: input.fullName,
     username: input.username,
+    phone: input.phone ?? null,
+    parent_phone: input.parentPhone ?? null,
     grade_id: input.role === "student" ? (input.gradeId ?? null) : null,
     group_name: input.groupName ?? null,
   });
@@ -86,6 +90,51 @@ export const bootstrapAdmin = createServerFn({ method: "POST" })
       .eq("role", "admin");
     if ((count ?? 0) > 0) throw new Error("تم إعداد حساب المسؤول بالفعل");
     await createAccount(supabaseAdmin, { ...data, role: "admin" });
+    return { ok: true };
+  });
+
+/** Public: a student creates their own account (always role "student"). */
+export const selfSignup = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    accountInput
+      .extend({
+        fullName: z
+          .string()
+          .trim()
+          .min(2)
+          .max(100)
+          .refine(
+            (v) => /^[\u0600-\u06FF\s]+$/.test(v) && v.split(/\s+/).length >= 4,
+            "يجب كتابة الاسم رباعياً وصحيحاً باللغة العربية.",
+          ),
+        phone: z
+          .string()
+          .trim()
+          .regex(/^01[0125][0-9]{8}$/, "رقم الهاتف غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 01."),
+        parentPhone: z
+          .string()
+          .trim()
+          .regex(/^01[0125][0-9]{8}$/, "رقم ولي الأمر غير صحيح. يجب أن يتكون من 11 رقماً.")
+          .optional()
+          .or(z.literal("")),
+        gradeId: z.number().int().min(4).max(9),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Confirm the grade the student picked actually exists.
+    const { count } = await supabaseAdmin
+      .from("grades")
+      .select("id", { count: "exact", head: true })
+      .eq("id", data.gradeId);
+    if ((count ?? 0) === 0) throw new Error("الصف الدراسي غير صحيح");
+    await createAccount(supabaseAdmin, {
+      ...data,
+      role: "student",
+      phone: data.phone,
+      parentPhone: data.parentPhone || null,
+    });
     return { ok: true };
   });
 
