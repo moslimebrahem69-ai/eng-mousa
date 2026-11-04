@@ -110,7 +110,12 @@ function Signup() {
       toast.success("تم إنشاء الحساب بنجاح! أهلاً بك.");
       navigate({ to: "/app", replace: true });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "حدث خطأ غير متوقع");
+      const raw = err instanceof Error ? err.message : "";
+      if (raw.includes("known to be weak")) {
+        setError("كلمة المرور ضعيفة أو مكشوفة سابقاً. استخدم كلمة أقوى (حروف وأرقام).");
+      } else {
+        setError(raw || "حدث خطأ غير متوقع");
+      }
     } finally {
       setBusy(false);
     }
