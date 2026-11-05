@@ -330,22 +330,22 @@ function Home() {
       </section>
 
       {/* 4. إزاي المنصة بتشتغل */}
-      <section className="px-4 py-24 md:px-8">
-        <div className="mx-auto max-w-7xl rounded-[3rem] bg-accent/50 px-6 py-20 md:px-12 text-center">
+      <section className="px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-7xl rounded-[3rem] bg-accent/50 px-4 py-14 text-center md:px-12 md:py-20">
           <SectionHead kicker="خطوات بسيطة" title="كيف تبدأ التعلم؟" />
-          <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+          <ol className="mt-8 grid grid-cols-2 gap-4 md:mt-12 md:gap-6 sm:grid-cols-2 lg:grid-cols-5">
             {STEPS.map((s, i) => (
               <li
                 key={s.t}
-                className="relative rounded-3xl bg-card p-8 shadow-soft transition-transform hover:-translate-y-1"
+                className="relative rounded-3xl bg-card p-5 shadow-soft transition-transform active:scale-[0.97] md:p-8"
               >
                 <span className="absolute left-6 top-6 text-2xl font-black text-primary/10">
                   {i + 1}
                 </span>
-                <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg">
-                  <s.icon className="size-8" />
+                <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg md:size-16">
+                  <s.icon className="size-7 md:size-8" />
                 </span>
-                <p className="mt-6 text-lg font-bold text-foreground">{s.t}</p>
+                <p className="mt-4 text-base font-bold text-foreground md:mt-6 md:text-lg">{s.t}</p>
               </li>
             ))}
           </ol>
@@ -353,21 +353,21 @@ function Home() {
       </section>
 
       {/* 5. المميزات */}
-      <section id="features" className="scroll-mt-24 px-4 py-24 md:px-8">
+      <section id="features" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
         <div className="mx-auto max-w-7xl">
           <SectionHead kicker="مميزات المنصة" title="بيئة تعليمية متكاملة" />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
             {BENEFITS.map((b) => (
               <div
                 key={b.t}
-                className="flex gap-5 rounded-3xl border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md"
+                className="press flex gap-4 rounded-3xl border border-border bg-card p-5 shadow-sm transition-all hover:shadow-md md:gap-5 md:p-6"
               >
-                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
-                  <b.icon className="size-7" />
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary md:size-14">
+                  <b.icon className="size-6 md:size-7" />
                 </span>
                 <div>
-                  <h3 className="text-xl font-bold text-foreground">{b.t}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{b.d}</p>
+                  <h3 className="text-lg font-bold text-foreground md:text-xl">{b.t}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground md:mt-2">{b.d}</p>
                 </div>
               </div>
             ))}
@@ -376,8 +376,8 @@ function Home() {
       </section>
 
       {/* 6. عن المدرس */}
-      <section id="about" className="scroll-mt-24 px-4 pb-24 md:px-8">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 overflow-hidden rounded-[3rem] bg-primary p-8 text-primary-foreground md:grid-cols-[300px_1fr] md:p-12 shadow-2xl">
+      <section id="about" className="scroll-mt-24 px-4 pb-16 md:px-8 md:pb-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 overflow-hidden rounded-[3rem] bg-primary p-5 text-primary-foreground shadow-2xl md:grid-cols-[300px_1fr] md:gap-12 md:p-12">
           <div className="glass relative rounded-[2rem] p-2">
             <img
               src="/mousa-bekhit.jpg"
@@ -390,7 +390,7 @@ function Home() {
             <span className="inline-block rounded-full bg-white/20 px-4 py-1 text-sm font-bold backdrop-blur-md">
               عن المهندس
             </span>
-            <h2 className="mt-4 text-4xl font-black leading-tight">م. موسى بخيت</h2>
+            <h2 className="mt-4 text-3xl font-black leading-tight md:text-4xl">م. موسى بخيت</h2>
             <p className="mt-2 text-lg font-semibold text-primary-foreground/80">
               مهندس ميكاترونكس — جامعة الدلتا التكنولوجية
             </p>
@@ -404,18 +404,18 @@ function Home() {
       </section>
 
       {/* 7. التواصل */}
-      <section id="contact" className="scroll-mt-24 px-4 py-24 md:px-8">
+      <section id="contact" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
         <div className="mx-auto max-w-3xl text-center">
           <SectionHead
             kicker="الدعم الفني والتواصل"
             title="نحن هنا لمساعدتك"
             sub="هل لديك استفسار أو تواجه مشكلة في حسابك؟ تواصل معنا مباشرة."
           />
-          <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row md:gap-4">
             <Button
               asChild
               size="lg"
-              className="rounded-2xl bg-success px-8 text-base font-bold text-white shadow-lg transition-all hover:-translate-y-1 hover:bg-success/90 hover:shadow-success/20"
+              className="w-full rounded-2xl bg-success px-8 text-base font-bold text-white shadow-lg transition-all hover:-translate-y-1 hover:bg-success/90 active:scale-[0.97] sm:w-auto"
             >
               <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="mr-2" /> تواصل عبر واتساب
@@ -425,7 +425,7 @@ function Home() {
               asChild
               variant="outline"
               size="lg"
-              className="rounded-2xl border-border bg-card px-8 text-base font-bold shadow-sm transition-all hover:-translate-y-1 hover:bg-accent"
+              className="w-full rounded-2xl border-border bg-card px-8 text-base font-bold shadow-sm transition-all hover:-translate-y-1 hover:bg-accent active:scale-[0.97] sm:w-auto"
             >
               <a href={CONTACT.tel}>
                 <Phone className="mr-2 size-5" /> اتصل بنا
@@ -439,8 +439,8 @@ function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border bg-card px-4 pb-8 pt-16 md:px-8">
-        <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-4">
+      <footer className="border-t border-border bg-card px-4 pb-8 pt-12 md:px-8 md:pt-16">
+        <div className="mx-auto grid gap-10 md:grid-cols-4 md:gap-12">
           <div className="md:col-span-1">
             <Logo />
             <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
@@ -510,12 +510,12 @@ function Home() {
 
 function SectionHead({ kicker, title, sub }: { kicker: string; title: string; sub?: string }) {
   return (
-    <div className="mx-auto mb-14 max-w-2xl text-center">
+    <div className="mx-auto mb-10 max-w-2xl text-center md:mb-14">
       <span className="inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary">
         {kicker}
       </span>
-      <h2 className="mt-4 text-4xl font-black text-foreground md:text-5xl">{title}</h2>
-      {sub && <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{sub}</p>}
+      <h2 className="mt-4 text-3xl font-black text-foreground md:text-5xl">{title}</h2>
+      {sub && <p className="mt-3 text-base text-muted-foreground leading-relaxed md:mt-4 md:text-lg">{sub}</p>}
     </div>
   );
 }
