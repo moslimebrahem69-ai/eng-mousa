@@ -142,8 +142,8 @@ function Home() {
   return (
     <div className="min-h-screen bg-background">
       {/* 1. زجاجي وعائم Navbar (Glassmorphism) */}
-      <header className="fixed inset-x-0 top-4 z-50 mx-4 max-w-7xl transition-all md:mx-auto">
-        <div className="glass flex items-center justify-between rounded-2xl px-5 py-3 shadow-sm md:px-8">
+      <header className="fixed inset-x-0 top-3 z-50 mx-3 max-w-7xl transition-all md:top-4 md:mx-auto">
+        <div className="glass flex items-center justify-between rounded-2xl px-4 py-2.5 shadow-sm md:px-8 md:py-3">
           <Logo />
           <nav className="hidden items-center gap-8 lg:flex" aria-label="التنقل الرئيسي">
             {nav.map((n) => (
@@ -197,33 +197,33 @@ function Home() {
       </header>
 
       {/* 2. Hero Section - Clean & Modern */}
-      <section className="relative overflow-hidden pt-36 pb-20 md:pt-48 md:pb-32">
+      <section className="relative overflow-hidden pt-32 pb-16 md:pt-48 md:pb-32">
         {/* إضاءات خلفية (Mesh Gradients) */}
         <div className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 h-[600px] w-[800px] rounded-full bg-primary/5 blur-[120px]" />
         <div className="pointer-events-none absolute right-0 top-1/3 h-[400px] w-[400px] rounded-full bg-success/5 blur-[100px]" />
         <div className="absolute inset-0 dot-grid opacity-40 pointer-events-none" />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-4 md:px-8 lg:grid-cols-2">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-8 lg:grid-cols-2 lg:gap-16">
           {/* النص والأزرار */}
           <div className="z-10 animate-rise text-center lg:text-right">
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary shadow-sm">
               <Sparkles className="size-4" /> التكنولوجيا أسهل مما تتخيل
             </span>
-            <h1 className="mt-6 text-5xl font-black leading-[1.2] text-foreground md:text-6xl lg:text-7xl">
+            <h1 className="mt-6 text-4xl font-black leading-[1.25] text-foreground sm:text-5xl md:text-6xl lg:text-7xl">
               تعلم بذكاء في <br />
               <span className="bg-gradient-to-l from-primary to-sky bg-clip-text text-transparent">
                 عالم التكنولوجيا
               </span>
             </h1>
-            <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground lg:mx-0 md:text-xl">
+            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0 md:text-xl">
               اكتشف قدراتك وتفوق مع المهندس موسى بخيت. منصة تعليمية مجانية بمعايير عالمية لمادة
               الكمبيوتر وتكنولوجيا المعلومات.
             </p>
-            <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row lg:justify-start">
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row md:mt-10 lg:justify-start">
               <Button
                 asChild
                 size="lg"
-                className="rounded-2xl px-8 text-base font-bold shadow-lift transition-all hover:-translate-y-1 hover:shadow-lg"
+                className="w-full rounded-2xl px-8 text-base font-bold shadow-lift transition-all hover:-translate-y-1 hover:shadow-lg active:scale-[0.97] sm:w-auto"
               >
                 <Link to="/login">
                   ابدأ التعلم الآن <ArrowLeft className="ml-2" />
@@ -233,7 +233,7 @@ function Home() {
                 asChild
                 variant="outline"
                 size="lg"
-                className="rounded-2xl border-border bg-card px-8 text-base font-bold shadow-sm transition-all hover:-translate-y-1 hover:bg-accent"
+                className="w-full rounded-2xl border-border bg-card px-8 text-base font-bold shadow-sm transition-all hover:-translate-y-1 hover:bg-accent active:scale-[0.97] sm:w-auto"
               >
                 <a href="#grades">
                   <Play className="mr-2 size-4 text-primary" /> تصفح الصفوف
@@ -241,7 +241,7 @@ function Home() {
               </Button>
             </div>
 
-            <div className="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm font-semibold text-muted-foreground lg:justify-start">
+            <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-semibold text-muted-foreground md:mt-12 lg:justify-start">
               {["محتوى تفاعلي", "اختبارات ذكية", "مجانية 100%"].map((x) => (
                 <span key={x} className="flex items-center gap-2">
                   <CheckCircle2 className="size-5 text-success" />
@@ -294,19 +294,19 @@ function Home() {
       </section>
 
       {/* 3. الصفوف الدراسية (Clean Cards) */}
-      <section id="grades" className="scroll-mt-24 px-4 py-24 md:px-8">
+      <section id="grades" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
         <div className="mx-auto max-w-7xl">
           <SectionHead
             kicker="الصفوف الدراسية"
             title="اختار صفك وابدأ رحلتك"
             sub="منهج متكامل يشمل الدروس، الملفات، والاختبارات التفاعلية."
           />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
             {GRADES.map((g, i) => (
               <Link
                 key={g.name}
                 to="/login"
-                className="group relative overflow-hidden rounded-[2rem] border border-border bg-card p-8 shadow-soft transition-all duration-300 hover:-translate-y-2 hover:shadow-lift animate-rise"
+                className="group press relative overflow-hidden rounded-[2rem] border border-border bg-card p-6 shadow-soft transition-all duration-300 hover:-translate-y-2 hover:shadow-lift animate-rise md:p-8"
                 style={{ animationDelay: `${i * 100}ms` }}
               >
                 <div className="flex items-start justify-between">
@@ -317,8 +317,8 @@ function Home() {
                     {g.stage}
                   </span>
                 </div>
-                <h3 className="mt-6 text-2xl font-black text-foreground">{g.name}</h3>
-                <p className="mt-2 text-muted-foreground leading-relaxed">{g.text}</p>
+                <h3 className="mt-5 text-xl font-black text-foreground md:mt-6 md:text-2xl">{g.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">{g.text}</p>
                 <span className="mt-6 inline-flex items-center gap-2 font-bold text-primary">
                   دخول الكورس{" "}
                   <ArrowLeft className="size-5 transition-transform group-hover:-translate-x-1" />
@@ -330,22 +330,22 @@ function Home() {
       </section>
 
       {/* 4. إزاي المنصة بتشتغل */}
-      <section className="px-4 py-24 md:px-8">
-        <div className="mx-auto max-w-7xl rounded-[3rem] bg-accent/50 px-6 py-20 md:px-12 text-center">
+      <section className="px-4 py-16 md:px-8 md:py-24">
+        <div className="mx-auto max-w-7xl rounded-[3rem] bg-accent/50 px-4 py-14 text-center md:px-12 md:py-20">
           <SectionHead kicker="خطوات بسيطة" title="كيف تبدأ التعلم؟" />
-          <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+          <ol className="mt-8 grid grid-cols-2 gap-4 md:mt-12 md:gap-6 sm:grid-cols-2 lg:grid-cols-5">
             {STEPS.map((s, i) => (
               <li
                 key={s.t}
-                className="relative rounded-3xl bg-card p-8 shadow-soft transition-transform hover:-translate-y-1"
+                className="relative rounded-3xl bg-card p-5 shadow-soft transition-transform active:scale-[0.97] md:p-8"
               >
                 <span className="absolute left-6 top-6 text-2xl font-black text-primary/10">
                   {i + 1}
                 </span>
-                <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg">
-                  <s.icon className="size-8" />
+                <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg md:size-16">
+                  <s.icon className="size-7 md:size-8" />
                 </span>
-                <p className="mt-6 text-lg font-bold text-foreground">{s.t}</p>
+                <p className="mt-4 text-base font-bold text-foreground md:mt-6 md:text-lg">{s.t}</p>
               </li>
             ))}
           </ol>
@@ -353,21 +353,21 @@ function Home() {
       </section>
 
       {/* 5. المميزات */}
-      <section id="features" className="scroll-mt-24 px-4 py-24 md:px-8">
+      <section id="features" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
         <div className="mx-auto max-w-7xl">
           <SectionHead kicker="مميزات المنصة" title="بيئة تعليمية متكاملة" />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
             {BENEFITS.map((b) => (
               <div
                 key={b.t}
-                className="flex gap-5 rounded-3xl border border-border bg-card p-6 shadow-sm transition-all hover:shadow-md"
+                className="press flex gap-4 rounded-3xl border border-border bg-card p-5 shadow-sm transition-all hover:shadow-md md:gap-5 md:p-6"
               >
-                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
-                  <b.icon className="size-7" />
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary md:size-14">
+                  <b.icon className="size-6 md:size-7" />
                 </span>
                 <div>
-                  <h3 className="text-xl font-bold text-foreground">{b.t}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{b.d}</p>
+                  <h3 className="text-lg font-bold text-foreground md:text-xl">{b.t}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground md:mt-2">{b.d}</p>
                 </div>
               </div>
             ))}
@@ -376,8 +376,8 @@ function Home() {
       </section>
 
       {/* 6. عن المدرس */}
-      <section id="about" className="scroll-mt-24 px-4 pb-24 md:px-8">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 overflow-hidden rounded-[3rem] bg-primary p-8 text-primary-foreground md:grid-cols-[300px_1fr] md:p-12 shadow-2xl">
+      <section id="about" className="scroll-mt-24 px-4 pb-16 md:px-8 md:pb-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 overflow-hidden rounded-[3rem] bg-primary p-5 text-primary-foreground shadow-2xl md:grid-cols-[300px_1fr] md:gap-12 md:p-12">
           <div className="glass relative rounded-[2rem] p-2">
             <img
               src="/mousa-bekhit.jpg"
@@ -390,7 +390,7 @@ function Home() {
             <span className="inline-block rounded-full bg-white/20 px-4 py-1 text-sm font-bold backdrop-blur-md">
               عن المهندس
             </span>
-            <h2 className="mt-4 text-4xl font-black leading-tight">م. موسى بخيت</h2>
+            <h2 className="mt-4 text-3xl font-black leading-tight md:text-4xl">م. موسى بخيت</h2>
             <p className="mt-2 text-lg font-semibold text-primary-foreground/80">
               مهندس ميكاترونكس — جامعة الدلتا التكنولوجية
             </p>
@@ -404,18 +404,18 @@ function Home() {
       </section>
 
       {/* 7. التواصل */}
-      <section id="contact" className="scroll-mt-24 px-4 py-24 md:px-8">
+      <section id="contact" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
         <div className="mx-auto max-w-3xl text-center">
           <SectionHead
             kicker="الدعم الفني والتواصل"
             title="نحن هنا لمساعدتك"
             sub="هل لديك استفسار أو تواجه مشكلة في حسابك؟ تواصل معنا مباشرة."
           />
-          <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row md:gap-4">
             <Button
               asChild
               size="lg"
-              className="rounded-2xl bg-success px-8 text-base font-bold text-white shadow-lg transition-all hover:-translate-y-1 hover:bg-success/90 hover:shadow-success/20"
+              className="w-full rounded-2xl bg-success px-8 text-base font-bold text-white shadow-lg transition-all hover:-translate-y-1 hover:bg-success/90 active:scale-[0.97] sm:w-auto"
             >
               <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="mr-2" /> تواصل عبر واتساب
@@ -425,7 +425,7 @@ function Home() {
               asChild
               variant="outline"
               size="lg"
-              className="rounded-2xl border-border bg-card px-8 text-base font-bold shadow-sm transition-all hover:-translate-y-1 hover:bg-accent"
+              className="w-full rounded-2xl border-border bg-card px-8 text-base font-bold shadow-sm transition-all hover:-translate-y-1 hover:bg-accent active:scale-[0.97] sm:w-auto"
             >
               <a href={CONTACT.tel}>
                 <Phone className="mr-2 size-5" /> اتصل بنا
@@ -439,8 +439,8 @@ function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border bg-card px-4 pb-8 pt-16 md:px-8">
-        <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-4">
+      <footer className="border-t border-border bg-card px-4 pb-8 pt-12 md:px-8 md:pt-16">
+        <div className="mx-auto grid gap-10 md:grid-cols-4 md:gap-12">
           <div className="md:col-span-1">
             <Logo />
             <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
@@ -510,12 +510,12 @@ function Home() {
 
 function SectionHead({ kicker, title, sub }: { kicker: string; title: string; sub?: string }) {
   return (
-    <div className="mx-auto mb-14 max-w-2xl text-center">
+    <div className="mx-auto mb-10 max-w-2xl text-center md:mb-14">
       <span className="inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary">
         {kicker}
       </span>
-      <h2 className="mt-4 text-4xl font-black text-foreground md:text-5xl">{title}</h2>
-      {sub && <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{sub}</p>}
+      <h2 className="mt-4 text-3xl font-black text-foreground md:text-5xl">{title}</h2>
+      {sub && <p className="mt-3 text-base text-muted-foreground leading-relaxed md:mt-4 md:text-lg">{sub}</p>}
     </div>
   );
 }

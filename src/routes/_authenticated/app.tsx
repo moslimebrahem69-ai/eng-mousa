@@ -30,9 +30,9 @@ function AppLayout() {
   const me = useMe();
   const signOut = useSignOut();
   return (
-    <div className="min-h-screen pb-24 md:pb-10 bg-background text-foreground">
+    <div className="min-h-screen pb-32 md:pb-10 bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2.5 md:py-3">
           <Logo />
           <nav className="hidden items-center gap-1 md:flex">
             {TABS.map((t) => (
@@ -50,7 +50,8 @@ function AppLayout() {
             {me.data?.isStaff && (
               <Button asChild variant="outline" size="sm" className="rounded-xl font-bold">
                 <Link to="/admin">
-                  <LayoutDashboard className="ml-1.5 size-4" /> لوحة المدرس
+                  <LayoutDashboard className="size-4" />
+                  <span className="hidden sm:inline">لوحة المدرس</span>
                 </Link>
               </Button>
             )}
@@ -66,22 +67,22 @@ function AppLayout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{me.isLoading ? <Loading /> : <Outlet />}</main>
-      <nav
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 pb-safe pt-2 backdrop-blur md:hidden shadow-lg"
-        aria-label="التنقل"
-      >
-        <div className="mx-auto grid max-w-md grid-cols-4 px-2">
-          {TABS.map((t) => (
-            <Link
-              key={t.to}
-              to={t.to}
-              activeOptions={{ exact: true }}
-              className="flex min-h-12 flex-col items-center justify-center gap-1 text-[11px] font-bold text-muted-foreground data-[status=active]:text-primary transition-colors py-1"
-            >
-              <t.icon className="size-5" /> {t.label}
-            </Link>
-          ))}
+      <main className="mx-auto max-w-5xl px-4 py-5 md:py-6">{me.isLoading ? <Loading /> : <Outlet />}</main>
+      {/* شريط تنقل سفلي عائم زي التطبيقات الأصلية */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 md:hidden" aria-label="التنقل">
+        <div className="mx-auto max-w-md px-4 pb-safe">
+          <div className="grid grid-cols-4 gap-1 rounded-[1.75rem] border border-border/60 bg-card/90 p-1.5 shadow-lift backdrop-blur-xl">
+            {TABS.map((t) => (
+              <Link
+                key={t.to}
+                to={t.to}
+                activeOptions={{ exact: true }}
+                className="press flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-bold text-muted-foreground transition-colors data-[status=active]:bg-accent data-[status=active]:text-primary"
+              >
+                <t.icon className="size-5" /> {t.label}
+              </Link>
+            ))}
+          </div>
         </div>
       </nav>
     </div>
