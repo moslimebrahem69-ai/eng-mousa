@@ -93,11 +93,11 @@ function Dashboard() {
   return (
     <div className="space-y-6">
       {/* بانر الترحيب */}
-      <section className="relative overflow-hidden rounded-3xl bg-navy p-6 text-white shadow-lift animate-rise md:p-8">
+      <section className="relative overflow-hidden rounded-[2rem] bg-navy p-5 text-white shadow-lift animate-rise md:rounded-3xl md:p-8">
         <div className="absolute inset-0 dot-grid opacity-20" />
         <div className="relative">
           <p className="text-white/80 font-medium">أهلاً يا بطل 👋</p>
-          <h1 className="mt-1 text-2xl font-black md:text-3xl">{me.full_name}</h1>
+          <h1 className="mt-1 text-xl font-black md:text-3xl">{me.full_name}</h1>
           <p className="mt-2 inline-flex rounded-full bg-white/10 px-3 py-1 text-sm font-bold border border-white/10">
             {me.gradeName ?? "لم يتم تحديد الصف"} · كمبيوتر وتكنولوجيا المعلومات
           </p>
@@ -106,7 +106,7 @@ function Dashboard() {
             <Link
               to="/app/lesson/$lessonId"
               params={{ lessonId: lastLesson.lesson_id }}
-              className="mt-5 flex items-center justify-between rounded-2xl bg-white/10 p-4 text-white hover:bg-white/20 transition backdrop-blur-sm border border-white/10 shadow-soft max-w-lg"
+              className="press mt-5 flex items-center justify-between rounded-2xl bg-white/10 p-4 text-white hover:bg-white/20 transition backdrop-blur-sm border border-white/10 shadow-soft max-w-lg"
             >
               <span>
                 <span className="block text-xs font-bold text-white/70 mb-1">
@@ -143,7 +143,7 @@ function Dashboard() {
           <h2 className="mb-4 flex items-center gap-2 text-xl font-black text-navy">
             <Library className="size-6 text-primary" /> مذكرات وكتب الشرح
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
             {studentBooks.map((b: any) => (
               <button
                 type="button"
@@ -154,18 +154,18 @@ function Dashboard() {
                     .createSignedUrl(b.file_path, 600, { download: true });
                   if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
                 }}
-                className="group flex flex-col justify-between rounded-3xl border bg-card p-5 shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift"
+                className="group press flex flex-col justify-between rounded-3xl border bg-card p-4 shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift md:p-5"
               >
                 <div>
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                      <FileText className="size-7" />
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground md:size-14">
+                      <FileText className="size-5 md:size-7" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="inline-block rounded-md bg-accent px-2 py-0.5 text-[10px] font-semibold text-foreground mb-1">
                         {b.term}
                       </span>
-                      <h3 className="font-black text-navy line-clamp-2 leading-tight text-base">
+                      <h3 className="font-black text-navy line-clamp-2 leading-tight text-sm md:text-base">
                         {b.title}
                       </h3>
                     </div>
@@ -176,8 +176,8 @@ function Dashboard() {
                     </p>
                   )}
                 </div>
-                <div className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-primary/5 py-2.5 text-sm font-bold text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                  <Download className="size-4" /> تحميل / عرض الملف
+                <div className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary/5 py-2.5 text-xs font-bold text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground md:text-sm">
+                  <Download className="size-4" /> تحميل
                 </div>
               </button>
             ))}
@@ -205,7 +205,7 @@ function Dashboard() {
                   key={t.id}
                   to="/app/term/$termId"
                   params={{ termId: t.id }}
-                  className="group rounded-3xl border bg-card p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift"
+                  className="group press rounded-3xl border bg-card p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xl font-black text-navy">{t.name}</span>
