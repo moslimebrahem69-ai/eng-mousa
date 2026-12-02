@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "منصة مجانية لتعليم الكمبيوتر وتكنولوجيا المعلومات للصفوف من الرابع الابتدائي للثالث الإعدادي.",
       },
       { name: "author", content: "Eng Mousa Bekhit" },
-      { name: "theme-color", content: "#ffffff" }, // تم التعديل لتناسب الـ Clean UI
+      { name: "theme-color", content: "#FAFAF6" },
       // إعدادات تثبيت تطبيق الموبايل (PWA)
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
@@ -103,8 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        // تم تغيير الخط إلى Alexandria بجميع الأوزان المطلوبة للاحترافية
-        href: "https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap",
       },
     ],
   }),

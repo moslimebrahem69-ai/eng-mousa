@@ -33,7 +33,7 @@ export function NativeSelect({ className, ...props }: SelectHTMLAttributes<HTMLS
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn("rounded-3xl border bg-card p-5 shadow-soft", className)}>{children}</div>
+      className={cn("rounded-xl border border-border bg-card p-5 shadow-soft", className)}>{children}</div>
   );
 }
 
