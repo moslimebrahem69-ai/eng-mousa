@@ -57,8 +57,8 @@ export function Empty({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-3xl border border-dashed bg-card px-6 py-12 text-center">
-      <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-accent text-primary">
+    <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center">
+      <div className="mb-4 grid size-12 place-items-center rounded-lg bg-accent text-primary">
         {icon ?? <Inbox className="size-6" />}
       </div>
       <h3 className="text-lg font-bold text-navy">{title}</h3>
@@ -80,7 +80,7 @@ export function PageTitle({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-rise">
       <div>
-        <h1 className="text-2xl font-black text-navy md:text-3xl">{title}</h1>
+        <h1 className="text-2xl font-black text-navy md:text-[2rem]">{title}</h1>
         {sub && <p className="mt-1 text-muted-foreground">{sub}</p>}
       </div>
       {action}

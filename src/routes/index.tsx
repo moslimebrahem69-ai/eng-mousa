@@ -142,8 +142,8 @@ function Home() {
   return (
     <div className="min-h-screen bg-background">
       {/* 1. زجاجي وعائم Navbar (Glassmorphism) */}
-      <header className="fixed inset-x-0 top-3 z-50 mx-3 max-w-7xl transition-all md:top-4 md:mx-auto">
-        <div className="glass flex items-center justify-between rounded-2xl px-4 py-2.5 shadow-sm md:px-8 md:py-3">
+      <header className="sticky inset-x-0 top-0 z-50 px-3 pt-2 md:px-6 md:pt-4">
+        <div className="mx-auto flex max-w-7xl items-center justify-between rounded-xl border border-border bg-card px-3 py-2 md:px-6 md:py-3">
           <Logo />
           <nav className="hidden items-center gap-8 lg:flex" aria-label="التنقل الرئيسي">
             {nav.map((n) => (
@@ -159,7 +159,7 @@ function Home() {
           <div className="flex items-center gap-3">
             <Button
               asChild
-              className="hidden rounded-xl px-6 font-bold shadow-lift transition-transform hover:-translate-y-0.5 sm:inline-flex"
+              className="hidden rounded-lg px-5 font-bold sm:inline-flex"
             >
               <Link to="/login">تسجيل الدخول</Link>
             </Button>
@@ -178,7 +178,7 @@ function Home() {
 
         {/* موبايل منيو زجاجية */}
         {open && (
-          <div className="glass mt-2 rounded-2xl p-4 shadow-lift animate-rise lg:hidden">
+          <div className="mt-2 rounded-xl border border-border bg-card p-3 animate-rise lg:hidden">
             {nav.map((n) => (
               <a
                 key={n.href}
@@ -197,51 +197,34 @@ function Home() {
       </header>
 
       {/* 2. Hero Section - Clean & Modern */}
-      <section className="relative overflow-hidden pt-32 pb-16 md:pt-48 md:pb-32">
-        {/* إضاءات خلفية (Mesh Gradients) */}
-        <div className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 h-[600px] w-[800px] rounded-full bg-primary/5 blur-[120px]" />
-        <div className="pointer-events-none absolute right-0 top-1/3 h-[400px] w-[400px] rounded-full bg-success/5 blur-[100px]" />
-        <div className="absolute inset-0 dot-grid opacity-40 pointer-events-none" />
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 md:px-8 lg:grid-cols-2 lg:gap-16">
+      <section className="overflow-hidden px-3 pb-10 pt-5 md:px-8 md:pb-20 md:pt-14">
+        <div className="mx-auto grid max-w-7xl grid-cols-[1.16fr_0.84fr] items-center gap-3 md:grid-cols-2 md:gap-14">
           {/* النص والأزرار */}
-          <div className="z-10 animate-rise text-center lg:text-right">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary shadow-sm">
-              <Sparkles className="size-4" /> التكنولوجيا أسهل مما تتخيل
+          <div className="z-10 min-w-0 animate-rise text-right">
+            <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-accent-foreground sm:gap-2 sm:px-4 sm:text-sm">
+              <Sparkles className="size-3.5 sm:size-4" /> التكنولوجيا أسهل مما تتخيل
             </span>
-            <h1 className="mt-6 text-4xl font-black leading-[1.25] text-foreground sm:text-5xl md:text-6xl lg:text-7xl">
-              تعلم بذكاء في <br />
-              <span className="bg-gradient-to-l from-primary to-sky bg-clip-text text-transparent">
-                عالم التكنولوجيا
-              </span>
+            <h1 className="mt-3 text-[1.55rem] font-black leading-[1.2] text-navy sm:mt-6 sm:text-4xl md:text-6xl">
+              تعلم التكنولوجيا <span className="text-primary">بخطوات سهلة</span>
             </h1>
-            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0 md:text-xl">
-              اكتشف قدراتك وتفوق مع المهندس موسى بخيت. منصة تعليمية مجانية بمعايير عالمية لمادة
-              الكمبيوتر وتكنولوجيا المعلومات.
+            <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg md:text-xl">
+              اكتشف قدراتك مع المهندس موسى بخيت. تعلم الكمبيوتر وتكنولوجيا المعلومات من صفك وبالسرعة المناسبة لك.
             </p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row md:mt-10 lg:justify-start">
+            <div className="mt-3 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:gap-3">
               <Button
                 asChild
-                size="lg"
-                className="w-full rounded-2xl px-8 text-base font-bold shadow-lift transition-all hover:-translate-y-1 hover:shadow-lg active:scale-[0.97] sm:w-auto"
+                className="w-full rounded-lg px-3 text-xs font-bold sm:w-auto sm:px-6 sm:text-sm"
               >
                 <Link to="/login">
-                  ابدأ التعلم الآن <ArrowLeft className="ml-2" />
+                  ابدأ التعلم الآن <ArrowLeft />
                 </Link>
               </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="w-full rounded-2xl border-border bg-card px-8 text-base font-bold shadow-sm transition-all hover:-translate-y-1 hover:bg-accent active:scale-[0.97] sm:w-auto"
-              >
-                <a href="#grades">
-                  <Play className="mr-2 size-4 text-primary" /> تصفح الصفوف
-                </a>
-              </Button>
+              <a href="#grades" className="hidden items-center gap-2 text-sm font-bold text-primary sm:inline-flex">
+                <Play className="size-4" /> تصفح الصفوف
+              </a>
             </div>
 
-            <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-semibold text-muted-foreground md:mt-12 lg:justify-start">
+            <div className="mt-3 hidden flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-muted-foreground sm:mt-7 sm:flex">
               {["محتوى تفاعلي", "اختبارات ذكية", "مجانية 100%"].map((x) => (
                 <span key={x} className="flex items-center gap-2">
                   <CheckCircle2 className="size-5 text-success" />
@@ -252,76 +235,62 @@ function Home() {
           </div>
 
           {/* الصورة والتصميم العضوي (Organic Layout) */}
-          <div
-            className="relative mx-auto w-full max-w-md animate-rise z-10"
-            style={{ animationDelay: "150ms" }}
-          >
-            {/* إطار زجاجي للصورة */}
-            <div className="glass relative aspect-[4/5] overflow-hidden rounded-[3rem] p-3 shadow-2xl transition-transform duration-500 hover:scale-[1.02]">
+          <div className="relative mx-auto w-full max-w-[430px] animate-rise" style={{ animationDelay: "100ms" }}>
+            <div className="relative aspect-[4/5] max-h-[230px] overflow-hidden rounded-xl border border-border bg-card p-1.5 sm:max-h-[480px] sm:rounded-2xl sm:p-2.5">
               <img
                 src="/mousa-bekhit.jpg"
                 alt="المهندس موسى بخيت"
-                className="h-full w-full rounded-[2.5rem] object-cover object-top"
+                className="h-full w-full rounded-lg object-cover object-top sm:rounded-xl"
                 fetchPriority="high"
               />
 
-              {/* كارت التعريف العائم */}
-              <div className="glass absolute bottom-6 left-6 right-6 flex items-center justify-between rounded-2xl p-4 shadow-lg">
+              <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between rounded-lg border border-border bg-card/95 p-2 sm:bottom-5 sm:left-5 sm:right-5 sm:p-4">
                 <div>
-                  <p className="text-base font-black text-foreground">م. موسى بخيت</p>
-                  <p className="mt-0.5 text-xs font-semibold text-muted-foreground">
+                  <p className="text-xs font-black text-navy sm:text-base">م. موسى بخيت</p>
+                  <p className="mt-0.5 hidden text-xs font-semibold text-muted-foreground sm:block">
                     جامعة الدلتا التكنولوجية
                   </p>
                 </div>
-                <span className="grid size-12 place-items-center rounded-full bg-success/15 text-success">
-                  <GraduationCap className="size-6" />
+                <span className="grid size-8 place-items-center rounded-md bg-accent text-primary sm:size-11 sm:rounded-lg">
+                  <GraduationCap className="size-4 sm:size-6" />
                 </span>
               </div>
             </div>
-
-            {/* العناصر العائمة الزخرفية */}
-            <div className="absolute -left-6 top-12 grid size-20 place-items-center rounded-3xl bg-card shadow-xl animate-float border border-border">
-              <Laptop className="size-8 text-primary" />
-            </div>
-            <div
-              className="absolute -right-4 bottom-32 grid size-16 place-items-center rounded-full bg-primary shadow-lg animate-float"
-              style={{ animationDelay: "1.5s" }}
-            >
-              <Code2 className="size-7 text-primary-foreground" />
-            </div>
+            <span className="absolute -left-1 top-4 hidden rounded-md bg-navy px-3 py-2 text-navy-foreground sm:flex">
+              <Code2 className="size-5" />
+            </span>
           </div>
         </div>
       </section>
 
       {/* 3. الصفوف الدراسية (Clean Cards) */}
-      <section id="grades" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
+      <section id="grades" className="scroll-mt-20 px-4 py-8 md:px-8 md:py-20">
         <div className="mx-auto max-w-7xl">
           <SectionHead
             kicker="الصفوف الدراسية"
             title="اختار صفك وابدأ رحلتك"
             sub="منهج متكامل يشمل الدروس، الملفات، والاختبارات التفاعلية."
           />
-          <div className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-3">
             {GRADES.map((g, i) => (
               <Link
                 key={g.name}
                 to="/login"
-                className="group press relative overflow-hidden rounded-[2rem] border border-border bg-card p-6 shadow-soft transition-all duration-300 hover:-translate-y-2 hover:shadow-lift animate-rise md:p-8"
+                className="group press relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-soft transition-colors hover:border-primary/40 animate-rise md:p-6"
                 style={{ animationDelay: `${i * 100}ms` }}
               >
                 <div className="flex items-start justify-between">
-                  <span className="grid size-16 place-items-center rounded-2xl bg-primary/10 text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
-                    <g.icon className="size-8" />
+                  <span className="grid size-10 place-items-center rounded-lg bg-accent text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground sm:size-14">
+                    <g.icon className="size-5 sm:size-7" />
                   </span>
-                  <span className="rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-foreground">
+                  <span className="rounded-full bg-muted px-2 py-1 text-[10px] font-bold text-foreground sm:px-3 sm:text-xs">
                     {g.stage}
                   </span>
                 </div>
-                <h3 className="mt-5 text-xl font-black text-foreground md:mt-6 md:text-2xl">{g.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">{g.text}</p>
-                <span className="mt-6 inline-flex items-center gap-2 font-bold text-primary">
-                  دخول الكورس{" "}
-                  <ArrowLeft className="size-5 transition-transform group-hover:-translate-x-1" />
+                <h3 className="mt-3 text-sm font-black leading-snug text-navy sm:mt-5 sm:text-xl">{g.name}</h3>
+                <p className="mt-1 hidden text-sm leading-relaxed text-muted-foreground sm:block">{g.text}</p>
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary sm:mt-5 sm:text-sm">
+                  دخول الصف <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
                 </span>
               </Link>
             ))}
@@ -331,19 +300,19 @@ function Home() {
 
       {/* 4. إزاي المنصة بتشتغل */}
       <section className="px-4 py-16 md:px-8 md:py-24">
-        <div className="mx-auto max-w-7xl rounded-[3rem] bg-accent/50 px-4 py-14 text-center md:px-12 md:py-20">
+        <div className="mx-auto max-w-7xl rounded-xl bg-accent/50 px-4 py-9 text-center md:px-12 md:py-16">
           <SectionHead kicker="خطوات بسيطة" title="كيف تبدأ التعلم؟" />
           <ol className="mt-8 grid grid-cols-2 gap-4 md:mt-12 md:gap-6 sm:grid-cols-2 lg:grid-cols-5">
             {STEPS.map((s, i) => (
               <li
                 key={s.t}
-                className="relative rounded-3xl bg-card p-5 shadow-soft transition-transform active:scale-[0.97] md:p-8"
+                className="relative rounded-xl border border-border bg-card p-4 transition-transform active:scale-[0.985] md:p-7"
               >
                 <span className="absolute left-6 top-6 text-2xl font-black text-primary/10">
                   {i + 1}
                 </span>
-                <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg md:size-16">
-                  <s.icon className="size-7 md:size-8" />
+                <span className="mx-auto grid size-12 place-items-center rounded-lg bg-primary text-primary-foreground md:size-14">
+                  <s.icon className="size-6 md:size-7" />
                 </span>
                 <p className="mt-4 text-base font-bold text-foreground md:mt-6 md:text-lg">{s.t}</p>
               </li>
@@ -360,7 +329,7 @@ function Home() {
             {BENEFITS.map((b) => (
               <div
                 key={b.t}
-                className="press flex gap-4 rounded-3xl border border-border bg-card p-5 shadow-sm transition-all hover:shadow-md md:gap-5 md:p-6"
+                className="press flex gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40 md:gap-5 md:p-6"
               >
                 <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary md:size-14">
                   <b.icon className="size-6 md:size-7" />
@@ -377,17 +346,17 @@ function Home() {
 
       {/* 6. عن المدرس */}
       <section id="about" className="scroll-mt-24 px-4 pb-16 md:px-8 md:pb-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 overflow-hidden rounded-[3rem] bg-primary p-5 text-primary-foreground shadow-2xl md:grid-cols-[300px_1fr] md:gap-12 md:p-12">
-          <div className="glass relative rounded-[2rem] p-2">
+        <div className="mx-auto grid max-w-6xl items-center gap-6 overflow-hidden rounded-xl bg-navy p-4 text-navy-foreground md:grid-cols-[300px_1fr] md:gap-10 md:p-9">
+          <div className="relative rounded-lg border border-sidebar-border p-1.5">
             <img
               src="/mousa-bekhit.jpg"
               alt="المهندس موسى بخيت"
               loading="lazy"
-              className="aspect-square w-full rounded-[1.5rem] object-cover object-top"
+              className="aspect-square w-full rounded-md object-cover object-top"
             />
           </div>
           <div>
-            <span className="inline-block rounded-full bg-white/20 px-4 py-1 text-sm font-bold backdrop-blur-md">
+            <span className="inline-block rounded-full bg-sidebar-accent px-4 py-1 text-sm font-bold text-sidebar-foreground">
               عن المهندس
             </span>
             <h2 className="mt-4 text-3xl font-black leading-tight md:text-4xl">م. موسى بخيت</h2>
@@ -415,7 +384,8 @@ function Home() {
             <Button
               asChild
               size="lg"
-              className="w-full rounded-2xl bg-success px-8 text-base font-bold text-white shadow-lg transition-all hover:-translate-y-1 hover:bg-success/90 active:scale-[0.97] sm:w-auto"
+              variant="whatsapp"
+              className="w-full rounded-lg px-8 text-base font-bold sm:w-auto"
             >
               <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="mr-2" /> تواصل عبر واتساب
