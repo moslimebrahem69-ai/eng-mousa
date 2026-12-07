@@ -2,15 +2,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Copy, KeyRound, Plus, Power, RotateCcw, Search, Eye, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { QRCodeSVG } from "qrcode.react";
 import { Empty, Loading, PageTitle, StatusPill } from "@/components/brand";
 import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
+import { pageMetadata } from "@/lib/seo";
 import {
   createStudent,
   generateAccessCode,
@@ -18,7 +20,16 @@ import {
   setAccountStatus,
 } from "@/lib/accounts.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/students")({ component: Students });
+export const Route = createFileRoute("/_authenticated/admin/students")({
+  head: () => ({
+    meta: pageMetadata(
+      "إدارة الطلاب وأكواد الدخول | Eng Mousa",
+      "إضافة حسابات الطلاب ومتابعة حالة الحساب وإصدار أكواد دخول قابلة للمسح.",
+      true,
+    ),
+  }),
+  component: Students,
+});
 
 function genPassword() {
   const a = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -32,9 +43,20 @@ function Students() {
   const [creating, setCreating] = useState(false);
   const [codesFor, setCodesFor] = useState<any>(null);
   const [shown, setShown] = useState<{ title: string; value: string } | null>(null);
+  const [qrUrl, setQrUrl] = useState("");
   const create = useServerFn(createStudent);
   const reset = useServerFn(resetPassword);
   const status = useServerFn(setAccountStatus);
+
+  useEffect(() => {
+    if (!shown?.title.startsWith("كود دخول")) {
+      setQrUrl("");
+      return;
+    }
+    const url = new URL("/login", window.location.origin);
+    url.searchParams.set("code", shown.value);
+    setQrUrl(url.toString());
+  }, [shown]);
 
   const q = useQuery({
     queryKey: ["admin-students"],
@@ -212,7 +234,7 @@ function Students() {
 
       {/* نافذة إضافة طالب */}
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent dir="rtl" className="rounded-3xl p-6 bg-card border border-border">
+        <DialogContent dir="rtl" className="rounded-xl border border-border bg-card p-5">
           <DialogHeader>
             <DialogTitle className="text-xl font-black">إضافة طالب جديد للمنصة</DialogTitle>
           </DialogHeader>
@@ -294,11 +316,17 @@ function Students() {
             <DialogTitle className="text-xl font-black">{shown?.title}</DialogTitle>
           </DialogHeader>
           <pre
-            className="whitespace-pre-wrap rounded-2xl bg-muted/50 p-4 text-base font-mono font-bold text-foreground border border-border"
+            className="whitespace-pre-wrap rounded-lg border border-border bg-muted/50 p-4 text-base font-mono font-bold text-foreground"
             dir="ltr"
           >
             {shown?.value}
           </pre>
+          {qrUrl && (
+            <div className="flex flex-col items-center gap-2 rounded-lg border border-border bg-background p-4 text-center">
+              <QRCodeSVG value={qrUrl} size={176} level="M" title="QR كود دخول الطالب" />
+              <p className="text-xs font-bold text-muted-foreground">امسحه بكاميرا الهاتف لفتح صفحة الدخول بالكود جاهزاً.</p>
+            </div>
+          )}
           <p className="text-xs text-muted-foreground">
             يمكنك نسخ هذه البيانات وإرسالها للطالب مباشرة عبر واتساب.
           </p>

@@ -110,7 +110,9 @@ export const selfSignup = createServerFn({ method: "POST" })
         phone: z
           .string()
           .trim()
-          .regex(/^01[0125][0-9]{8}$/, "رقم الهاتف غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 01."),
+          .regex(/^01[0125][0-9]{8}$/, "رقم الهاتف غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 01.")
+          .optional()
+          .or(z.literal("")),
         parentPhone: z
           .string()
           .trim()

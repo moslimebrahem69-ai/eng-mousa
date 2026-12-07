@@ -18,10 +18,20 @@ import { Input } from "@/components/ui/input";
 import { PageTitle, Loading, Empty } from "@/components/brand";
 import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
+import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin/books")({
+  head: () => ({
+    meta: pageMetadata(
+      "إدارة الكتب والملفات | Eng Mousa",
+      "ارفع ملفات PDF الخاصة بالصفوف والترمين واعرضها بأمان من مساحة المدرس.",
+      true,
+    ),
+  }),
   component: AdminBooks,
 });
+
+const MAX_FILE_SIZE = 25 * 1024 * 1024;
 
 const GRADES = [
   "الصف الرابع الابتدائي",
@@ -82,6 +92,10 @@ function AdminBooks() {
       toast.error("يرجى رفع ملف بصيغة PDF فقط");
       return;
     }
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error("حجم الملف أكبر من 25 ميجابايت");
+      return;
+    }
 
     setIsUploading(true);
     try {
@@ -103,7 +117,10 @@ function AdminBooks() {
         file_path: filePath,
       });
 
-      if (dbError) throw dbError;
+      if (dbError) {
+        await supabase.storage.from("resources").remove([filePath]);
+        throw dbError;
+      }
 
       toast.success("تم رفع الملف بنجاح!");
 
@@ -122,8 +139,10 @@ function AdminBooks() {
   };
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("books").delete().eq("id", id);
+    mutationFn: async (book: BookRecord) => {
+      const { error: fileError } = await supabase.storage.from("resources").remove([book.file_path]);
+      if (fileError) throw fileError;
+      const { error } = await supabase.from("books").delete().eq("id", book.id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -218,7 +237,7 @@ function AdminBooks() {
                     size="icon"
                     onClick={() => {
                       if (window.confirm("هل أنت متأكد من حذف هذا الملف؟")) {
-                        deleteMutation.mutate(book.id);
+                        deleteMutation.mutate(book);
                       }
                     }}
                     disabled={deleteMutation.isPending}

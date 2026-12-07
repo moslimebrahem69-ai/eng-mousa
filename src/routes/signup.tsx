@@ -1,10 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { KeyRound, Loader2, UserRound, Phone, UserCheck } from "lucide-react";
+import { ArrowLeft, KeyRound, Loader2, UserRound, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, NativeSelect } from "@/components/forms";
@@ -12,25 +10,27 @@ import { Logo } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { selfSignup } from "@/lib/accounts.functions";
 import { usernameToEmail } from "@/lib/identity";
+import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
-    meta: [
-      { title: "إنشاء حساب جديد | Eng Mousa" },
-      { name: "description", content: "أنشئ حسابك الجديد على منصة م. موسى بخيت." },
-    ],
+    meta: pageMetadata(
+      "حساب طالب جديد | Eng Mousa",
+      "أنشئ حساب طالب باسم مستخدم وكلمة مرور على منصة م. موسى بخيت.",
+      true,
+    ),
   }),
   component: Signup,
 });
 
+type Grade = { id: number; name: string };
+
 function Signup() {
   const navigate = useNavigate();
   const signup = useServerFn(selfSignup);
-  const [grades, setGrades] = useState<any[]>([]);
+  const [grades, setGrades] = useState<Grade[]>([]);
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
-  const [phone, setPhone] = useState("");
-  const [parentPhone, setParentPhone] = useState("");
   const [gradeId, setGradeId] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,241 +42,143 @@ function Signup() {
       .select("id, name")
       .order("sort_order")
       .then(({ data }) => {
-        const first = data?.[0];
-        if (first) {
-          setGrades(data);
-          setGradeId(String(first.id));
-        }
+        const available = (data ?? []) as Grade[];
+        setGrades(available);
+        if (available[0]) setGradeId(String(available[0].id));
       });
   }, []);
 
-  const handleSignup = async (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
-
+    const cleanUsername = username.trim().toLowerCase();
     try {
-      // 1. التحقق من الاسم الرباعي بالعربي
-      const arabicNameRegex = /^[\u0600-\u06FF\s]+(\s+[\u0600-\u06FF\s]+){3,}$/;
-      const nameParts = fullName.trim().split(/\s+/);
-      if (!arabicNameRegex.test(fullName) || nameParts.length < 4) {
-        throw new Error("يجب كتابة الاسم رباعياً وصحيحاً باللغة العربية.");
+      if (!/^[a-z0-9._-]{3,32}$/.test(cleanUsername)) {
+        throw new Error("اسم المستخدم من 3 إلى 32 حرفاً، باستخدام حروف إنجليزية وأرقام فقط.");
       }
-
-      // 2. التحقق من اسم المستخدم (بالإنجليزية سمول وأرقام فقط لكي يقبله نظام الإيميلات)
-      const cleanUsername = username.trim().toLowerCase();
-      const usernameRegex = /^[a-z0-9_]+$/;
-      if (!usernameRegex.test(cleanUsername)) {
-        throw new Error("اسم المستخدم يجب أن يكون باللغة الإنجليزية (حروف صغيرة وأرقام فقط بدون مسافات).");
-      }
-
-      // 3. التحقق من رقم الهاتف (11 رقم)
-      const phoneRegex = /^01[0125][0-9]{8}$/;
-      if (!phoneRegex.test(phone)) {
-        throw new Error("رقم الهاتف غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 01.");
-      }
-
-      if (parentPhone && !phoneRegex.test(parentPhone)) {
-        throw new Error("رقم ولي الأمر غير صحيح. يجب أن يتكون من 11 رقماً.");
-      }
-
-      if (password.length < 6) {
-        throw new Error("كلمة المرور يجب ألا تقل عن 6 أحرف أو أرقام.");
-      }
-
-      // 4. الحساب بيتعمل على السيرفر بأمان (بدور طالب فقط)
       await signup({
         data: {
           fullName: fullName.trim(),
           username: cleanUsername,
           password,
-          phone: phone.trim(),
-          parentPhone: parentPhone.trim() || undefined,
           gradeId: Number(gradeId),
         },
       });
 
-      // 5. تسجيل الدخول فوراً بنفس البيانات
-      const { error: signInErr } = await supabase.auth.signInWithPassword({
+      const { error: signInError } = await supabase.auth.signInWithPassword({
         email: usernameToEmail(cleanUsername),
         password,
       });
-      if (signInErr) {
-        toast.success("تم إنشاء الحساب! سجل دخولك دلوقتي.");
+      if (signInError) {
+        toast.success("تم إنشاء الحساب. سجّل دخولك الآن.");
         navigate({ to: "/login", replace: true });
         return;
       }
-
       toast.success("تم إنشاء الحساب بنجاح! أهلاً بك.");
       navigate({ to: "/app", replace: true });
     } catch (err: unknown) {
-      const raw = err instanceof Error ? err.message : "";
-      if (raw.includes("known to be weak")) {
-        setError("كلمة المرور ضعيفة أو مكشوفة سابقاً. استخدم كلمة أقوى (حروف وأرقام).");
-      } else {
-        setError(raw || "حدث خطأ غير متوقع");
-      }
+      const message = err instanceof Error ? err.message : "حدث خطأ غير متوقع";
+      setError(message.includes("known to be weak") ? "كلمة المرور ضعيفة؛ اختَر كلمة أقوى." : message);
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2 bg-background">
-      {/* القسم الترحيبي الجانبي */}
-      <div className="relative hidden overflow-hidden bg-hero p-12 text-navy-foreground lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute inset-0 dot-grid opacity-25" />
-        <Logo light className="relative" />
-        <div className="relative space-y-2">
-          <h2 className="text-4xl font-black leading-snug">
-            انضم لمنصة الأبطال
-            <br />
-            <span className="text-sun">وابدأ رحلة تفوقك الدراسي!</span>
-          </h2>
-          <p className="text-lg text-navy-foreground/85">
-            سجّل حسابك الجديد الآن وتابع دروسك، اختبراتك، ومستواك أول بأول.
-          </p>
-        </div>
-        <p className="relative text-sm text-navy-foreground/60">
-          منصة المهندس موسى بخيت التعليمية.
-        </p>
-      </div>
-
-      {/* نموذج إنشاء الحساب */}
-      <div className="flex flex-col px-4 py-8 sm:px-8 justify-center items-center">
-        <div className="w-full max-w-md animate-rise bg-card p-8 rounded-3xl border border-border shadow-soft">
-          <div className="mb-6 lg:hidden">
-            <Logo />
+    <div className="min-h-dvh bg-background">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-8 md:py-5">
+        <Logo />
+        <Button asChild variant="outline" size="sm">
+          <Link to="/login">لديك حساب؟ دخول</Link>
+        </Button>
+      </header>
+      <main className="mx-auto grid max-w-6xl items-center gap-6 px-4 pb-8 md:px-8 lg:min-h-[calc(100dvh-88px)] lg:grid-cols-2 lg:gap-14">
+        <section className="hidden items-center gap-6 lg:grid lg:grid-cols-[0.86fr_1.14fr]">
+          <div className="aspect-[4/5] overflow-hidden rounded-xl border border-border bg-card p-2">
+            <img src="/mousa-bekhit.jpg" alt="المهندس موسى بخيت" className="size-full rounded-lg object-cover object-top" />
           </div>
-
-          <div className="flex items-center justify-between mb-2">
-            <h1 className="text-2xl font-black text-foreground">حساب جديد</h1>
-            <Link to="/login" className="text-sm font-bold text-primary hover:underline">
-              لديك حساب بالفعل؟ سجل دخول
-            </Link>
+          <div>
+            <p className="text-sm font-bold text-primary">خطوتك الأولى</p>
+            <h1 className="mt-2 text-4xl font-black leading-tight text-navy">حسابك للتعلم<br />في مكان واحد</h1>
+            <p className="mt-4 leading-relaxed text-muted-foreground">
+              دروسك وملفاتك واختباراتك، بواجهة بسيطة تفتحها من أي جهاز.
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mb-6">
-            أدخل بياناتك الشخصية بدقة لإنشاء حساب طالب جديد.
-          </p>
+        </section>
 
+        <section className="mx-auto w-full max-w-md rounded-xl border border-border bg-card p-5 sm:p-8">
+          <div className="mb-5 lg:hidden">
+            <p className="text-xs font-bold text-primary">منصة م. موسى بخيت</p>
+            <h2 className="mt-1 text-2xl font-black text-navy">حساب طالب جديد</h2>
+          </div>
+          <p className="hidden text-xs font-bold text-primary lg:block">بيانات الحساب</p>
+          <p className="mb-5 hidden text-sm text-muted-foreground lg:block">بيانات قليلة، وبداية مرتبة لرحلتك.</p>
           <form onSubmit={handleSignup} className="space-y-4">
             <Field label="الاسم الرباعي (بالعربية)">
-              <div className="relative">
-                <span className="absolute left-4 top-3.5 text-muted-foreground pointer-events-none">
-                  <UserCheck className="size-5" />
-                </span>
-                <Input
-                  className="h-12 pl-11 pr-4 rounded-xl text-sm bg-background text-right"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="مثال: محمد أحمد إبراهيم علي"
-                />
-              </div>
+              <Input
+                className="h-12 bg-background"
+                required
+                autoComplete="name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="مثال: محمد أحمد إبراهيم علي"
+              />
             </Field>
-
-            <Field label="اسم المستخدم (بالإنجليزية سمول وأرقام فقط)">
+            <Field label="اسم المستخدم" hint="حروف إنجليزية وأرقام، بدون مسافات.">
               <div className="relative">
-                <span className="absolute left-4 top-3.5 text-muted-foreground pointer-events-none">
-                  <UserRound className="size-5" />
-                </span>
+                <UserRound className="pointer-events-none absolute right-3.5 top-3.5 size-4 text-muted-foreground" />
                 <Input
-                  className="h-12 pl-11 pr-4 rounded-xl text-sm bg-background font-mono text-left"
+                  className="h-12 bg-background pr-10 font-mono"
                   dir="ltr"
                   required
+                  minLength={3}
+                  maxLength={32}
+                  autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value.toLowerCase())}
                   placeholder="mohamed123"
                 />
               </div>
             </Field>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Field label="رقم هاتفك (11 رقم)">
-                <div className="relative">
-                  <span className="absolute left-3 top-3.5 text-muted-foreground pointer-events-none">
-                    <Phone className="size-4" />
-                  </span>
-                  <Input
-                    className="h-11 pl-9 pr-3 rounded-xl text-sm bg-background font-mono text-left"
-                    dir="ltr"
-                    required
-                    maxLength={11}
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="01012345678"
-                  />
-                </div>
-              </Field>
-
-              <Field label="رقم ولي الأمر (اختياري)">
-                <div className="relative">
-                  <span className="absolute left-3 top-3.5 text-muted-foreground pointer-events-none">
-                    <Phone className="size-4" />
-                  </span>
-                  <Input
-                    className="h-11 pl-9 pr-3 rounded-xl text-sm bg-background font-mono text-left"
-                    dir="ltr"
-                    maxLength={11}
-                    value={parentPhone}
-                    onChange={(e) => setParentPhone(e.target.value)}
-                    placeholder="01112345678"
-                  />
-                </div>
-              </Field>
-            </div>
-
             <Field label="الصف الدراسي">
               <NativeSelect
+                required
                 value={gradeId}
                 onChange={(e) => setGradeId(e.target.value)}
-                className="h-12 rounded-xl text-sm bg-background text-right"
+                className="h-12 bg-background"
               >
-                {grades.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
+                {grades.map((grade) => (
+                  <option key={grade.id} value={grade.id}>{grade.name}</option>
                 ))}
               </NativeSelect>
             </Field>
-
-            <Field label="كلمة المرور">
+            <Field label="كلمة المرور" hint="6 أحرف أو أرقام على الأقل.">
               <div className="relative">
-                <span className="absolute left-4 top-3.5 text-muted-foreground pointer-events-none">
-                  <KeyRound className="size-5" />
-                </span>
+                <KeyRound className="pointer-events-none absolute right-3.5 top-3.5 size-4 text-muted-foreground" />
                 <Input
-                  className="h-12 pl-11 pr-4 rounded-xl text-sm bg-background font-mono text-left"
+                  className="h-12 bg-background pr-10 font-mono"
                   dir="ltr"
                   type="password"
                   required
+                  minLength={6}
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                 />
               </div>
             </Field>
-
-            {error && (
-              <p
-                role="alert"
-                className="rounded-xl bg-destructive/10 p-3 text-xs font-semibold text-destructive text-right"
-              >
-                {error}
-              </p>
-            )}
-
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full h-12 rounded-xl font-bold shadow-lift mt-2"
-              disabled={busy}
-            >
-              {busy && <Loader2 className="animate-spin ml-2" />} إنشاء الحساب والانطلاق
+            {error && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{error}</p>}
+            <Button type="submit" size="lg" className="w-full" disabled={busy || grades.length === 0}>
+              {busy ? <Loader2 className="animate-spin" /> : <UserCheck />} إنشاء الحساب <ArrowLeft />
             </Button>
           </form>
-        </div>
-      </div>
+          <p className="mt-5 border-t border-border pt-4 text-center text-xs text-muted-foreground">
+            لا تحتاج إلى بريد إلكتروني أو رقم هاتف للدراسة.
+          </p>
+        </section>
+      </main>
     </div>
   );
 }

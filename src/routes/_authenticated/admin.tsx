@@ -14,18 +14,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Empty, Loading, Logo } from "@/components/brand";
 import { useMe, useSignOut } from "@/hooks/use-me";
+import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
-    meta: [
-      { title: "لوحة المهندس | Eng Mousa" },
-      { name: "description", content: "إدارة الطلاب والمحتوى والاختبارات على منصة Eng Mousa." },
-      { property: "og:title", content: "لوحة المهندس | Eng Mousa" },
-      { property: "og:description", content: "إدارة المنصة." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: pageMetadata(
+      "مساحة إدارة المنصة | Eng Mousa",
+      "إدارة الطلاب والمحتوى والاختبارات ونتائج منصة م. موسى بخيت.",
+      true,
+    ),
   }),
   component: AdminLayout,
 });
@@ -59,16 +56,16 @@ function AdminLayout() {
   ];
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
-      <aside className="bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
-        <div className="flex items-center justify-between p-4 lg:block">
+    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
+      <aside className="border-b border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-b-0 lg:border-l">
+        <div className="flex items-center justify-between px-4 py-3 lg:block lg:px-5 lg:py-6">
           <Logo light />
           <Button variant="glass" size="sm" className="lg:hidden" onClick={signOut}>
             <LogOut />
           </Button>
         </div>
         <nav
-          className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:pb-6"
+          className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:pb-6"
           aria-label="لوحة التحكم"
         >
           {items.map((i) => (
@@ -76,16 +73,16 @@ function AdminLayout() {
               key={i.to}
               to={i.to}
               activeOptions={{
-                exact: i.to.startsWith(i.to) && (i.to === "/admin" ? i.to === "/admin" : true),
+                exact: i.to === "/admin",
               }}
-              className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-3 text-sm font-bold text-sidebar-foreground/75 hover:bg-sidebar-accent data-[status=active]:bg-sidebar-primary data-[status=active]:text-sidebar-primary-foreground"
+              className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-bold text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent data-[status=active]:bg-sidebar-primary data-[status=active]:text-sidebar-primary-foreground"
             >
               <i.icon className="size-4" /> {i.label}
             </Link>
           ))}
           <Link
             to="/app"
-            className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-3 text-sm font-bold text-sidebar-foreground/75 hover:bg-sidebar-accent"
+            className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-bold text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent"
           >
             <Eye className="size-4" /> معاينة واجهة الطالب
           </Link>
@@ -98,7 +95,7 @@ function AdminLayout() {
           </Button>
         </div>
       </aside>
-      <main className="min-w-0 p-4 md:p-8">
+      <main className="min-w-0 p-4 md:p-8 lg:p-10">
         <Outlet />
       </main>
     </div>
