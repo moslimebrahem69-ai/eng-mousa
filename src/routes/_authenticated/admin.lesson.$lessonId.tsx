@@ -11,8 +11,10 @@ import { Progress } from "@/components/ui/progress";
 import { Loading, PageTitle } from "@/components/brand";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
+import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin/lesson/$lessonId")({
+  head: () => ({ meta: pageMetadata("إدارة الدرس وملفاته | Eng Mousa", "تحرير تفاصيل الدرس وإدارة ملفات PDF الخاصة به.", true) }),
   component: LessonEditor,
 });
 

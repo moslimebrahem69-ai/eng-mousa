@@ -29,6 +29,13 @@
       "when": 1793835599611,
       "tag": "0003_profiles_contact_phones",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796702986770,
+      "tag": "0004_tighten_role_and_assessment_permissions",
+      "breakpoints": true
     }
   ]
 }

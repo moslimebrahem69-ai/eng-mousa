@@ -13,8 +13,11 @@ import { Switch } from "@/components/ui/switch";
 import { Loading, PageTitle } from "@/components/brand";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
+import { pageMetadata } from "@/lib/seo";
+import { parseQuestionBlocks } from "@/lib/assessment-import";
 
 export const Route = createFileRoute("/_authenticated/admin/assessment/$id")({
+  head: () => ({ meta: pageMetadata("إعداد الاختبار | Eng Mousa", "تحرير أسئلة الاختبار ومفتاح الإجابة وموعد الإتاحة.", true) }),
   component: AssessmentEditor,
 });
 
@@ -91,81 +94,26 @@ function AssessmentEditor() {
     setIsProcessing(true);
 
     try {
-      const rawBlocks = fastModeText.split(/\n(?=\s*\.?\d+[\s\-\.\)])/g).filter((b) => b.trim());
-      const blocks =
-        rawBlocks.length > 0 ? rawBlocks : fastModeText.split(/\n\s*\n/).filter((b) => b.trim());
+      const { questions, skippedWithoutAnswer } = parseQuestionBlocks(
+        fastModeText,
+        id,
+        q.data.qs.length + 1,
+      );
 
-      const newQuestions = [];
-      let sortOrderStart = q.data.qs.length + 1;
-
-      for (const block of blocks) {
-        const lines = block
-          .split("\n")
-          .map((l) => l.trim())
-          .filter(Boolean);
-        if (lines.length < 2) continue;
-
-        const firstLine = lines[0] || "";
-        const questionText = firstLine.replace(/^(\.?\d+[\.\-)]|س\d*[:\.-])\s*/, "").trim();
-
-        const options: string[] = [];
-        let correctAnswer = "";
-
-        for (let i = 1; i < lines.length; i++) {
-          const line = lines[i] || "";
-
-          if (/^(الإجابة|الاجابة|الحل):/i.test(line)) {
-            const rawAns = line.replace(/^(الإجابة|الاجابة|الحل):\s*/i, "").trim();
-            correctAnswer = rawAns;
-          } else {
-            const cleanedOpt = line.replace(/^[أبجدهـو}{\(\)\.\-\s]+/, "").trim();
-            if (cleanedOpt) {
-              options.push(cleanedOpt);
-            }
-          }
-        }
-
-        let finalCorrect = "";
-        if (/^[أبجدهـو]$/.test(correctAnswer)) {
-          const arabicLetters = ["أ", "ب", "ج", "د", "هـ", "و"];
-          const idx = arabicLetters.indexOf(correctAnswer);
-          if (idx !== -1 && options[idx]) {
-            finalCorrect = options[idx] || "";
-          }
-        } else {
-          const matched = options.find(
-            (o) => o.includes(correctAnswer) || correctAnswer.includes(o),
-          );
-          finalCorrect = matched || correctAnswer || "";
-        }
-
-        if (!finalCorrect && options.length > 0) {
-          finalCorrect = options[0] || "";
-        }
-
-        if (questionText && options.length > 0) {
-          newQuestions.push({
-            assessment_id: id,
-            question_type: "mcq",
-            question_text: questionText,
-            options: options,
-            correct_answer: finalCorrect,
-            sort_order: sortOrderStart++,
-            max_marks: 1,
-          });
-        }
-      }
-
-      if (newQuestions.length === 0) {
-        toast.error("لم يتم التعرف على الأسئلة. تأكد من وجود خيارات لكل سؤال.");
+      if (questions.length === 0) {
+        toast.error("لم يتم استيراد أسئلة. أضف الاختيارات والإجابة الصحيحة المحددة لكل سؤال.");
         setIsProcessing(false);
         return;
       }
 
-      const { error } = await supabase.from("questions").insert(newQuestions);
+      const { error } = await supabase.from("questions").insert(questions);
       if (error) throw error;
 
-      toast.success(`تم استيراد ${newQuestions.length} سؤال بنجاح وترتيبهم بدقة!`);
+      toast.success(
+        skippedWithoutAnswer
+          ? `تم استيراد ${questions.length} سؤال، وتجاوز ${skippedWithoutAnswer} لغياب إجابة مؤكدة.`
+          : `تم استيراد ${questions.length} سؤال بنجاح.`,
+      );
       setFastModeText("");
       q.refetch();
     } catch (err: any) {

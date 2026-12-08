@@ -6,8 +6,12 @@ import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { percent } from "@/lib/identity";
+import { pageMetadata } from "@/lib/seo";
 
-export const Route = createFileRoute("/_authenticated/app/results")({ component: Results });
+export const Route = createFileRoute("/_authenticated/app/results")({
+  head: () => ({ meta: pageMetadata("نتائج الطالب | Eng Mousa", "درجات الاختبارات المكتملة ومؤشرات التقدم الدراسي.", true) }),
+  component: Results,
+});
 
 const STATUS: Record<string, string> = {
   in_progress: "جاري",

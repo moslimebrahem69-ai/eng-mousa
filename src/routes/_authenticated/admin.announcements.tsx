@@ -11,8 +11,10 @@ import { Empty, Loading, PageTitle } from "@/components/brand";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
+import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin/announcements")({
+  head: () => ({ meta: pageMetadata("إعلانات الطلاب | Eng Mousa", "إنشاء الإعلانات وإدارة ظهورها لصف أو لكل الطلاب.", true) }),
   component: Announcements,
 });
 

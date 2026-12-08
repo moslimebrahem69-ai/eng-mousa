@@ -11,8 +11,10 @@ import { Card, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/app/assessment/$assessmentId")({
+  head: () => ({ meta: pageMetadata("اختبار تفاعلي | Eng Mousa", "حل اختبارك واحفظ إجاباتك ونتيجتك على منصة م. موسى بخيت.", true) }),
   component: AssessmentPage,
 });
 

@@ -19,3 +19,4 @@
 - Content visibility is enforced by RLS helpers (can_view_term/unit/lesson/assessment) keyed on the student's grade; PDFs are in the private `resources` bucket served via signed URLs.
 - Keep page metadata in a shared helper and give every content leaf its own title, description, Open Graph title/description/type, and Twitter card so page sharing stays consistent.
 - QR sign-in must encode only an existing access code into the public login URL; redeem it through the server function before verifying the short-lived sign-in token, without storing or logging credentials.
+- Bulk assessment import uses a pure parser and never invents or guesses correct answers; questions without a matched answer key are skipped and reported.

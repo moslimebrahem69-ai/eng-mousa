@@ -17,8 +17,10 @@ import { Card, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { AsmLink } from "@/components/asm-link";
+import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/app/lesson/$lessonId")({
+  head: () => ({ meta: pageMetadata("درس الكمبيوتر | Eng Mousa", "شرح الدرس وملفاته واختباراته على منصة م. موسى بخيت.", true) }),
   component: LessonPage,
 });
 

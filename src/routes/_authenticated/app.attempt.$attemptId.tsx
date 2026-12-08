@@ -6,8 +6,10 @@ import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { percent } from "@/lib/identity";
 import { cn } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/app/attempt/$attemptId")({
+  head: () => ({ meta: pageMetadata("نتيجة المحاولة | Eng Mousa", "راجع نتيجتك وإجاباتك بعد تسليم الاختبار.", true) }),
   component: AttemptReview,
 });
 

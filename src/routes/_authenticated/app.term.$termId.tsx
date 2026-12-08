@@ -5,8 +5,12 @@ import { Empty, Loading, PageTitle } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { AsmLink } from "@/components/asm-link";
+import { pageMetadata } from "@/lib/seo";
 
-export const Route = createFileRoute("/_authenticated/app/term/$termId")({ component: TermPage });
+export const Route = createFileRoute("/_authenticated/app/term/$termId")({
+  head: () => ({ meta: pageMetadata("محتوى الترم | Eng Mousa", "الوحدات والدروس والاختبارات المنشورة للترم الدراسي.", true) }),
+  component: TermPage,
+});
 
 function TermPage() {
   const { termId } = Route.useParams();

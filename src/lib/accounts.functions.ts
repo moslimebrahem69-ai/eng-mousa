@@ -174,8 +174,14 @@ async function assertCanManage(context: { supabase: any; userId: string }, targe
     _role: "admin",
   });
   if (isAdmin) return;
-  const { data: targetStaff } = await context.supabase.rpc("is_staff", { _user_id: targetId });
-  if (targetStaff) throw new Error("غير مصرح لك بإدارة حسابات المعلمين");
+  const { data: targetRoles, error } = await context.supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", targetId)
+    .in("role", ["admin", "teacher"])
+    .limit(1);
+  if (error) throw new Error(error.message);
+  if (targetRoles?.length) throw new Error("غير مصرح لك بإدارة حسابات المعلمين");
 }
 
 export const resetPassword = createServerFn({ method: "POST" })

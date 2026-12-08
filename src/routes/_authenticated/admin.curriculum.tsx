@@ -9,8 +9,12 @@ import { Switch } from "@/components/ui/switch";
 import { Empty, Loading, PageTitle, StatusPill } from "@/components/brand";
 import { Card, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
+import { pageMetadata } from "@/lib/seo";
 
-export const Route = createFileRoute("/_authenticated/admin/curriculum")({ component: Curriculum });
+export const Route = createFileRoute("/_authenticated/admin/curriculum")({
+  head: () => ({ meta: pageMetadata("إدارة المنهج | Eng Mousa", "تنظيم الصفوف والترمين والوحدات والدروس المنشورة.", true) }),
+  component: Curriculum,
+});
 
 function Curriculum() {
   const qc = useQueryClient();

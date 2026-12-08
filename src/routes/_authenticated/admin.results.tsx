@@ -9,8 +9,12 @@ import { Empty, Loading, PageTitle } from "@/components/brand";
 import { Card, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { percent } from "@/lib/identity";
+import { pageMetadata } from "@/lib/seo";
 
-export const Route = createFileRoute("/_authenticated/admin/results")({ component: Results });
+export const Route = createFileRoute("/_authenticated/admin/results")({
+  head: () => ({ meta: pageMetadata("تقارير النتائج والتصحيح | Eng Mousa", "النتائج الفعلية لمحاولات الطلاب ومتوسط الدرجات والتصحيح اليدوي.", true) }),
+  component: Results,
+});
 
 function Results() {
   const [filter, setFilter] = useState("all");

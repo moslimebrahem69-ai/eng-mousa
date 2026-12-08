@@ -23,6 +23,7 @@ export type Database = {
           sort_order: number
           term_number: number
         }
+        ComputedFields: never
         Insert: {
           grade_id: number
           id?: string
@@ -63,6 +64,7 @@ export type Database = {
           student_id: string
           use_count: number
         }
+        ComputedFields: never
         Insert: {
           code_hash: string
           code_hint: string
@@ -111,6 +113,7 @@ export type Database = {
           visible_from: string | null
           visible_until: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -155,6 +158,7 @@ export type Database = {
           student_id: string
           submitted_at: string | null
         }
+        ComputedFields: never
         Insert: {
           assessment_id: string
           grading_status?: string
@@ -214,6 +218,7 @@ export type Database = {
           title: string
           unit_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assessment_type?: string
           available_from?: string | null
@@ -292,6 +297,7 @@ export type Database = {
           question_id: string
           response: string | null
         }
+        ComputedFields: never
         Insert: {
           attempt_id: string
           awarded_marks?: number | null
@@ -335,6 +341,7 @@ export type Database = {
           term: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_path: string
@@ -365,6 +372,7 @@ export type Database = {
           sort_order: number
           stage: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id: number
@@ -399,6 +407,7 @@ export type Database = {
           resource_type: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           allow_download?: boolean
           created_at?: string
@@ -447,6 +456,7 @@ export type Database = {
           unit_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -492,6 +502,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name: string
@@ -533,18 +544,19 @@ export type Database = {
           explanation: string | null
           id: string
           max_marks: number
-          options: Json
+          options: NonNullable<Json>
           question_text: string
           question_type: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           assessment_id: string
           correct_answer?: string | null
           explanation?: string | null
           id?: string
           max_marks?: number
-          options?: Json
+          options?: NonNullable<Json>
           question_text: string
           question_type: string
           sort_order?: number
@@ -555,7 +567,7 @@ export type Database = {
           explanation?: string | null
           id?: string
           max_marks?: number
-          options?: Json
+          options?: NonNullable<Json>
           question_text?: string
           question_type?: string
           sort_order?: number
@@ -579,6 +591,7 @@ export type Database = {
           status: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           id?: string
@@ -622,6 +635,7 @@ export type Database = {
           term_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -656,6 +670,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -673,7 +688,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_exists: { Args: never; Returns: boolean }
+      admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_view_assessment: { Args: { _a: string }; Returns: boolean }
       can_view_lesson: { Args: { _lesson: string }; Returns: boolean }
       can_view_term: { Args: { _term: string }; Returns: boolean }
@@ -716,7 +731,7 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
-      my_grade: { Args: never; Returns: number }
+      my_grade: { Args: Record<PropertyKey, never>; Returns: number }
       normalize_answer: { Args: { _s: string }; Returns: string }
       save_answer: {
         Args: { _attempt: string; _question: string; _response: string }

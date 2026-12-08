@@ -5,8 +5,12 @@ import { Loading, PageTitle } from "@/components/brand";
 import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { percent } from "@/lib/identity";
+import { pageMetadata } from "@/lib/seo";
 
-export const Route = createFileRoute("/_authenticated/admin/")({ component: Overview });
+export const Route = createFileRoute("/_authenticated/admin/")({
+  head: () => ({ meta: pageMetadata("ملخص الإدارة | Eng Mousa", "أعداد الطلاب والدروس والملفات والاختبارات والتسليمات الفعلية.", true) }),
+  component: Overview,
+});
 
 function Overview() {
   const q = useQuery({
@@ -81,7 +85,7 @@ function Overview() {
                   </div>
                   <div className="h-2 rounded-full bg-muted">
                     <div
-                      className="h-full rounded-full bg-brand-gradient"
+                      className="h-full rounded-full bg-primary"
                       style={{ width: `${(n / max) * 100}%` }}
                     />
                   </div>

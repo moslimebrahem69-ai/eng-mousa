@@ -17,8 +17,12 @@ import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { percent } from "@/lib/identity";
+import { pageMetadata } from "@/lib/seo";
 
-export const Route = createFileRoute("/_authenticated/app/")({ component: Dashboard });
+export const Route = createFileRoute("/_authenticated/app/")({
+  head: () => ({ meta: pageMetadata("الرئيسية التعليمية | Eng Mousa", "لوحة الطالب والدروس والملفات والإعلانات والإنجازات.", true) }),
+  component: Dashboard,
+});
 
 function Dashboard() {
   const { data: me } = useMe();
@@ -93,12 +97,12 @@ function Dashboard() {
   return (
     <div className="space-y-6">
       {/* بانر الترحيب */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-navy p-5 text-white shadow-lift animate-rise md:rounded-3xl md:p-8">
+      <section className="relative overflow-hidden rounded-xl bg-navy p-5 text-navy-foreground animate-rise md:p-8">
         <div className="absolute inset-0 dot-grid opacity-20" />
         <div className="relative">
-          <p className="text-white/80 font-medium">أهلاً يا بطل 👋</p>
+          <p className="text-navy-foreground/80 font-medium">أهلاً يا بطل 👋</p>
           <h1 className="mt-1 text-xl font-black md:text-3xl">{me.full_name}</h1>
-          <p className="mt-2 inline-flex rounded-full bg-white/10 px-3 py-1 text-sm font-bold border border-white/10">
+          <p className="mt-2 inline-flex rounded-full border border-sidebar-border bg-sidebar-accent px-3 py-1 text-sm font-bold">
             {me.gradeName ?? "لم يتم تحديد الصف"} · كمبيوتر وتكنولوجيا المعلومات
           </p>
 
@@ -106,15 +110,15 @@ function Dashboard() {
             <Link
               to="/app/lesson/$lessonId"
               params={{ lessonId: lastLesson.lesson_id }}
-              className="press mt-5 flex items-center justify-between rounded-2xl bg-white/10 p-4 text-white hover:bg-white/20 transition backdrop-blur-sm border border-white/10 shadow-soft max-w-lg"
+              className="press mt-5 flex max-w-lg items-center justify-between rounded-lg border border-sidebar-border bg-sidebar-accent p-4 text-navy-foreground transition-colors hover:bg-sidebar-accent/80"
             >
               <span>
-                <span className="block text-xs font-bold text-white/70 mb-1">
+                <span className="mb-1 block text-xs font-bold text-navy-foreground/70">
                   كمّل من آخر درس وقفت عنده
                 </span>
                 <span className="font-black text-lg">{(lastLesson.lessons as any).title}</span>
               </span>
-              <ArrowLeft className="text-white" />
+              <ArrowLeft className="text-navy-foreground" />
             </Link>
           )}
         </div>

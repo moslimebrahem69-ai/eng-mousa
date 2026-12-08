@@ -7,8 +7,10 @@ import { Loading, Empty } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { Button } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/app/books")({
+  head: () => ({ meta: pageMetadata("الكتب والمذكرات | Eng Mousa", "ملفات PDF المخصصة لصفك الدراسي مع معاينة آمنة.", true) }),
   component: StudentBooksPage,
 });
 

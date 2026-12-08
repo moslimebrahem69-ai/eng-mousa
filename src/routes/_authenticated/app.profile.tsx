@@ -8,8 +8,12 @@ import { PageTitle } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, useSignOut } from "@/hooks/use-me";
 import { usernameToEmail } from "@/lib/identity";
+import { pageMetadata } from "@/lib/seo";
 
-export const Route = createFileRoute("/_authenticated/app/profile")({ component: Profile });
+export const Route = createFileRoute("/_authenticated/app/profile")({
+  head: () => ({ meta: pageMetadata("حساب الطالب | Eng Mousa", "بيانات حسابك وتغيير كلمة المرور.", true) }),
+  component: Profile,
+});
 
 function Profile() {
   const { data: me } = useMe();

@@ -8,8 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Empty, Loading, PageTitle, StatusPill } from "@/components/brand";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
+import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin/assessments")({
+  head: () => ({ meta: pageMetadata("إدارة الاختبارات | Eng Mousa", "إنشاء اختبارات الدروس والوحدات والترم ومتابعة نشرها.", true) }),
   component: Assessments,
 });
 
