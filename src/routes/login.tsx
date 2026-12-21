@@ -15,7 +15,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>) => ({
-    code: typeof search.code === "string" ? search.code : undefined,
+    code: typeof search["code"] === "string" ? search["code"] : undefined,
   }),
   head: () => ({
     meta: pageMetadata(
@@ -65,8 +65,19 @@ function Login() {
     setBusy(true);
     setError(null);
     try {
+      const inputVal = username.trim().toLowerCase();
+      let loginEmail = inputVal;
+
+      if (!inputVal.includes("@")) {
+        if (inputVal === "mousa" || inputVal === "admin") {
+          loginEmail = `${inputVal}@engmousa.local`;
+        } else {
+          loginEmail = usernameToEmail(inputVal);
+        }
+      }
+
       const { error: authErr } = await supabase.auth.signInWithPassword({
-        email: usernameToEmail(username),
+        email: loginEmail,
         password,
       });
 
