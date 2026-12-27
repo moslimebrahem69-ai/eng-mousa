@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, BookCheck, ClipboardCheck, Percent } from "lucide-react";
-import { Empty, Loading, PageTitle } from "@/components/brand";
+import { Empty, ErrorState, Loading, PageTitle } from "@/components/brand";
 import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
@@ -36,6 +36,7 @@ function Results() {
       return { att: att.data ?? [], prog: prog.data ?? [] };
     },
   });
+  if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
   if (q.isLoading || !q.data) return <Loading />;
   const { att, prog } = q.data;
   const graded = att.filter(

@@ -13,6 +13,10 @@ import { redeemAccessCode } from "@/lib/accounts.functions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/login")({
+  // كود الدخول ممكن ييجي من QR: /login?code=ABCD-1234
+  validateSearch: (search: Record<string, unknown>) => ({
+    code: typeof search["code"] === "string" ? search["code"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "تسجيل الدخول | Eng Mousa" },
@@ -44,10 +48,11 @@ async function routeAfterLogin(navigate: ReturnType<typeof useNavigate>) {
 function Login() {
   const navigate = useNavigate();
   const redeem = useServerFn(redeemAccessCode);
-  const [tab, setTab] = useState<"password" | "code">("password");
+  const { code: codeFromLink } = Route.useSearch();
+  const [tab, setTab] = useState<"password" | "code">(codeFromLink ? "code" : "password");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(codeFromLink ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -12,7 +12,7 @@ import {
   FileText,
   Download,
 } from "lucide-react";
-import { Empty, Loading } from "@/components/brand";
+import { Empty, ErrorState, Loading } from "@/components/brand";
 import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
@@ -71,7 +71,8 @@ function Dashboard() {
     },
   });
 
-  if (!me) return null;
+  if (!me) return <Loading />;
+  if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
   if (q.isLoading || !q.data) return <Loading />;
 
   const { terms, ann, attempts, progress, books } = q.data;

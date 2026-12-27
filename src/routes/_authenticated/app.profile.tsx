@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, Field, errMsg } from "@/components/forms";
-import { PageTitle } from "@/components/brand";
+import { Loading, PageTitle } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, useSignOut } from "@/hooks/use-me";
 import { usernameToEmail } from "@/lib/identity";
@@ -21,7 +21,7 @@ function Profile() {
   const [cur, setCur] = useState("");
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
-  if (!me) return null;
+  if (!me) return <Loading />;
   const change = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);

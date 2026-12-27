@@ -35,13 +35,18 @@ function Signup() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [gradesError, setGradesError] = useState<string | null>(null);
 
   useEffect(() => {
     supabase
       .from("grades")
       .select("id, name")
       .order("sort_order")
-      .then(({ data }) => {
+      .then(({ data, error: gradesErr }) => {
+        if (gradesErr) {
+          setGradesError("تعذر تحميل الصفوف الدراسية. حدّث الصفحة وجرّب تاني.");
+          return;
+        }
         const available = (data ?? []) as Grade[];
         setGrades(available);
         if (available[0]) setGradeId(String(available[0].id));
@@ -169,6 +174,11 @@ function Signup() {
                 />
               </div>
             </Field>
+            {gradesError && (
+              <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">
+                {gradesError}
+              </p>
+            )}
             {error && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{error}</p>}
             <Button type="submit" size="lg" className="w-full" disabled={busy || grades.length === 0}>
               {busy ? <Loader2 className="animate-spin" /> : <UserCheck />} إنشاء الحساب <ArrowLeft />

@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Empty, Loading, PageTitle, StatusPill } from "@/components/brand";
+import { Empty, ErrorState, Loading, PageTitle, StatusPill } from "@/components/brand";
 import { Card, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
@@ -92,7 +92,13 @@ function Curriculum() {
           </label>
         )}
       </div>
-      {term.isLoading || !term.data ? (
+      {term.isError ? (
+        <ErrorState
+          title="مفيش ترم متسجل للصف ده"
+          hint="التيرم بيتعمل مرة واحدة في الداتابيز. اختار صف تاني أو حدّث الصفحة."
+          onRetry={() => term.refetch()}
+        />
+      ) : term.isLoading || !term.data ? (
         <Loading />
       ) : (
         <div className="space-y-4">

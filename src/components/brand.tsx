@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Loader2, Inbox } from "lucide-react";
+import { Loader2, Inbox, RefreshCw, TriangleAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,37 @@ export function Loading({ label = "جاري التحميل..." }: { label?: stri
     >
       <Loader2 className="size-7 animate-spin text-primary" />
       <span className="text-sm font-semibold">{label}</span>
+    </div>
+  );
+}
+
+export function ErrorState({
+  title = "الصفحة ما اتحملتش",
+  hint = "اتأكد من اتصال الإنترنت وجرّب تاني.",
+  onRetry,
+  children,
+}: {
+  title?: string;
+  hint?: string;
+  onRetry?: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <div
+      className="flex flex-col items-center rounded-xl border border-dashed border-destructive/40 bg-card px-6 py-10 text-center"
+      role="alert"
+    >
+      <div className="mb-4 grid size-12 place-items-center rounded-lg bg-destructive/10 text-destructive">
+        <TriangleAlert className="size-6" />
+      </div>
+      <h3 className="text-lg font-bold text-navy">{title}</h3>
+      {hint && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{hint}</p>}
+      {onRetry && (
+        <Button variant="outline" className="mt-5" onClick={onRetry}>
+          <RefreshCw /> حاول تاني
+        </Button>
+      )}
+      {children && <div className="mt-5">{children}</div>}
     </div>
   );
 }
