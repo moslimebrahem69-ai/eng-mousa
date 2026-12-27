@@ -2,11 +2,15 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Pencil, Plus } from "lucide-react";
+import { ChevronLeft, ClipboardList, Plus } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AdminHeader, EmptyRow, Panel } from "@/components/admin/kit";
+import { counted } from "@/components/data-viz";
+import { arabicText } from "@/lib/text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Empty, ErrorState, Loading, PageTitle, StatusPill } from "@/components/brand";
-import { Card, Field, NativeSelect } from "@/components/forms";
+import { ErrorState, Loading, StatusPill } from "@/components/brand";
+import { Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
 
@@ -30,6 +34,7 @@ function Assessments() {
   const [termId, setTermId] = useState("");
   const [unitId, setUnitId] = useState("");
   const [lessonId, setLessonId] = useState("");
+  const [composing, setComposing] = useState(false);
 
   const ctx = useQuery({
     queryKey: ["asm-ctx", gradeId],
@@ -77,11 +82,20 @@ function Assessments() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-      <div>
-        <PageTitle title="الاختبارات" />
+    <div className="space-y-2.5">
+      <AdminHeader
+        title="الاختبارات"
+        sub={counted(ctx.data.list.length, { one: "اختبار واحد", two: "اختباران", few: "اختبارات", many: "اختبار", zero: "مفيش اختبارات للصف ده" })}
+        actions={
+          <Button size="sm" className="h-9 rounded-lg text-[12px] font-bold" onClick={() => setComposing(true)}>
+            <Plus className="size-4" /> اختبار جديد
+          </Button>
+        }
+      />
+
+      <div className="flex flex-wrap items-center gap-2">
         <NativeSelect
-          className="mb-4 w-auto"
+          className="h-9 w-auto rounded-lg bg-background text-[12.5px] font-semibold"
           value={gradeId}
           onChange={(e) => {
             setGradeId(Number(e.target.value));
@@ -91,35 +105,46 @@ function Assessments() {
           }}
         >
           {ctx.data.g.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
+            <option key={g.id} value={g.id}>{g.name}</option>
           ))}
         </NativeSelect>
-        {ctx.data.list.length === 0 ? (
-          <Empty title="مفيش اختبارات للصف ده" />
-        ) : (
-          <div className="space-y-2">
-            {ctx.data.list.map((a) => (
-              <Card key={a.id} className="flex items-center gap-3 p-4">
-                <div className="flex-1">
-                  <p className="font-bold text-navy">{a.title}</p>
-                  <p className="text-xs text-muted-foreground">{TYPES[a.assessment_type]}</p>
-                </div>
-                <StatusPill on={a.is_published} />
-                <Button asChild size="sm" variant="outline">
-                  <Link to="/admin/assessment/$id" params={{ id: a.id }}>
-                    <Pencil /> تعديل
-                  </Link>
-                </Button>
-              </Card>
-            ))}
-          </div>
-        )}
       </div>
-      <Card className="h-fit">
-        <h2 className="mb-3 font-black text-navy">اختبار جديد</h2>
-        <form className="space-y-3" onSubmit={create}>
+
+      <Panel>
+        {ctx.data.list.length === 0 ? (
+          <EmptyRow
+            title="مفيش اختبارات للصف ده"
+            hint="اعمل أول اختبار من زر «اختبار جديد» وحدد له الدرس والترم."
+            icon={<ClipboardList className="size-4" />}
+          />
+        ) : (
+          <ul>
+            {ctx.data.list.map((a) => (
+              <li key={a.id} className="border-b border-border/60 last:border-0">
+                <Link
+                  to="/admin/assessment/$id"
+                  params={{ id: a.id }}
+                  className="flex items-center gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-surface-2/60"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-bold text-navy">{arabicText(a.title)}</span>
+                    <span className="block text-[11px] text-muted-foreground">{TYPES[a.assessment_type]}</span>
+                  </span>
+                  <StatusPill on={a.is_published} />
+                  <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+
+      <Dialog open={composing} onOpenChange={setComposing}>
+        <DialogContent dir="rtl" className="rounded-xl border border-border bg-card p-5">
+          <DialogHeader>
+            <DialogTitle className="text-[17px] font-bold text-navy">اختبار جديد</DialogTitle>
+          </DialogHeader>
+        <form className="mt-2 space-y-3" onSubmit={create}>
           <Field label="العنوان">
             <Input required value={title} onChange={(e) => setTitle(e.target.value)} />
           </Field>
@@ -179,11 +204,12 @@ function Assessments() {
               </NativeSelect>
             </Field>
           )}
-          <Button className="w-full">
-            <Plus /> إنشاء ومتابعة
+          <Button className="mt-1 h-11 w-full rounded-lg font-bold">
+            <Plus className="size-4" /> إنشاء ومتابعة
           </Button>
         </form>
-      </Card>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { IconAction, Num } from "@/components/admin/kit";
+import { AdminHeader, IconAction, Num } from "@/components/admin/kit";
 import { arabicText } from "@/lib/text";
 import { num } from "@/components/data-viz";
 import { Empty, ErrorState, Loading, PageTitle, StatusPill } from "@/components/brand";
@@ -53,14 +53,14 @@ function Curriculum() {
   };
 
   return (
-    <div>
-      <PageTitle
+    <div className="space-y-2.5">
+      <AdminHeader
         title="المحتوى والدروس"
-        sub="نظّم الوحدات والدروس لكل صف وترم. المحتوى المنشور بس هو اللي بيظهر للطلاب."
+        sub="المحتوى المنشور بس هو اللي بيظهر للطلاب."
       />
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <NativeSelect
-          className="w-auto"
+          className="h-9 w-auto rounded-lg bg-background text-[12.5px] font-semibold"
           value={gradeId}
           onChange={(e) => setGradeId(Number(e.target.value))}
         >
@@ -71,7 +71,7 @@ function Curriculum() {
           ))}
         </NativeSelect>
         <NativeSelect
-          className="w-auto"
+          className="h-9 w-auto rounded-lg bg-background text-[12.5px] font-semibold"
           value={termNo}
           onChange={(e) => setTermNo(Number(e.target.value))}
         >
@@ -79,7 +79,7 @@ function Curriculum() {
           <option value={2}>الترم الثاني</option>
         </NativeSelect>
         {term.data && (
-          <label className="flex items-center gap-2 rounded-xl border bg-card px-3 text-sm font-bold">
+          <label className="flex h-9 items-center gap-2 rounded-lg border bg-card px-2.5 text-[12px] font-bold">
             الترم منشور{" "}
             <Switch
               checked={term.data.t.is_published}
