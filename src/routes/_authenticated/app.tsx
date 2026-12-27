@@ -1,8 +1,9 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { BarChart3, BookOpen, Home, LayoutDashboard, LogOut, UserRound, Library } from "lucide-react";
+import { BarChart3, BookOpen, Home, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo, Loading } from "@/components/brand";
 import { useMe, useSignOut } from "@/hooks/use-me";
+import { shortName } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/app")({
@@ -18,14 +19,14 @@ export const Route = createFileRoute("/_authenticated/app")({
 
 const TABS = [
   { to: "/app" as const, label: "الرئيسية", icon: Home },
-  { to: "/app/books" as const, label: "الكتب", icon: Library },
+  { to: "/app/books" as const, label: "الكتب", icon: BookOpen },
   { to: "/app/results" as const, label: "نتايجي", icon: BarChart3 },
   { to: "/app/profile" as const, label: "حسابي", icon: UserRound },
 ];
 
 const DESKTOP_TABS = [
   { to: "/app" as const, label: "الرئيسية", icon: Home },
-  { to: "/app/books" as const, label: "الكتب والمذكرات", icon: Library },
+  { to: "/app/books" as const, label: "الكتب والمذكرات", icon: BookOpen },
   { to: "/app/results" as const, label: "نتايجي ومستوايا", icon: BarChart3 },
   { to: "/app/profile" as const, label: "حسابي", icon: UserRound },
 ];
@@ -33,18 +34,28 @@ const DESKTOP_TABS = [
 function AppLayout() {
   const me = useMe();
   const signOut = useSignOut();
+  const displayName = shortName(me.data?.full_name) || "حساب الطالب";
+  const initials = displayName
+    .split(" ")
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("");
+
   return (
-    <div className="min-h-dvh bg-background text-foreground lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-l border-sidebar-border bg-sidebar px-4 py-5 text-sidebar-foreground lg:flex">
-        <Logo light className="mb-8 px-2" />
-        <p className="mb-3 px-3 text-xs font-bold text-sidebar-foreground/60">مساحة التعلم</p>
-        <nav className="flex flex-col gap-1" aria-label="القائمة الرئيسية للطالب">
+    <div className="min-h-dvh bg-background text-foreground lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
+      {/* desktop rail */}
+      <aside className="sticky top-0 hidden h-dvh flex-col border-l border-sidebar-border bg-sidebar px-3.5 py-6 text-sidebar-foreground lg:flex">
+        <Logo light className="mb-7 px-2" />
+        <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-sidebar-foreground/45">
+          مساحة التعلم
+        </p>
+        <nav className="flex flex-col gap-0.5" aria-label="القائمة الرئيسية للطالب">
           {DESKTOP_TABS.map((tab) => (
             <Link
               key={tab.to}
               to={tab.to}
               activeOptions={{ exact: true }}
-              className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-bold text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent data-[status=active]:bg-sidebar-primary data-[status=active]:text-sidebar-primary-foreground"
+              className="group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground data-[status=active]:bg-sidebar-primary data-[status=active]:text-sidebar-primary-foreground data-[status=active]:shadow-soft"
             >
               <tab.icon className="size-[18px]" /> {tab.label}
             </Link>
@@ -52,64 +63,102 @@ function AppLayout() {
           {me.data?.isStaff && (
             <Link
               to="/admin"
-              className="mt-3 flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-bold text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent"
+              className="mt-2 flex min-h-11 items-center gap-3 rounded-xl border border-sidebar-border/60 px-3 text-sm font-semibold text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent"
             >
               <LayoutDashboard className="size-[18px]" /> لوحة المدرس
             </Link>
           )}
         </nav>
-        <div className="mt-auto border-t border-sidebar-border pt-4">
-          <p className="truncate px-3 text-sm font-bold">{me.data?.full_name ?? "حساب الطالب"}</p>
-          <p className="mt-1 px-3 text-xs text-sidebar-foreground/65">
-            {me.data?.gradeName ?? "منصة م. موسى بخيت"}
-          </p>
-          <Button variant="glass" className="mt-4 w-full justify-start" onClick={signOut}>
+
+        <div className="mt-auto rounded-2xl border border-sidebar-border/60 bg-sidebar-accent/50 p-3">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sidebar-primary text-[13px] font-bold text-sidebar-primary-foreground">
+              {initials}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-bold">{displayName}</p>
+              <p className="truncate text-[11px] text-sidebar-foreground/60">
+                {me.data?.gradeName ?? "منصة م. موسى بخيت"}
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="glass"
+            size="sm"
+            className="mt-3 w-full justify-center rounded-lg"
+            onClick={signOut}
+          >
             <LogOut /> تسجيل الخروج
           </Button>
         </div>
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-2.5 sm:px-7 lg:py-4">
-            <div className="lg:hidden"><Logo /></div>
+        {/* app bar */}
+        <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-xl pt-safe">
+          <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6 lg:h-16 lg:px-8">
+            <div className="lg:hidden">
+              <Logo />
+            </div>
             <div className="hidden min-w-0 lg:block">
-              <p className="truncate text-xs font-bold text-muted-foreground">أهلاً بيك</p>
-              <p className="truncate font-black text-navy">{me.data?.full_name ?? "مساحة الطالب"}</p>
+              <p className="text-[11px] font-semibold text-muted-foreground">أهلاً بيك</p>
+              <p className="truncate text-[15px] font-bold text-navy">
+                {displayName}
+              </p>
             </div>
             <div className="flex items-center gap-2">
+              {me.data?.gradeName && (
+                <span className="chip hidden border border-primary/15 bg-primary-soft text-[11px] font-bold text-primary-deep sm:inline-flex">
+                  {me.data.gradeName}
+                </span>
+              )}
               {me.data?.isStaff && (
-                <Button asChild variant="outline" size="sm" className="lg:hidden">
+                <Button asChild variant="outline" size="sm" className="rounded-lg lg:hidden">
                   <Link to="/admin">
                     <LayoutDashboard />
                     <span className="hidden sm:inline">لوحة المدرس</span>
                   </Link>
                 </Button>
               )}
-              <Button variant="ghost" size="icon" onClick={signOut} aria-label="تسجيل الخروج" className="lg:hidden">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={signOut}
+                aria-label="تسجيل الخروج"
+                className="rounded-lg lg:hidden"
+              >
                 <LogOut className="size-5" />
               </Button>
-              <div className="hidden items-center gap-2 rounded-lg bg-accent px-3 py-2 text-xs font-bold text-accent-foreground sm:flex lg:hidden">
-                <BookOpen className="size-4" /> {me.data?.gradeName ?? "رحلتك التعليمية"}
-              </div>
             </div>
           </div>
         </header>
-        <main className="mx-auto min-h-[calc(100dvh-64px)] max-w-[1440px] px-4 py-5 pb-28 sm:px-7 md:py-7 lg:px-10 lg:pb-10">
+
+        <main className="mx-auto min-h-[calc(100dvh-56px)] max-w-[1240px] px-4 py-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 md:py-7 lg:px-8 lg:pb-14">
           {me.isLoading ? <Loading /> : <Outlet />}
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-safe lg:hidden" aria-label="التنقل">
-        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 pt-1.5">
+      {/* mobile tab bar */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/97 pb-safe shadow-[0_-10px_24px_-20px_rgba(9,20,26,0.6)] backdrop-blur-xl lg:hidden"
+        aria-label="التنقل"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-4 px-1">
           {TABS.map((tab) => (
             <Link
               key={tab.to}
               to={tab.to}
               activeOptions={{ exact: true }}
-              className="press flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-[10px] font-bold text-muted-foreground transition-colors data-[status=active]:bg-accent data-[status=active]:text-primary"
+              className="group relative flex min-h-14 flex-col items-center justify-center gap-1 pb-1 pt-2 text-[10.5px] font-semibold text-muted-foreground transition-colors data-[status=active]:text-primary-deep"
             >
-              <tab.icon className="size-5" /> {tab.label}
+              <span
+                className="absolute inset-x-5 top-0 h-[2.5px] rounded-b-full bg-transparent transition-colors group-data-[status=active]:bg-primary"
+                aria-hidden
+              />
+              <span className="grid size-7 place-items-center rounded-lg transition-colors group-data-[status=active]:bg-primary-soft">
+                <tab.icon className="size-[19px]" strokeWidth={2.1} />
+              </span>
+              {tab.label}
             </Link>
           ))}
         </div>
@@ -117,4 +166,3 @@ function AppLayout() {
     </div>
   );
 }
-

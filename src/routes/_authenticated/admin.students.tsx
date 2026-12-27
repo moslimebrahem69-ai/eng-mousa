@@ -13,6 +13,7 @@ import { Empty, ErrorState, Loading, PageTitle, StatusPill } from "@/components/
 import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
+import { shortName } from "@/lib/identity";
 import {
   createStudent,
   generateAccessCode,
@@ -168,7 +169,7 @@ function Students() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-lg text-foreground">{s.full_name}</h3>
+                    <h3 className="font-bold text-lg text-foreground">{shortName(s.full_name)}</h3>
                     <StatusPill on={s.status === "active"} onLabel="نشط" offLabel="موقوف" />
                   </div>
                   <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
@@ -202,12 +203,12 @@ function Students() {
                   className="rounded-xl font-bold flex-1"
                   onClick={async () => {
                     const pw = genPassword();
-                    if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${s.full_name}؟`)) return;
+                    if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${shortName(s.full_name)}؟`)) return;
                     try {
                       await reset({ data: { userId: s.id, password: pw } });
                       qc.invalidateQueries({ queryKey: ["admin-students"] });
                       setShown({
-                        title: `كلمة السر الجديدة لـ ${s.full_name}`,
+                        title: `كلمة السر الجديدة لـ ${shortName(s.full_name)}`,
                         value: `اسم المستخدم: ${s.username}\nكلمة المرور الجديدة: ${pw}`,
                       });
                       toast.success("تم تحديث كلمة المرور بنجاح");
@@ -381,7 +382,7 @@ function CodesDialog({
       <DialogContent dir="rtl" className="rounded-3xl p-6 bg-card border border-border">
         <DialogHeader>
           <DialogTitle className="text-xl font-black">
-            أكواد دخول الطالب: {student.full_name}
+            أكواد دخول الطالب: {shortName(student.full_name)}
           </DialogTitle>
         </DialogHeader>
         <div className="flex gap-2 mt-2">
@@ -400,7 +401,7 @@ function CodesDialog({
             onClick={async () => {
               try {
                 const r = await gen({ data: { studentId: student.id, days: Number(days) } });
-                onShow({ title: `كود دخول ${student.full_name}`, value: r.code });
+                onShow({ title: `كود دخول ${shortName(student.full_name)}`, value: r.code });
                 codes.refetch();
                 toast.success("تم توليد كود جديد بنجاح");
               } catch (err) {

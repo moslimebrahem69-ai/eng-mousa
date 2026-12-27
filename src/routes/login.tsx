@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { KeyRound, Loader2, MessageCircle, UserRound } from "lucide-react";
+import { ArrowLeft, KeyRound, Loader2, MessageCircle, ShieldCheck, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/forms";
@@ -93,24 +93,67 @@ function Login() {
   };
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-hero p-12 text-navy-foreground lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute inset-0 dot-grid opacity-25" />
+    <div className="grid min-h-dvh lg:grid-cols-[1.02fr_1fr]">
+      {/* brand panel */}
+      <aside className="relative hidden overflow-hidden bg-hero p-10 text-navy-foreground lg:flex lg:flex-col lg:justify-between xl:p-14">
+        <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.06]" aria-hidden />
+        <div className="pointer-events-none absolute -left-24 top-1/3 size-[420px] rounded-full bg-primary/25 blur-[90px]" aria-hidden />
+
         <Logo light className="relative" />
+
         <div className="relative">
-          <h2 className="text-4xl font-black leading-snug">التكنولوجيا<br /><span className="text-sun">أسهل مما تتخيل!</span></h2>
-          <p className="mt-4 max-w-md text-lg text-navy-foreground/80">ادخل على دروسك وملفاتك واختباراتك، وتابع مستواك خطوة بخطوة.</p>
+          <h2 className="display-2 text-navy-foreground">
+            التكنولوجيا
+            <br />
+            <span className="text-sun">أسهل مما تتخيل.</span>
+          </h2>
+          <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-navy-foreground/70">
+            دروسك وملفاتك واختباراتك في مكان واحد، ومستواك بيتسجل خطوة بخطوة عشان تعرف إنت فين
+            ورايح على فين.
+          </p>
+
+          <ul className="mt-8 space-y-3">
+            {[
+              "منهج مرتب حسب صفك وترمك",
+              "ملفات PDF ومذكرات جاهزة للتحميل",
+              "اختبارات بتتصحح فوراً",
+            ].map((x) => (
+              <li key={x} className="flex items-center gap-2.5 text-sm font-semibold text-navy-foreground/85">
+                <ShieldCheck className="size-4 text-sun" /> {x}
+              </li>
+            ))}
+          </ul>
         </div>
-        <p className="relative text-sm text-navy-foreground/60">التعلم على المنصة مجاني بالكامل.</p>
-      </div>
 
-      <div className="flex flex-col px-4 py-6 sm:px-8">
-        <div className="lg:hidden"><Logo /></div>
-        <div className="mx-auto my-auto w-full max-w-md py-10 animate-rise">
-          <h1 className="text-3xl font-black text-navy">تسجيل الدخول</h1>
-          <p className="mt-2 text-muted-foreground">اختار طريقة الدخول المناسبة ليك.</p>
+        <p className="relative text-xs font-semibold text-navy-foreground/50">
+          التعلم على المنصة مجاني بالكامل — بدون اشتراك.
+        </p>
+      </aside>
 
-          <div className="mt-6 grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1" role="tablist">
+      {/* form panel */}
+      <main className="flex flex-col px-4 pb-10 pt-5 sm:px-8">
+        <div className="flex items-center justify-between">
+          <div className="lg:hidden">
+            <Logo />
+          </div>
+          <Link
+            to="/"
+            className="ms-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-primary"
+          >
+            الرئيسية <ArrowLeft className="size-4" />
+          </Link>
+        </div>
+
+        <div className="mx-auto my-auto w-full max-w-[420px] py-8 animate-rise">
+          <h1 className="text-[1.7rem] font-bold tracking-tight text-navy md:text-[2rem]">
+            تسجيل الدخول
+          </h1>
+          <p className="mt-2 text-[15px] text-muted-foreground">اختار طريقة الدخول المناسبة ليك.</p>
+
+          <div
+            className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface p-1"
+            role="tablist"
+          >
             {[
               { k: "password" as const, label: "اسم المستخدم", icon: UserRound },
               { k: "code" as const, label: "كود الدخول", icon: KeyRound },
@@ -119,8 +162,16 @@ function Login() {
                 key={t.k}
                 role="tab"
                 aria-selected={tab === t.k}
-                onClick={() => { setTab(t.k); setError(null); }}
-                className={cn("flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition", tab === t.k ? "bg-card text-primary shadow-soft" : "text-muted-foreground")}
+                onClick={() => {
+                  setTab(t.k);
+                  setError(null);
+                }}
+                className={cn(
+                  "flex h-11 items-center justify-center gap-2 rounded-lg text-[13px] font-bold transition-all duration-200",
+                  tab === t.k
+                    ? "bg-card text-primary shadow-soft"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
               >
                 <t.icon className="size-4" /> {t.label}
               </button>
@@ -130,38 +181,88 @@ function Login() {
           {tab === "password" ? (
             <form onSubmit={onPassword} className="mt-6 space-y-4">
               <Field label="اسم المستخدم أو كود الطالب">
-                <Input className="h-12 rounded-xl text-base" dir="ltr" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} />
+                <Input
+                  className="h-12 rounded-xl border-input bg-card text-base"
+                  dir="ltr"
+                  autoComplete="username"
+                  required
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                />
               </Field>
               <Field label="كلمة المرور">
-                <Input className="h-12 rounded-xl text-base" dir="ltr" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Input
+                  className="h-12 rounded-xl border-input bg-card text-base"
+                  dir="ltr"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
               </Field>
-              {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive">{error}</p>}
-              <Button type="submit" size="lg" className="w-full" disabled={busy}>
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm font-semibold text-destructive"
+                >
+                  {error}
+                </p>
+              )}
+              <Button type="submit" size="lg" className="h-13 w-full rounded-xl text-base" disabled={busy}>
                 {busy && <Loader2 className="animate-spin" />} تسجيل الدخول
               </Button>
             </form>
           ) : (
             <form onSubmit={onCode} className="mt-6 space-y-4">
               <Field label="اكتب الكود اللي أخدته من المدرس" hint="الكود 8 حروف وأرقام، مثال: AB12-CD34">
-                <Input className="h-14 rounded-xl text-center text-2xl font-black tracking-[0.3em]" dir="ltr" required maxLength={12} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="XXXX-XXXX" />
+                <Input
+                  className="h-16 rounded-xl border-input bg-card text-center text-2xl font-bold tracking-[0.3em]"
+                  dir="ltr"
+                  required
+                  maxLength={12}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                  placeholder="XXXX-XXXX"
+                />
               </Field>
-              {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive">{error}</p>}
-              <Button type="submit" size="lg" className="w-full" disabled={busy}>
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm font-semibold text-destructive"
+                >
+                  {error}
+                </p>
+              )}
+              <Button type="submit" size="lg" className="h-13 w-full rounded-xl text-base" disabled={busy}>
                 {busy && <Loader2 className="animate-spin" />} ادخل بالكود
               </Button>
             </form>
           )}
 
-          <div className="mt-6 rounded-2xl bg-surface p-4 text-sm">
-            <p className="font-bold text-navy">نسيت كلمة المرور؟</p>
-            <p className="mt-1 text-muted-foreground">كلّم المدرس وهو هيعملك كلمة سر جديدة أو كود دخول.</p>
-            <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 font-bold text-success">
+          <div className="mt-6 rounded-2xl border border-border bg-surface/70 p-4">
+            <p className="text-sm font-bold text-navy">نسيت كلمة المرور؟</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+              كلّم المدرس وهو هيعملك كلمة سر جديدة أو كود دخول.
+            </p>
+            <a
+              href={CONTACT.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2.5 inline-flex items-center gap-1.5 text-[13px] font-bold text-success"
+            >
               <MessageCircle className="size-4" /> تواصل واتساب
             </a>
           </div>
-          <p className="mt-6 text-center text-sm text-muted-foreground"><Link to="/" className="font-bold text-primary">← الرجوع للرئيسية</Link></p>
+
+          <p className="mt-6 text-center text-[13px] text-muted-foreground">
+            ما عندك حساب؟{" "}
+            <Link to="/signup" className="font-bold text-primary">
+              أنشئ حساب طالب
+            </Link>
+          </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

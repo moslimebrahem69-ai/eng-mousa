@@ -2,7 +2,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Library, FileText, Download, Eye, ExternalLink, X } from "lucide-react";
+import { BookOpen, FileText, Download, Eye, ExternalLink, X } from "lucide-react";
+import { toArabicDigits } from "@/components/data-viz";
 import { ErrorState, Loading, Empty } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
@@ -63,27 +64,33 @@ function StudentBooksPage() {
 
   return (
     <div className="space-y-6 relative">
-      <div>
-        <h1 className="text-2xl font-black text-foreground flex items-center gap-2">
-          <Library className="size-7 text-primary" /> مذكرات وكتب الشرح
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          جميع كتب وملفات الـ PDF الخاصة بصفك الدراسي ({me.gradeName || "غير محدد"})
-        </p>
-      </div>
+      <section className="relative overflow-hidden rounded-[26px] bg-hero p-5 text-navy-foreground shadow-float animate-rise">
+        <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.06]" aria-hidden />
+        <div className="relative">
+          <h1 className="text-[22px] font-bold leading-tight text-navy-foreground">
+            مذكرات وكتب الشرح
+          </h1>
+          <p className="mt-1 text-[12.5px] font-semibold text-navy-foreground/70">
+            {me.gradeName ? `كتب وملفات PDF لـ${me.gradeName}` : "كتب وملفات PDF لصفك"}
+          </p>
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11.5px] font-bold text-navy-foreground/80">
+            <BookOpen className="size-3.5" /> {toArabicDigits(studentBooks.length)} ملف
+          </span>
+        </div>
+      </section>
 
       {studentBooks.length === 0 ? (
         <Empty
           title="مفيش كتب متاحة لصفك لسه"
           hint="أول ما يتم نشر الكتب الخاصة بصفك ستظهر هنا فوراً."
-          icon={<Library className="size-8" />}
+          icon={<BookOpen className="size-8" />}
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           {studentBooks.map((b: any) => (
             <div
               key={b.id}
-              className="group flex flex-col justify-between rounded-3xl border border-border bg-card p-5 shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift"
+              className="group flex flex-col justify-between rounded-[22px] border border-border bg-card p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift"
             >
               <div>
                 <div className="flex items-center gap-3 mb-3">

@@ -1,22 +1,54 @@
 import { Link } from "@tanstack/react-router";
-import { Loader2, Inbox, RefreshCw, TriangleAlert } from "lucide-react";
+import { Inbox, RefreshCw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+
+/** Brand mark: an arch/valley "M" over a teal-to-ink tile. Drawn inline so it stays crisp and tiny. */
+export function Mark({ className }: { className?: string }) {
+  const gid = `em-mark-${useId().replace(/:/g, "")}`;
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      className={cn("size-10", className)}
+      role="img"
+      aria-label="Eng Mousa"
+    >
+      <defs>
+        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#17707a" />
+          <stop offset="55%" stopColor="#1d5560" />
+          <stop offset="100%" stopColor="#132029" />
+        </linearGradient>
+      </defs>
+      <rect width="40" height="40" rx="12" fill={`url(#${gid})`} />
+      <path
+        d="M11 27.5V14.2c0-.6.72-.9 1.13-.47L20 22l7.87-8.27c.41-.43 1.13-.13 1.13.47v13.3"
+        fill="none"
+        stroke="white"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="30.4" cy="10.4" r="2.4" fill="#e8b24a" />
+    </svg>
+  );
+}
 
 export function Logo({ light = false, className }: { light?: boolean; className?: string }) {
   return (
     <Link
       to="/"
-      className={cn("flex items-center gap-2.5", className)}
-      aria-label="Eng Mousa الرئيسية"
+      className={cn("group flex items-center gap-2.5", className)}
+      aria-label="Eng Mousa — الرئيسية"
     >
-      <span className="grid size-10 place-items-center overflow-hidden rounded-lg border border-border bg-card">
-        <img src="/logo.png" alt="Eng Mousa Logo" className="size-full object-cover" />
-      </span>
+      <Mark className="size-9 transition-transform duration-300 group-hover:-rotate-3 md:size-10" />
       <span className="leading-tight">
         <span
-          className={cn("block text-base font-black", light ? "text-navy-foreground" : "text-navy")}
+          className={cn(
+            "block text-[15px] font-bold tracking-tight md:text-base",
+            light ? "text-navy-foreground" : "text-navy",
+          )}
           dir="ltr"
         >
           Eng Mousa
@@ -24,7 +56,7 @@ export function Logo({ light = false, className }: { light?: boolean; className?
         <span
           className={cn(
             "block text-[11px] font-semibold",
-            light ? "text-navy-foreground/70" : "text-muted-foreground",
+            light ? "text-navy-foreground/65" : "text-muted-foreground",
           )}
         >
           م. موسى بخيت
@@ -34,14 +66,19 @@ export function Logo({ light = false, className }: { light?: boolean; className?
   );
 }
 
+/** App-like loading state: a skeleton that mirrors real content instead of a spinner. */
 export function Loading({ label = "جاري التحميل..." }: { label?: string }) {
   return (
-    <div
-      className="flex flex-col items-center justify-center gap-3 py-16 text-muted-foreground"
-      role="status"
-    >
-      <Loader2 className="size-7 animate-spin text-primary" />
-      <span className="text-sm font-semibold">{label}</span>
+    <div className="space-y-4" role="status" aria-label={label}>
+      <div className="h-28 w-full animate-shimmer rounded-2xl" />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-24 animate-shimmer rounded-2xl" />
+        ))}
+      </div>
+      <div className="h-44 w-full animate-shimmer rounded-2xl" />
+      <div className="h-32 w-full animate-shimmer rounded-2xl" />
+      <span className="sr-only">{label}</span>
     </div>
   );
 }
@@ -59,16 +96,16 @@ export function ErrorState({
 }) {
   return (
     <div
-      className="flex flex-col items-center rounded-xl border border-dashed border-destructive/40 bg-card px-6 py-10 text-center"
+      className="flex flex-col items-center rounded-2xl border border-destructive/25 bg-card px-6 py-10 text-center shadow-soft"
       role="alert"
     >
-      <div className="mb-4 grid size-12 place-items-center rounded-lg bg-destructive/10 text-destructive">
+      <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-destructive/10 text-destructive">
         <TriangleAlert className="size-6" />
       </div>
       <h3 className="text-lg font-bold text-navy">{title}</h3>
       {hint && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{hint}</p>}
       {onRetry && (
-        <Button variant="outline" className="mt-5" onClick={onRetry}>
+        <Button variant="outline" className="mt-5 rounded-xl" onClick={onRetry}>
           <RefreshCw /> حاول تاني
         </Button>
       )}
@@ -89,8 +126,8 @@ export function Empty({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center">
-      <div className="mb-4 grid size-12 place-items-center rounded-lg bg-accent text-primary">
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-card/70 px-6 py-10 text-center">
+      <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary">
         {icon ?? <Inbox className="size-6" />}
       </div>
       <h3 className="text-lg font-bold text-navy">{title}</h3>
@@ -110,10 +147,10 @@ export function PageTitle({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-rise">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-fade">
       <div>
-        <h1 className="text-2xl font-black text-navy md:text-[2rem]">{title}</h1>
-        {sub && <p className="mt-1 text-muted-foreground">{sub}</p>}
+        <h1 className="text-2xl font-bold tracking-tight text-navy md:text-[1.9rem]">{title}</h1>
+        {sub && <p className="mt-1 text-sm text-muted-foreground md:text-[15px]">{sub}</p>}
       </div>
       {action}
     </div>
@@ -132,12 +169,15 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold",
-        on ? "bg-success/15 text-success" : "bg-muted text-muted-foreground",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold",
+        on ? "bg-success/12 text-success" : "bg-muted text-muted-foreground",
       )}
     >
+      <span
+        className={cn("size-1.5 rounded-full", on ? "bg-success" : "bg-muted-foreground/60")}
+        aria-hidden
+      />
       {on ? onLabel : offLabel}
     </span>
   );
 }
-

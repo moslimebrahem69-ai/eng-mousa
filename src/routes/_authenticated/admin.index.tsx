@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, ClipboardList, FileText, Users } from "lucide-react";
+import { BookOpen, ClipboardList, FileText, Users, TrendingUp } from "lucide-react";
 import { ErrorState, Loading, PageTitle } from "@/components/brand";
 import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
-import { percent } from "@/lib/identity";
+import { percent, shortName } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
+import { num, pct } from "@/components/data-viz";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: pageMetadata("ملخص الإدارة | Eng Mousa", "أعداد الطلاب والدروس والملفات والاختبارات والتسليمات الفعلية.", true) }),
@@ -55,36 +56,70 @@ function Overview() {
     1,
     ...d.grades.map((g) => d.studentRows.filter((s) => s.grade_id === g.id).length),
   );
+  const totalStudents = d.studentRows.length;
   return (
-    <div>
-      <PageTitle title="نظرة عامة" sub="ملخص سريع لحالة المنصة." />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="space-y-4">
+      {/* hero */}
+      <section className="relative overflow-hidden rounded-[26px] bg-hero p-5 text-navy-foreground shadow-float animate-rise">
+        <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.06]" aria-hidden />
+        <div className="relative flex items-end justify-between gap-4">
+          <div>
+            <p className="text-[11.5px] font-semibold text-navy-foreground/60">لوحة المدرس</p>
+            <h1 className="mt-0.5 text-[24px] font-bold leading-tight text-navy-foreground">
+              نظرة عامة
+            </h1>
+            <p className="mt-1 text-[12px] font-semibold text-navy-foreground/70">
+              {num(d.students)} طالب نشط · {num(d.lessons)} درس منشور
+            </p>
+          </div>
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-sun">
+            <TrendingUp className="size-6" />
+          </span>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {[
-          { l: "طلاب نشطين", v: d.students, i: Users },
-          { l: "دروس منشورة", v: d.lessons, i: BookOpen },
-          { l: "ملفات PDF", v: d.resources, i: FileText },
-          { l: "اختبارات منشورة", v: d.asm, i: ClipboardList },
+          { l: "طلاب نشطين", v: d.students, i: Users, tone: "bg-primary-soft text-primary-deep" },
+          { l: "دروس منشورة", v: d.lessons, i: BookOpen, tone: "bg-sun/20 text-sun-foreground" },
+          { l: "ملفات PDF", v: d.resources, i: FileText, tone: "bg-destructive/10 text-destructive" },
+          { l: "اختبارات منشورة", v: d.asm, i: ClipboardList, tone: "bg-surface-2 text-navy" },
         ].map((s) => (
-          <Card key={s.l}>
-            <s.i className="size-6 text-primary" />
-            <p className="mt-3 text-3xl font-black text-navy">{s.v}</p>
-            <p className="text-sm font-bold text-muted-foreground">{s.l}</p>
-          </Card>
+          <div
+            key={s.l}
+            className="rounded-[22px] border border-border bg-card p-4 shadow-soft"
+          >
+            <span className={`grid size-9 place-items-center rounded-xl ${s.tone}`}>
+              <s.i className="size-[18px]" />
+            </span>
+            <p className="mt-2.5 text-[28px] font-bold leading-none text-navy">
+              {num(s.v)}
+            </p>
+            <p className="mt-1.5 text-[11.5px] font-semibold text-muted-foreground">{s.l}</p>
+          </div>
         ))}
       </div>
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <Card>
-          <h2 className="mb-4 font-black text-navy">الطلاب حسب الصف</h2>
+
+      <div className="grid gap-3 lg:grid-cols-2">
+        <section className="rounded-[22px] border border-border bg-card p-4 shadow-soft">
+          <h2 className="mb-3 text-[15px] font-bold text-navy">الطلاب حسب الصف</h2>
+          {totalStudents === 0 ? (
+            <p className="rounded-xl bg-surface p-3 text-center text-[12.5px] font-semibold text-muted-foreground">
+              مفيش طلاب مسجلين على صفوف لسه.
+            </p>
+          ) : (
           <ul className="space-y-3">
             {d.grades.map((g) => {
               const n = d.studentRows.filter((s) => s.grade_id === g.id).length;
               return (
                 <li key={g.id}>
-                  <div className="mb-1 flex justify-between text-sm font-semibold">
-                    <span>{g.name}</span>
-                    <span>{n}</span>
+                  <div className="mb-1.5 flex justify-between text-[12.5px] font-semibold">
+                    <span className="text-foreground">{g.name}</span>
+                    <span className="text-muted-foreground">
+                      {num(n)} من {num(totalStudents)}
+                    </span>
                   </div>
-                  <div className="h-2 rounded-full bg-muted">
+                  <div className="h-2 overflow-hidden rounded-full bg-surface-2">
                     <div
                       className="h-full rounded-full bg-primary"
                       style={{ width: `${(n / max) * 100}%` }}
@@ -94,31 +129,40 @@ function Overview() {
               );
             })}
           </ul>
-        </Card>
-        <Card>
-          <h2 className="mb-3 font-black text-navy">أحدث التسليمات</h2>
+          )}
+        </section>
+
+        <section className="rounded-[22px] border border-border bg-card p-4 shadow-soft">
+          <h2 className="mb-2 text-[15px] font-bold text-navy">أحدث التسليمات</h2>
           {d.recent.length === 0 ? (
-            <p className="text-sm text-muted-foreground">مفيش تسليمات لسه.</p>
+            <p className="text-[13px] text-muted-foreground">مفيش تسليمات لسه.</p>
           ) : (
-            <ul className="divide-y">
+            <ul className="divide-y divide-border/70">
               {d.recent.map((r: any) => (
-                <li key={r.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <span>
-                    <span className="font-bold">{r.profiles?.full_name}</span> ·{" "}
-                    {r.assessments?.title}
+                <li key={r.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="min-w-0 text-[12.5px]">
+                    <span className="font-bold text-navy">{shortName(r.profiles?.full_name)}</span>
+                    <span className="block truncate text-[11.5px] text-muted-foreground">
+                      {r.assessments?.title}
+                    </span>
                   </span>
-                  <span className="font-black text-primary">
+                  <span
+                    className={`shrink-0 rounded-lg px-2 py-1 text-[11.5px] font-bold ${
+                      r.grading_status === "needs_review"
+                        ? "bg-sun/20 text-sun-foreground"
+                        : "bg-primary-soft text-primary-deep"
+                    }`}
+                  >
                     {r.grading_status === "needs_review"
                       ? "يحتاج تصحيح"
-                      : `${percent(r.score, r.max_score)}%`}
+                      : `${pct(percent(r.score, r.max_score))}`}
                   </span>
                 </li>
               ))}
             </ul>
           )}
-        </Card>
+        </section>
       </div>
     </div>
   );
 }
-

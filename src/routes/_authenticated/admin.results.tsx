@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Empty, ErrorState, Loading, PageTitle } from "@/components/brand";
 import { Card, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
-import { percent } from "@/lib/identity";
+import { percent, shortName } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin/results")({
@@ -107,7 +107,7 @@ function Results() {
                 const p = percent(a.score, a.max_score);
                 return (
                   <tr key={a.id} className="border-t">
-                    <td className="p-3 font-semibold">{a.profiles?.full_name}</td>
+                    <td className="p-3 font-semibold">{shortName(a.profiles?.full_name)}</td>
                     <td className="p-3">{a.assessments?.title}</td>
                     <td className="p-3 font-black">
                       {a.score}/{a.max_score} ({p}%)
@@ -165,7 +165,7 @@ function GradeDialog({ attempt, onClose }: { attempt: any; onClose: () => void }
       <DialogContent dir="rtl" className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {attempt.profiles?.full_name} · {attempt.assessments?.title}
+            {shortName(attempt.profiles?.full_name)} · {attempt.assessments?.title}
           </DialogTitle>
         </DialogHeader>
         {q.isLoading ? (
