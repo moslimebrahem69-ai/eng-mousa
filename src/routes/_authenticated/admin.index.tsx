@@ -39,7 +39,7 @@ function Overview() {
       const [students, lessons, resources, asm, grades, studentRows, recent, review, anns] = await Promise.all([
         c("profiles", (x) => x.eq("status", "active").not("grade_id", "is", null)),
         c("lessons", (x) => x.eq("is_published", true)),
-        c("learning_resources"),
+        c("books"),
         c("assessments", (x) => x.eq("is_published", true)),
         supabase.from("grades").select("id, name").order("sort_order"),
         supabase.from("profiles").select("grade_id").not("grade_id", "is", null),
@@ -100,7 +100,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Stat label="طلاب نشطين" value={d.students} icon={<Users className="size-4" />} />
         <Stat label="دروس منشورة" value={d.lessons} icon={<BookOpen className="size-4" />} tone="bg-sun/25 text-sun-foreground" />
-        <Stat label="ملفات PDF" value={d.resources} icon={<FileText className="size-4" />} tone="bg-destructive/10 text-destructive" />
+        <Stat label="كتب ومذكرات" value={d.resources} icon={<FileText className="size-4" />} tone="bg-destructive/10 text-destructive" />
         <Stat label="اختبارات منشورة" value={d.asm} icon={<ClipboardList className="size-4" />} tone="bg-surface-2 text-navy" />
       </div>
 

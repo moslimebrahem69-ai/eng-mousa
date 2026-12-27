@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { ErrorState, Loading } from "@/components/brand";
-import { AdminHeader } from "@/components/admin/kit";
+import { AdminHeader, Num } from "@/components/admin/kit";
 import { counted } from "@/components/data-viz";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
@@ -325,20 +325,20 @@ function AssessmentEditor() {
         </div>
       </Card>
 
-      <div className="flex items-center justify-between mt-12 mb-4">
-        <h2 className="text-2xl font-black text-foreground">
-          الأسئلة الحالية ({num(q.data.qs.length)})
+      <div className="mb-2 mt-6 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-[16px] font-bold text-navy">
+          الأسئلة الحالية (<Num>{num(q.data.qs.length)}</Num>)
         </h2>
-        <div className="flex gap-2">
+        <div className="flex min-w-0 flex-wrap gap-1.5">
           {Object.entries(QTYPES).map(([k, v]) => (
             <Button
               key={k}
               variant="outline"
               size="sm"
               onClick={() => addQ(k)}
-              className="rounded-xl border-border font-bold"
+              className="h-8 rounded-lg border-border px-2 text-[11.5px] font-bold"
             >
-              <Plus className="mr-1 size-4" /> {v}
+              <Plus className="size-3.5" /> {v}
             </Button>
           ))}
         </div>

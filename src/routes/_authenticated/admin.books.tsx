@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Search } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdminHeader, EmptyRow, IconAction, Panel } from "@/components/admin/kit";
 import { counted } from "@/components/data-viz";
@@ -71,6 +72,8 @@ function AdminBooks() {
   const [file, setFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [composing, setComposing] = useState(false);
+  const [search, setSearch] = useState("");
+  const [termFilter, setTermFilter] = useState("");
 
   // حالة نافذة المعاينة الداخلية (Modal)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -148,6 +151,17 @@ function AdminBooks() {
     }
   };
 
+  const visible = (books ?? []).filter((b) => {
+    const needle = search.trim();
+    const matchText =
+      !needle ||
+      b.title.includes(needle) ||
+      (b.subtitle ?? "").includes(needle) ||
+      b.grade.includes(needle);
+    const matchTerm = !termFilter || b.term === termFilter;
+    return matchText && matchTerm;
+  });
+
   const deleteMutation = useMutation({
     mutationFn: async (book: BookRecord) => {
       const ref = bookStorageRef(book.file_url);
@@ -188,9 +202,41 @@ function AdminBooks() {
             />
           </Panel>
         ) : (
-          <Panel>
+          <Panel
+            title="الملفات"
+            action={
+              <div className="flex items-center gap-1.5">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute right-2.5 top-2 size-3.5 text-muted-foreground" />
+                  <Input
+                    className="h-8 w-[46vw] max-w-52 rounded-lg bg-background pr-8 text-[12px]"
+                    placeholder="ابحث باسم الملف"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
+                <NativeSelect
+                  className="h-8 w-auto rounded-lg bg-background text-[12px] font-semibold"
+                  value={termFilter}
+                  onChange={(e) => setTermFilter(e.target.value)}
+                >
+                  <option value="">كل الترمات</option>
+                  {TERMS.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </NativeSelect>
+              </div>
+            }
+          >
+            {visible.length === 0 ? (
+              <EmptyRow
+                title="مفيش ملفات بالفلتر ده"
+                hint="جرّب اسم تاني أو اختار «كل الترمات»."
+                icon={<BookIcon className="size-4" />}
+              />
+            ) : (
             <ul>
-              {books?.map((book) => (
+              {visible.map((book) => (
                 <li key={book.id} className="border-b border-border/60 last:border-0">
                   <div className="flex items-center gap-2.5 px-3.5 py-2.5">
                     <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
@@ -198,7 +244,7 @@ function AdminBooks() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13px] font-bold text-navy">{arabicText(book.title)}</p>
-                      {book.subtitle && (
+                      {book.subtitle && arabicText(book.subtitle).trim() !== arabicText(book.term).trim() && (
                         <p className="truncate text-[11px] text-muted-foreground">{arabicText(book.subtitle)}</p>
                       )}
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -247,6 +293,7 @@ function AdminBooks() {
                 </li>
               ))}
             </ul>
+            )}
           </Panel>
         )}
 
