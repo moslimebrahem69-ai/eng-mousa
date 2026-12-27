@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
@@ -7,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Field, PasswordInput } from "@/components/forms";
 import { Logo } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveLoginEmail } from "@/lib/accounts.functions";
 import { CONTACT, usernameToEmail } from "@/lib/identity";
 import { errorMessage } from "@/lib/errors";
 
@@ -24,9 +26,10 @@ export const Route = createFileRoute("/login")({
   component: Login,
 });
 
-async function routeAfterLogin(navigate: ReturnType<typeof useNavigate>) {
+/** Returns true when the account signed in but has no role yet. */
+async function routeAfterLogin(navigate: ReturnType<typeof useNavigate>): Promise<boolean> {
   const { data: u } = await supabase.auth.getUser();
-  if (!u.user) return;
+  if (!u.user) return false;
   const [{ data: roles }, { data: prof }] = await Promise.all([
     supabase.from("user_roles").select("role").eq("user_id", u.user.id),
     supabase.from("profiles").select("status").eq("id", u.user.id).maybeSingle(),
@@ -36,15 +39,42 @@ async function routeAfterLogin(navigate: ReturnType<typeof useNavigate>) {
     throw new Error("الحساب غير مفعل. تواصل مع المدرس.");
   }
   const staff = (roles ?? []).some((r) => r.role === "admin" || r.role === "teacher");
+  // A profile without any role row used to fall through to the student shell with no
+  // permissions. Send it to the app, which shows a clear "not open yet" screen.
+  const roleless = (roles ?? []).length === 0;
   navigate({ to: staff ? "/admin" : "/app", replace: true });
+  return roleless;
 }
 
 function Login() {
   const navigate = useNavigate();
+  const resolve = useServerFn(resolveLoginEmail);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  /**
+   * Username -> the address the account actually lives on. Accounts are not all on the
+   * students domain (the teacher's own is not), so the server resolves the username
+   * against the real accounts. A typed address is used as-is.
+   */
+  const resolveEmail = async (typed: string): Promise<string> => {
+    const value = typed.trim();
+    if (value.includes("@")) return value.toLowerCase();
+    try {
+      const r = await resolve({ data: { identifier: value } });
+      if (r.reason === "ambiguous") {
+        throw new Error("فيه أكتر من حساب بنفس اسم المستخدم. اكتب البريد الإلكتروني الكامل بتاعك.");
+      }
+      if (r.email) return r.email;
+    } catch (err) {
+      // A message written for the person (Arabic) is shown; anything else means the
+      // lookup itself is unavailable, so fall back to the deterministic address.
+      if (err instanceof Error && /[\u0600-\u06FF]/.test(err.message)) throw err;
+    }
+    return usernameToEmail(value);
+  };
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,12 +85,11 @@ function Login() {
     setBusy(true);
     setError(null);
     try {
-      // لو كتب إيميل كامل (زي حساب الأدمن القديم) بنستخدمه زي ما هو، غير كده بنحوّل الاسم لإيميل داخلي.
-      const email = username.includes("@") ? username.trim().toLowerCase() : usernameToEmail(username);
+      const email = await resolveEmail(username);
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw new Error("اسم المستخدم أو كلمة السر غير صحيحة");
-      await routeAfterLogin(navigate);
-      toast.success("أهلاً بيك!");
+      const roleless = await routeAfterLogin(navigate);
+      if (!roleless) toast.success("أهلاً بيك!");
     } catch (err: any) {
       setError(errorMessage(err, "تعذر تسجيل الدخول. جرّب تاني."));
     } finally {

@@ -93,7 +93,7 @@ function Profile() {
       <Card>
         <h2 className="mb-1 font-black text-navy">تغيير كلمة السر</h2>
         <p className="mb-4 text-sm text-muted-foreground">
-          لو دخلت بالكود، تقدر تعمل كلمة سر عشان تدخل بيها بعد كده باسم المستخدم.
+          اختر كلمة سر جديدة قوية، وهتدخل بيها بعد كده مع اسم المستخدم بتاعك.
         </p>
         <form onSubmit={change} className="space-y-3">
           <Field label="كلمة السر الحالية" hint="سيبها فاضية لو معندكش كلمة سر قديمة">

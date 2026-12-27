@@ -54,7 +54,7 @@ function AdminLayout() {
     );
   const items = [
     { to: "/admin" as const, label: "نظرة عامة", icon: LayoutDashboard },
-    { to: "/admin/students" as const, label: "الطلاب والأكواد", icon: Users },
+    { to: "/admin/students" as const, label: "الطلاب", icon: Users },
     { to: "/admin/curriculum" as const, label: "المحتوى والدروس", icon: BookOpen },
     { to: "/admin/books" as const, label: "الكتب والمذكرات", icon: Library },
     { to: "/admin/assessments" as const, label: "الاختبارات", icon: ClipboardList },

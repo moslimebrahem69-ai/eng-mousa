@@ -2,31 +2,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { Copy, KeyRound, Phone, Plus, Power, RotateCcw, Search, Eye, ShieldCheck, Users } from "lucide-react";
+import { Copy, Phone, Plus, Power, RotateCcw, Search, Eye, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { QRCodeSVG } from "qrcode.react";
 import { Empty, ErrorState, Loading, PageTitle, StatusPill } from "@/components/brand";
 import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
-import { arPlural, fmtDate, num } from "@/components/data-viz";
+import { arPlural, num } from "@/components/data-viz";
 import { shortName } from "@/lib/identity";
-import {
-  createStudent,
-  generateAccessCode,
-  resetPassword,
-  setAccountStatus,
-} from "@/lib/accounts.functions";
+import { createStudent, resetPassword, setAccountStatus } from "@/lib/accounts.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/students")({
   head: () => ({
     meta: pageMetadata(
-      "إدارة الطلاب وأكواد الدخول | Eng Mousa",
-      "إضافة حسابات الطلاب ومتابعة حالة الحساب وإصدار أكواد دخول قابلة للمسح.",
+      "إدارة الطلاب | Eng Mousa",
+      "إضافة حسابات الطلاب ومتابعة حالة الحساب وكلمات المرور.",
       true,
     ),
   }),
@@ -43,22 +37,10 @@ function Students() {
   const [search, setSearch] = useState("");
   const [grade, setGrade] = useState("");
   const [creating, setCreating] = useState(false);
-  const [codesFor, setCodesFor] = useState<any>(null);
   const [shown, setShown] = useState<{ title: string; value: string } | null>(null);
-  const [qrUrl, setQrUrl] = useState("");
   const create = useServerFn(createStudent);
   const reset = useServerFn(resetPassword);
   const status = useServerFn(setAccountStatus);
-
-  useEffect(() => {
-    if (!shown?.title.startsWith("كود دخول")) {
-      setQrUrl("");
-      return;
-    }
-    const url = new URL("/login", window.location.origin);
-    url.searchParams.set("code", shown.value);
-    setQrUrl(url.toString());
-  }, [shown]);
 
   const q = useQuery({
     queryKey: ["admin-students"],
@@ -125,7 +107,7 @@ function Students() {
   return (
     <div className="space-y-6">
       <PageTitle
-        title="إدارة الطلاب والأكواد"
+        title="إدارة الطلاب"
         sub={`${num(q.data.students.length)} ${arPlural(q.data.students.length, { one: "طالب مسجل", two: "طالبان مسجلان", few: "طلاب مسجلين", many: "طالب مسجل" })} بالمنصة`}
         action={
           <Button onClick={() => setCreating(true)} className="rounded-xl font-bold shadow-lift">
@@ -199,15 +181,6 @@ function Students() {
 
 
               <div className="flex flex-wrap gap-2 pt-2 border-t border-border/50">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setCodesFor(s)}
-                  className="rounded-xl font-bold flex-1"
-                >
-                  <KeyRound className="ml-1.5 size-4" /> الأكواد
-                </Button>
-
                 <Button
                   size="sm"
                   variant="outline"
@@ -326,10 +299,6 @@ function Students() {
         </DialogContent>
       </Dialog>
 
-      {codesFor && (
-        <CodesDialog student={codesFor} onClose={() => setCodesFor(null)} onShow={setShown} />
-      )}
-
       {/* نافذة عرض البيانات المنسوخة */}
       <Dialog open={!!shown} onOpenChange={() => setShown(null)}>
         <DialogContent dir="rtl" className="rounded-3xl p-6 bg-card border border-border">
@@ -342,12 +311,6 @@ function Students() {
           >
             {shown?.value}
           </pre>
-          {qrUrl && (
-            <div className="flex flex-col items-center gap-2 rounded-lg border border-border bg-background p-4 text-center">
-              <QRCodeSVG value={qrUrl} size={176} level="M" title="QR كود دخول الطالب" />
-              <p className="text-xs font-bold text-muted-foreground">امسحه بكاميرا الهاتف لفتح صفحة الدخول بالكود جاهزاً.</p>
-            </div>
-          )}
           <p className="text-xs text-muted-foreground">
             يمكنك نسخ هذه البيانات وإرسالها للطالب مباشرة عبر واتساب.
           </p>
@@ -365,113 +328,3 @@ function Students() {
     </div>
   );
 }
-
-function CodesDialog({
-  student,
-  onClose,
-  onShow,
-}: {
-  student: any;
-  onClose: () => void;
-  onShow: (v: { title: string; value: string }) => void;
-}) {
-  const gen = useServerFn(generateAccessCode);
-  const [days, setDays] = useState("30");
-  const codes = useQuery({
-    queryKey: ["codes", student.id],
-    queryFn: async () =>
-      (
-        await supabase
-          .from("access_codes")
-          .select("*")
-          .eq("student_id", student.id)
-          .order("created_at", { ascending: false })
-      ).data ?? [],
-  });
-  return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent dir="rtl" className="rounded-3xl p-6 bg-card border border-border">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-black">
-            أكواد دخول الطالب: {shortName(student.full_name)}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="flex gap-2 mt-2">
-          <NativeSelect
-            className="h-11 rounded-xl bg-background"
-            value={days}
-            onChange={(e) => setDays(e.target.value)}
-          >
-            <option value="7">صالح لمدة أسبوع</option>
-            <option value="30">صالح لمدة شهر</option>
-            <option value="120">صالح لمدة ترم</option>
-            <option value="365">صالح لمدة سنة</option>
-          </NativeSelect>
-          <Button
-            className="h-11 rounded-xl font-bold"
-            onClick={async () => {
-              try {
-                const r = await gen({ data: { studentId: student.id, days: Number(days) } });
-                onShow({ title: `كود دخول ${shortName(student.full_name)}`, value: r.code });
-                codes.refetch();
-                toast.success("تم توليد كود جديد بنجاح");
-              } catch (err) {
-                toast.error(errMsg(err));
-              }
-            }}
-          >
-            <Plus className="ml-1 size-4" /> توليد كود
-          </Button>
-        </div>
-        <ul className="max-h-72 space-y-2 overflow-y-auto mt-2">
-          {(codes.data ?? []).map((c) => {
-            const expired = c.expires_at && new Date(c.expires_at) < new Date();
-            return (
-              <li
-                key={c.id}
-                className="flex items-center justify-between rounded-xl bg-muted/40 p-3 text-sm border border-border/50"
-              >
-                <div>
-                  <p className="font-bold font-mono text-base text-foreground" dir="ltr">
-                    ••••-•{c.code_hint}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {c.revoked ? "ملغي" : expired ? "منتهي الصلاحية" : "صالح وحساب نشط"} ·{" "}
-                    {c.redeemed_at ? `استُخدم ${c.use_count} مرة` : "لم يُستخدم بعد"}
-                    {c.expires_at && ` · حتى ${fmtDate(c.expires_at)}`}
-                  </p>
-                </div>
-                {!c.revoked && (
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    className="rounded-lg font-bold h-9"
-                    onClick={async () => {
-                      const { error } = await supabase
-                        .from("access_codes")
-                        .update({ revoked: true })
-                        .eq("id", c.id);
-                      if (error) toast.error(error.message);
-                      else {
-                        toast.success("تم إلغاء الكود");
-                        codes.refetch();
-                      }
-                    }}
-                  >
-                    إلغاء
-                  </Button>
-                )}
-              </li>
-            );
-          })}
-          {codes.data?.length === 0 && (
-            <li className="text-sm text-muted-foreground text-center py-4">
-              لا توجد أكواد لهذا الطالب.
-            </li>
-          )}
-        </ul>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
