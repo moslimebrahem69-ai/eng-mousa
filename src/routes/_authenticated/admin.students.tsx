@@ -193,7 +193,7 @@ function Students() {
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
-                            aria-label={`إجراءات ${shortName(s.full_name)}`}
+                            aria-label={`إجراءات ${s.full_name}`}
                             className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <MoreVertical className="size-4" />
@@ -204,12 +204,12 @@ function Students() {
                             className="gap-2 text-[12.5px] font-semibold"
                             onSelect={async () => {
                               const pw = genPassword();
-                              if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${shortName(s.full_name)}؟`)) return;
+                              if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${s.full_name}؟`)) return;
                               try {
                                 await reset({ data: { userId: s.id, password: pw } });
                                 qc.invalidateQueries({ queryKey: ["admin-students"] });
                                 setShown({
-                                  title: `كلمة السر الجديدة لـ ${shortName(s.full_name)}`,
+                                  title: `كلمة السر الجديدة لـ ${s.full_name}`,
                                   value: `اسم المستخدم: ${s.username}\nكلمة المرور الجديدة: ${pw}`,
                                 });
                                 toast.success("تم تحديث كلمة المرور بنجاح");

@@ -7,7 +7,7 @@ import { AdminHeader, EmptyRow, Num, Panel, Row, Stat } from "@/components/admin
 import { supabase } from "@/integrations/supabase/client";
 import { percent, shortName } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
-import { counted, fmtDate, num, pct } from "@/components/data-viz";
+import { counted, fmtDate, num, pct, pctLabel } from "@/components/data-viz";
 import { arabicText } from "@/lib/text";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
@@ -117,7 +117,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
                     <div className="mb-1.5 flex items-baseline justify-between gap-2">
                       <span className="truncate text-[12.5px] font-bold text-navy">{g.name}</span>
                       <span className="shrink-0 text-[11.5px] font-semibold text-muted-foreground">
-                        <Num>{num(n)}</Num> من <Num>{num(totalStudents)}</Num>
+                        <Num>{n === 0 ? "—" : num(n)}</Num> من <Num>{num(totalStudents)}</Num>
                       </span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
@@ -142,7 +142,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
               {d.recent.map((r) => (
                 <Row key={r.id}>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] font-bold text-navy">{shortName(r.profiles?.full_name)}</span>
+                    <span className="block truncate text-[12.5px] font-bold text-navy">{r.profiles?.full_name || "—"}</span>
                     <span className="block truncate text-[11px] text-muted-foreground">{r.assessments?.title}</span>
                   </span>
                   <span
@@ -154,7 +154,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
                       ? "لم يُسلَّم"
                       : r.grading_status === "needs_review"
                         ? "يحتاج تصحيح"
-                        : <Num>{pct(percent(r.score, r.max_score))}</Num>}
+                        : <Num>{pctLabel(percent(r.score, r.max_score))}</Num>}
                   </span>
                 </Row>
               ))}
@@ -172,7 +172,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
               {d.review.map((r) => (
                 <Row key={r.id}>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] font-bold text-navy">{shortName(r.profiles?.full_name)}</span>
+                    <span className="block truncate text-[12.5px] font-bold text-navy">{r.profiles?.full_name || "—"}</span>
                     <span className="block truncate text-[11px] text-muted-foreground">{r.assessments?.title}</span>
                   </span>
                   <span className="shrink-0 text-[10.5px] font-semibold text-muted-foreground">

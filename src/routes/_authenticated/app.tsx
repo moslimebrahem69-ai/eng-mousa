@@ -82,7 +82,7 @@ function AppLayout() {
     );
   }
 
-  const displayName = shortName(me.data?.full_name) || "حساب الطالب";
+  const displayName = me.data?.full_name || "حساب الطالب";
   const initials = displayName
     .split(" ")
     .slice(0, 2)
