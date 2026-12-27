@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, ClipboardList, FileText, Users } from "lucide-react";
+import { BookOpen, CheckCircle2, ClipboardList, FileText, Megaphone, Users } from "lucide-react";
 import { ErrorState, Loading } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { AdminHeader, EmptyRow, Num, Panel, Row, Stat } from "@/components/admin/kit";
 import { supabase } from "@/integrations/supabase/client";
 import { percent, shortName } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
-import { counted, num, pct } from "@/components/data-viz";
+import { counted, fmtDate, num, pct } from "@/components/data-viz";
+import { arabicText } from "@/lib/text";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: pageMetadata("نظرة عامة | Eng Mousa", "أعداد الطلاب والدروس والملفات والاختبارات وأحدث التسليمات.", true) }),
@@ -22,6 +23,8 @@ type OverviewData = {
   grades: { id: number; name: string }[];
   studentRows: { grade_id: number | null }[];
   recent: any[];
+  review: any[];
+  anns: { id: string; title: string; body: string | null; created_at: string }[];
 };
 
 function Overview() {
@@ -33,7 +36,7 @@ function Overview() {
         if (f) qq = f(qq);
         return qq.then((r: any) => r.count ?? 0);
       };
-      const [students, lessons, resources, asm, grades, studentRows, recent] = await Promise.all([
+      const [students, lessons, resources, asm, grades, studentRows, recent, review, anns] = await Promise.all([
         c("profiles", (x) => x.eq("status", "active").not("grade_id", "is", null)),
         c("lessons", (x) => x.eq("is_published", true)),
         c("learning_resources"),
@@ -42,10 +45,21 @@ function Overview() {
         supabase.from("profiles").select("grade_id").not("grade_id", "is", null),
         supabase
           .from("assessment_attempts")
-          .select("id, score, max_score, submitted_at, grading_status, profiles(full_name), assessments(title)")
+          .select("id, status, score, max_score, submitted_at, grading_status, profiles(full_name), assessments(title)")
           .eq("status", "submitted")
           .order("submitted_at", { ascending: false })
           .limit(6),
+        supabase
+          .from("assessment_attempts")
+          .select("id, submitted_at, profiles(full_name), assessments(title)")
+          .eq("grading_status", "needs_review")
+          .order("submitted_at", { ascending: false })
+          .limit(4),
+        supabase
+          .from("announcements")
+          .select("id, title, body, created_at")
+          .order("created_at", { ascending: false })
+          .limit(3),
       ]);
       return {
         students,
@@ -55,6 +69,8 @@ function Overview() {
         grades: grades.data ?? [],
         studentRows: studentRows.data ?? [],
         recent: recent.data ?? [],
+        review: review.data ?? [],
+        anns: anns.data ?? [],
       };
     },
   });
@@ -71,7 +87,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
     <div className="space-y-2.5">
       <AdminHeader
         title="نظرة عامة"
-        sub={`${counted(d.students, { one: "طالب نشط واحد", two: "طالبان نشطان", few: "طلاب نشطين", many: "طالب نشط" })} · ${counted(d.lessons, { one: "درس منشور واحد", two: "درسان منشوران", few: "دروس منشورة", many: "درس منشور" })}`}
+        sub={`${counted(d.students, { one: "طالب نشط واحد", two: "طالبان نشطان", few: "طلاب نشطين", many: "طالب نشط", zero: "مفيش طلاب نشطين" })} · ${counted(d.lessons, { one: "درس منشور واحد", two: "درسان منشوران", few: "دروس منشورة", many: "درس منشور", zero: "مفيش دروس منشورة" })}`}
         actions={
           <Button asChild size="sm" variant="outline" className="h-9 rounded-lg text-[12px] font-bold">
             <Link to="/admin/students">
@@ -134,7 +150,53 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
                       r.grading_status === "needs_review" ? "bg-sun/25 text-sun-foreground" : "bg-primary-soft text-primary-deep"
                     }`}
                   >
-                    {r.grading_status === "needs_review" ? "يحتاج تصحيح" : <Num>{pct(percent(r.score, r.max_score))}</Num>}
+                    {r.status !== "submitted"
+                      ? "لم يُسلَّم"
+                      : r.grading_status === "needs_review"
+                        ? "يحتاج تصحيح"
+                        : <Num>{pct(percent(r.score, r.max_score))}</Num>}
+                  </span>
+                </Row>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+
+      <div className="grid gap-2.5 lg:grid-cols-2">
+        <Panel title="محتاجين تصحيح" action={<span className="text-[11px] font-semibold text-muted-foreground"><Num>{num(d.review.length)}</Num></span>}>
+          {d.review.length === 0 ? (
+            <EmptyRow title="مفيش حاجة محتاجة تصحيح" hint="الأسئلة المقالية والإجابات القصيرة بتظهر هنا لما تحتاج مراجعة." icon={<CheckCircle2 className="size-4" />} />
+          ) : (
+            <ul>
+              {d.review.map((r) => (
+                <Row key={r.id}>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12.5px] font-bold text-navy">{shortName(r.profiles?.full_name)}</span>
+                    <span className="block truncate text-[11px] text-muted-foreground">{r.assessments?.title}</span>
+                  </span>
+                  <span className="shrink-0 text-[10.5px] font-semibold text-muted-foreground">
+                    <Num>{fmtDate(r.submitted_at)}</Num>
+                  </span>
+                </Row>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel title="آخر الإعلانات" action={<Link to="/admin/announcements" className="text-[11px] font-bold text-primary">الكل</Link>}>
+          {d.anns.length === 0 ? (
+            <EmptyRow title="مفيش إعلانات" hint="اكتب أول إعلان للطلاب من صفحة الإعلانات." icon={<Megaphone className="size-4" />} />
+          ) : (
+            <ul>
+              {d.anns.map((a) => (
+                <Row key={a.id}>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12.5px] font-bold text-navy">{arabicText(a.title)}</span>
+                    <span className="block truncate text-[11px] text-muted-foreground">{arabicText(a.body)}</span>
+                  </span>
+                  <span className="shrink-0 text-[10.5px] font-semibold text-muted-foreground">
+                    <Num>{fmtDate(a.created_at)}</Num>
                   </span>
                 </Row>
               ))}
