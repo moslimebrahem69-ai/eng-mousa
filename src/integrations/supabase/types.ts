@@ -334,7 +334,6 @@ export type Database = {
       books: {
         Row: {
           created_at: string
-          file_path: string | null
           file_url: string | null
           grade: string
           id: string
@@ -345,7 +344,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
-          file_path?: string | null
           file_url?: string | null
           grade: string
           id?: string
@@ -355,7 +353,6 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          file_path?: string | null
           file_url?: string | null
           grade?: string
           id?: string
