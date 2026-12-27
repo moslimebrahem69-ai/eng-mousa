@@ -20,7 +20,8 @@ import { useMe } from "@/hooks/use-me";
 import { percent, shortName } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
 import { toast } from "sonner";
-import { openStoredFile } from "@/lib/open-file";
+import { openBook } from "@/lib/books";
+import { arabicText } from "@/lib/text";
 import { errorMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/app/")({
@@ -284,7 +285,7 @@ function Dashboard() {
                 key={b.id}
                 onClick={async () => {
                   try {
-                    await openStoredFile(b.file_path, { download: true, seconds: 600 });
+                    await openBook(b, { download: true });
                   } catch (err) {
                     toast.error(errorMessage(err, "تعذر فتح الملف. جرّب تاني."));
                   }
@@ -294,7 +295,7 @@ function Dashboard() {
                 <span className="grid size-9 place-items-center rounded-xl bg-destructive/8 text-destructive">
                   <FileText className="size-4" />
                 </span>
-                <span className="line-clamp-2 text-[12.5px] font-bold leading-snug text-navy">{b.title}</span>
+                <span className="line-clamp-2 text-[12.5px] font-bold leading-snug text-navy">{arabicText(b.title)}</span>
                 <span className="mt-auto flex items-center gap-1 text-[11px] font-bold text-primary">
                   <Download className="size-3.5" /> تحميل
                 </span>

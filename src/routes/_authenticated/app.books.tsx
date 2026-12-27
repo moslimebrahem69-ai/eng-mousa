@@ -10,7 +10,7 @@ import { useMe } from "@/hooks/use-me";
 import { Button } from "@/components/ui/button";
 import { pageMetadata } from "@/lib/seo";
 import { toast } from "sonner";
-import { openStoredFile } from "@/lib/open-file";
+import { bookSignedUrl, openBook } from "@/lib/books";
 import { errorMessage } from "@/lib/errors";
 import { arabicText } from "@/lib/text";
 
@@ -104,7 +104,7 @@ function StudentBooksPage() {
                       {arabicText(b.term)}
                     </span>
                     <h3 className="font-black text-foreground line-clamp-2 leading-tight text-base">
-                      {b.title}
+                      {arabicText(b.title)}
                     </h3>
                   </div>
                 </div>
@@ -121,22 +121,11 @@ function StudentBooksPage() {
                   size="sm"
                   className="flex-1 rounded-xl font-bold"
                   onClick={async () => {
-                    if (!b.file_path) {
-                      toast.error("الملف مش مرفوع صح. كلّم المدرس يرفعه تاني.");
-                      return;
-                    }
                     try {
-                      const { data, error } = await supabase.storage
-                        .from("resources")
-                        .createSignedUrl(b.file_path, 600);
-                      if (error || !data?.signedUrl) {
-                        toast.error("الملف مش متاح دلوقتي. كلّم المدرس.");
-                        return;
-                      }
-                      setPreviewUrl(data.signedUrl);
+                      setPreviewUrl(await bookSignedUrl(b));
                       setPreviewTitle(b.title);
-                    } catch {
-                      toast.error("الملف مش متاح دلوقتي. كلّم المدرس.");
+                    } catch (err) {
+                      toast.error(errorMessage(err, "الملف مش متاح دلوقتي. كلّم المدرس."));
                     }
                   }}
                 >
@@ -146,12 +135,8 @@ function StudentBooksPage() {
                   size="sm"
                   className="flex-1 rounded-xl font-bold"
                   onClick={async () => {
-                    if (!b.file_path) {
-                      toast.error("الملف مش مرفوع صح. كلّم المدرس يرفعه تاني.");
-                      return;
-                    }
                     try {
-                      await openStoredFile(b.file_path, { download: true, seconds: 600 });
+                      await openBook(b, { download: true });
                     } catch (err) {
                       toast.error(errorMessage(err, "تعذر تحميل الملف. جرّب تاني."));
                     }

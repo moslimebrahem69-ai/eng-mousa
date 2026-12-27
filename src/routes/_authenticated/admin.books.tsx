@@ -19,8 +19,9 @@ import { PageTitle, Loading, Empty } from "@/components/brand";
 import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
-import { openStoredFile } from "@/lib/open-file";
+import { bookObjectPath, bookSignedUrl, openBook } from "@/lib/books";
 import { errorMessage } from "@/lib/errors";
+import { arabicText } from "@/lib/text";
 
 export const Route = createFileRoute("/_authenticated/admin/books")({
   head: () => ({
@@ -52,7 +53,8 @@ type BookRecord = {
   subtitle: string | null;
   grade: string;
   term: string;
-  file_path: string;
+  file_url: string | null;
+  file_path?: string | null;
   created_at: string;
 };
 
@@ -116,7 +118,9 @@ function AdminBooks() {
         subtitle,
         grade,
         term,
-        file_path: filePath,
+        // بنخزّن مسار الملف في الملف نفسه؛ التطبيق بيوقّعه وقت الفتح.
+        // الصفوف القديمة فيها رابط عام في نفس العمود وبتتقرا زي ما هي.
+        file_url: filePath,
       });
 
       if (dbError) {
@@ -142,8 +146,11 @@ function AdminBooks() {
 
   const deleteMutation = useMutation({
     mutationFn: async (book: BookRecord) => {
-      const { error: fileError } = await supabase.storage.from("resources").remove([book.file_path]);
-      if (fileError) throw fileError;
+      const path = bookObjectPath(book);
+      if (path) {
+        const { error: fileError } = await supabase.storage.from("resources").remove([path]);
+        if (fileError) throw fileError;
+      }
       const { error } = await supabase.from("books").delete().eq("id", book.id);
       if (error) throw error;
     },
@@ -183,9 +190,9 @@ function AdminBooks() {
                     <FileText className="size-6" />
                   </span>
                   <div>
-                    <h3 className="font-bold text-lg text-foreground">{book.title}</h3>
+                    <h3 className="font-bold text-lg text-foreground">{arabicText(book.title)}</h3>
                     {book.subtitle && (
-                      <p className="text-sm text-muted-foreground">{book.subtitle}</p>
+                      <p className="text-sm text-muted-foreground">{arabicText(book.subtitle)}</p>
                     )}
                     <div className="mt-2 flex flex-wrap gap-2">
                       <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-foreground">
@@ -205,15 +212,12 @@ function AdminBooks() {
                     size="sm"
                     className="flex-1 sm:flex-none"
                     onClick={async () => {
-                      const { data } = await supabase.storage
-                        .from("resources")
-                        .createSignedUrl(book.file_path, 600);
-                      if (!data?.signedUrl) {
-                        toast.error("الملف غير موجود في التخزين");
-                        return;
+                      try {
+                        setPreviewUrl(await bookSignedUrl(book));
+                        setPreviewTitle(book.title);
+                      } catch (err) {
+                        toast.error(errorMessage(err, "الملف غير موجود في التخزين"));
                       }
-                      setPreviewUrl(data.signedUrl);
-                      setPreviewTitle(book.title);
                     }}
                   >
                     <Eye className="mr-1.5 size-4" /> معاينة
@@ -226,7 +230,7 @@ function AdminBooks() {
                     title="فتح في تاب جديدة"
                     onClick={async () => {
                       try {
-                        await openStoredFile(book.file_path, { seconds: 600 });
+                        await openBook(book);
                       } catch (err) {
                         toast.error(errorMessage(err, "تعذر فتح الملف. جرّب تاني."));
                       }
