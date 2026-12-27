@@ -5,14 +5,23 @@ export function Field({
   label,
   children,
   hint,
+  required,
 }: {
   label: string;
   children: ReactNode;
   hint?: string;
+  required?: boolean;
 }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-sm font-bold text-navy">{label}</span>
+      <span className="flex items-center gap-1.5 text-sm font-bold text-navy">
+        {label}
+        {required && (
+          <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
+            مطلوب
+          </span>
+        )}
+      </span>
       {children}
       {hint && <span className="block text-xs text-muted-foreground">{hint}</span>}
     </label>

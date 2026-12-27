@@ -74,8 +74,23 @@ function Signup() {
     setError(null);
     const cleanUsername = username.trim().toLowerCase();
     try {
+      if (fullName.trim().split(/\s+/).filter(Boolean).length < 4) {
+        throw new Error("اكتب الاسم رباعياً بالعربية، مثال: محمد أحمد إبراهيم علي.");
+      }
+      if (!/^[\u0600-\u06FF\s]+$/.test(fullName.trim())) {
+        throw new Error("الاسم لازم يتكتب بحروف عربية.");
+      }
+      if (!cleanUsername) {
+        throw new Error("اكتب اسم المستخدم.");
+      }
       if (!/^[a-z0-9._-]{3,32}$/.test(cleanUsername)) {
         throw new Error("اسم المستخدم من 3 إلى 32 حرفاً، باستخدام حروف إنجليزية وأرقام فقط.");
+      }
+      if (!gradeId) {
+        throw new Error("اختار الصف الدراسي.");
+      }
+      if (!password) {
+        throw new Error("اكتب كلمة المرور.");
       }
       if (!isValidEgyptPhone(phone)) {
         throw new Error("رقم موبايل الطالب غير صحيح. اكتب 11 رقماً يبدأ بـ 01.");
@@ -192,8 +207,8 @@ function Signup() {
             بيانات قليلة، وبداية مرتبة لرحلتك.
           </p>
 
-          <form onSubmit={handleSignup} className="mt-6 space-y-4">
-            <Field label="الاسم الرباعي (بالعربية)">
+          <form onSubmit={handleSignup} noValidate className="mt-6 space-y-4">
+            <Field label="الاسم الرباعي (بالعربية)" required>
               <Input
                 className="h-12 rounded-xl border-input bg-card text-base"
                 required
@@ -203,7 +218,7 @@ function Signup() {
                 placeholder="مثال: محمد أحمد إبراهيم علي"
               />
             </Field>
-            <Field label="اسم المستخدم" hint="حروف إنجليزية وأرقام، بدون مسافات.">
+            <Field label="اسم المستخدم" hint="حروف إنجليزية وأرقام، بدون مسافات." required>
               <div className="relative">
                 <UserRound className="pointer-events-none absolute right-3.5 top-3.5 size-4 text-muted-foreground" />
                 <Input
@@ -219,7 +234,7 @@ function Signup() {
                 />
               </div>
             </Field>
-            <Field label="رقم موبايل الطالب" hint="11 رقماً، مثال: 01012345678">
+            <Field label="رقم موبايل الطالب" hint="اكتب الرقم بأرقام إنجليزية، مثال: 01012345678" required>
               <div className="relative">
                 <Phone className="pointer-events-none absolute right-3.5 top-3.5 size-4 text-muted-foreground" />
                 <Input
@@ -249,7 +264,7 @@ function Signup() {
                 />
               </div>
             </Field>
-            <Field label="الصف الدراسي">
+            <Field label="الصف الدراسي" required>
               <NativeSelect
                 required
                 value={gradeId}
@@ -261,7 +276,7 @@ function Signup() {
                 ))}
               </NativeSelect>
             </Field>
-            <Field label="كلمة المرور" hint="6 أحرف أو أرقام على الأقل.">
+            <Field label="كلمة المرور" hint="6 أحرف أو أرقام على الأقل." required>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute right-3.5 top-3.5 size-4 text-muted-foreground" />
                 <Input

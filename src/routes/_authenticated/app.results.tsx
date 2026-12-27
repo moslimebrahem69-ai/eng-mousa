@@ -63,19 +63,21 @@ function Results() {
         {[
           {
             l: "دروس خلصتها",
-            v: prog.filter((p) => p.status === "completed").length,
+            v: prog.filter((p) => p.status === "completed").length || "—",
             i: BookCheck,
           },
           {
             l: "اختبارات",
-            v: att.filter((a) => a.status !== "in_progress").length,
+            v: att.filter((a) => a.status !== "in_progress").length || "—",
             i: ClipboardCheck,
           },
-          { l: "متوسط درجاتك", v: pct(avg), i: Percent },
+          { l: "متوسط درجاتك", v: graded.length ? pct(avg) : "—", i: Percent },
         ].map((s) => (
           <Card key={s.l} className="p-4 text-center">
             <s.i className="mx-auto size-6 text-primary" />
-            <p className="mt-2 text-[30px] font-bold leading-none text-navy">{s.v}</p>
+            <p className="mt-2 text-[30px] font-bold leading-none text-navy">
+              {typeof s.v === "number" ? num(s.v) : s.v}
+            </p>
             <p className="text-xs font-bold text-muted-foreground">{s.l}</p>
           </Card>
         ))}
