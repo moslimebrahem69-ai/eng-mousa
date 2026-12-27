@@ -7,8 +7,9 @@ function prefersReducedMotion() {
 }
 
 /** Arabic-Indic digits, so numbers read like the rest of the copy. */
-export function toArabicDigits(value: number | string): string {
-  return String(value).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+export function toArabicDigits(value: number | string | null | undefined): string {
+  if (value == null) return "";
+  return String(value).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩".charAt(Number(d)));
 }
 
 /** Number that counts up once, on entry. Cheap: one rAF loop, no library. */

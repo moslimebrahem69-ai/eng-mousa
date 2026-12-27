@@ -201,7 +201,7 @@ function Dashboard() {
       </div>
 
       {/* announcements: newest first, rest compact */}
-      {ann.length > 0 && (
+      {topAnn && (
         <>
           <SectionTitle icon={<Megaphone className="size-4 text-sun" />}>إعلانات</SectionTitle>
           <article className="rounded-2xl border border-border bg-card p-4 shadow-soft border-s-[3px] border-s-sun">

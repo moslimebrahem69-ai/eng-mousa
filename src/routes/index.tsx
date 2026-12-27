@@ -27,6 +27,7 @@ import {
   Quote,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toArabicDigits } from "@/components/data-viz";
 import { Logo } from "@/components/brand";
 import { CONTACT } from "@/lib/identity";
 
@@ -379,7 +380,7 @@ function Home() {
                     <s.icon className="size-5" />
                   </span>
                   <span className="text-3xl font-bold leading-none text-primary/12">
-                    {String(i + 1).replace(/\d/, (d) => "٠١٢٣٤٥٦٧٨٩"[+d])}
+                    {toArabicDigits(i + 1)}
                   </span>
                 </div>
                 <p className="mt-4 text-[15px] font-bold text-navy">{s.t}</p>
