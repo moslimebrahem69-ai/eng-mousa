@@ -14,9 +14,12 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AdminHeader, EmptyRow, IconAction, Panel } from "@/components/admin/kit";
+import { counted } from "@/components/data-viz";
 import { Input } from "@/components/ui/input";
-import { PageTitle, Loading, Empty } from "@/components/brand";
-import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
+import { Loading } from "@/components/brand";
+import { Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
 import { bookSignedUrl, bookStorageRef, openBook } from "@/lib/books";
@@ -67,6 +70,7 @@ function AdminBooks() {
   const [term, setTerm] = useState(TERMS[0]);
   const [file, setFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [composing, setComposing] = useState(false);
 
   // حالة نافذة المعاينة الداخلية (Modal)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -128,6 +132,7 @@ function AdminBooks() {
       }
 
       toast.success("تم رفع الملف بنجاح!");
+      setComposing(false);
 
       setTitle("");
       setSubtitle("");
@@ -161,110 +166,97 @@ function AdminBooks() {
   });
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_400px] relative">
-      {/* القسم الأول: عرض الكتب والمذكرات */}
-      <div>
-        <PageTitle
-          title="الكتب والمذكرات"
-          sub="إدارة جميع ملفات الـ PDF ومذكرات الشرح لجميع الصفوف."
-        />
+    <div className="space-y-2.5">
+      <AdminHeader
+        title="الكتب والمذكرات"
+        sub={counted(books?.length ?? 0, { one: "ملف واحد", two: "ملفان", few: "ملفات", many: "ملف" })}
+        actions={
+          <Button size="sm" className="h-9 rounded-lg text-[12px] font-bold" onClick={() => setComposing(true)}>
+            <UploadCloud className="size-4" /> إضافة ملف
+          </Button>
+        }
+      />
 
         {isLoading ? (
           <Loading />
         ) : books?.length === 0 ? (
-          <Empty
-            title="مفيش ملفات لسه"
-            hint="استخدم الفورمة لرفع أول مذكرة أو كتاب."
-            icon={<BookIcon className="size-8" />}
-          />
+          <Panel>
+            <EmptyRow
+              title="مفيش ملفات لسه"
+              hint="ارفع أول مذكرة أو كتاب من زر «إضافة ملف»."
+              icon={<BookIcon className="size-4" />}
+            />
+          </Panel>
         ) : (
-          <div className="space-y-4">
-            {books?.map((book) => (
-              <Card
-                key={book.id}
-                className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 gap-4 hover:shadow-lift transition-all"
-              >
-                <div className="flex items-start gap-4">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
-                    <FileText className="size-6" />
-                  </span>
-                  <div>
-                    <h3 className="font-bold text-lg text-foreground">{arabicText(book.title)}</h3>
-                    {book.subtitle && (
-                      <p className="text-sm text-muted-foreground">{arabicText(book.subtitle)}</p>
-                    )}
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-foreground">
-                        {book.grade}
-                      </span>
-                      <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-foreground">
-                        {book.term}
-                      </span>
+          <Panel>
+            <ul>
+              {books?.map((book) => (
+                <li key={book.id} className="border-b border-border/60 last:border-0">
+                  <div className="flex items-center gap-2.5 px-3.5 py-2.5">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                      <FileText className="size-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-bold text-navy">{arabicText(book.title)}</p>
+                      {book.subtitle && (
+                        <p className="truncate text-[11px] text-muted-foreground">{arabicText(book.subtitle)}</p>
+                      )}
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-bold text-navy">{book.grade}</span>
+                        <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-bold text-navy">{arabicText(book.term)}</span>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <IconAction
+                        label={`معاينة ${arabicText(book.title)}`}
+                        onClick={async () => {
+                          try {
+                            setPreviewUrl(await bookSignedUrl(book));
+                            setPreviewTitle(book.title);
+                          } catch (err) {
+                            toast.error(errorMessage(err, "الملف غير موجود في التخزين"));
+                          }
+                        }}
+                      >
+                        <Eye className="size-4" />
+                      </IconAction>
+                      <IconAction
+                        label={`فتح ${arabicText(book.title)} في تاب جديدة`}
+                        onClick={async () => {
+                          try {
+                            await openBook(book);
+                          } catch (err) {
+                            toast.error(errorMessage(err, "تعذر فتح الملف. جرّب تاني."));
+                          }
+                        }}
+                      >
+                        <ExternalLink className="size-4" />
+                      </IconAction>
+                      <IconAction
+                        label={`حذف ${arabicText(book.title)}`}
+                        tone="danger"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => {
+                          if (window.confirm("هل أنت متأكد من حذف هذا الملف؟")) deleteMutation.mutate(book);
+                        }}
+                      >
+                        <Trash2 className="size-4" />
+                      </IconAction>
                     </div>
                   </div>
-                </div>
-
-                <div className="flex w-full sm:w-auto items-center gap-2">
-                  {/* زر معاينة داخل المنصة */}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="flex-1 sm:flex-none"
-                    onClick={async () => {
-                      try {
-                        setPreviewUrl(await bookSignedUrl(book));
-                        setPreviewTitle(book.title);
-                      } catch (err) {
-                        toast.error(errorMessage(err, "الملف غير موجود في التخزين"));
-                      }
-                    }}
-                  >
-                    <Eye className="mr-1.5 size-4" /> معاينة
-                  </Button>
-
-                  {/* زر الفتح في تاب جديدة */}
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    title="فتح في تاب جديدة"
-                    onClick={async () => {
-                      try {
-                        await openBook(book);
-                      } catch (err) {
-                        toast.error(errorMessage(err, "تعذر فتح الملف. جرّب تاني."));
-                      }
-                    }}
-                  >
-                    <ExternalLink className="size-4" />
-                  </Button>
-
-                  <Button
-                    variant="destructive"
-                    size="icon"
-                    onClick={() => {
-                      if (window.confirm("هل أنت متأكد من حذف هذا الملف؟")) {
-                        deleteMutation.mutate(book);
-                      }
-                    }}
-                    disabled={deleteMutation.isPending}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
-              </Card>
-            ))}
-          </div>
+                </li>
+              ))}
+            </ul>
+          </Panel>
         )}
-      </div>
 
-      {/* القسم الثاني: فورمة رفع الكتب */}
-      <Card className="h-fit p-6 sticky top-24 border-border shadow-soft">
-        <div className="mb-6">
-          <h2 className="text-xl font-black text-foreground">إضافة ملف جديد</h2>
-          <p className="text-sm text-muted-foreground mt-1">ارفع مذكرة، كتاب، أو ملخص بصيغة PDF</p>
-        </div>
-
-        <form className="space-y-4" onSubmit={handleUpload}>
+      {/* نافذة رفع ملف جديد */}
+      <Dialog open={composing} onOpenChange={setComposing}>
+        <DialogContent dir="rtl" className="rounded-xl border border-border bg-card p-5">
+          <DialogHeader>
+            <DialogTitle className="text-[17px] font-bold text-navy">إضافة ملف جديد</DialogTitle>
+          </DialogHeader>
+          <form className="mt-2 space-y-3" onSubmit={handleUpload}>
           <Field label="عنوان الملف">
             <Input
               required
@@ -315,7 +307,7 @@ function AdminBooks() {
             />
           </Field>
 
-          <Button type="submit" className="w-full mt-4 font-bold" disabled={isUploading}>
+          <Button type="submit" className="mt-1 h-11 w-full rounded-lg font-bold" disabled={isUploading}>
             {isUploading ? (
               <>جاري الرفع... الرجاء الانتظار</>
             ) : (
@@ -324,8 +316,9 @@ function AdminBooks() {
               </>
             )}
           </Button>
-        </form>
-      </Card>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* نافذة معاينة الـ PDF المنبثقة داخل المنصة (Modal) */}
       {previewUrl && (

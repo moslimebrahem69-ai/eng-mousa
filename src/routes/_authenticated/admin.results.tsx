@@ -5,11 +5,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Empty, ErrorState, Loading, PageTitle } from "@/components/brand";
-import { Card, NativeSelect, errMsg } from "@/components/forms";
+import { ErrorState, Loading } from "@/components/brand";
+import { NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { percent, shortName } from "@/lib/identity";
-import { arPlural, fmtDate, num, pct } from "@/components/data-viz";
+import { counted, fmtDate, num, pct } from "@/components/data-viz";
+import { AdminHeader, EmptyRow, Num, Panel, Stat } from "@/components/admin/kit";
+import { CheckCircle2, ClipboardList, TrendingUp } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin/results")({
@@ -27,7 +29,6 @@ function Results() {
       const { data } = await supabase
         .from("assessment_attempts")
         .select("*, profiles(full_name, username, grade_id), assessments(id, title, passing_score)")
-        .neq("status", "in_progress")
         .order("submitted_at", { ascending: false })
         .limit(500);
       return data ?? [];
@@ -43,7 +44,7 @@ function Results() {
       (filter === "all" || (filter === "review" ? a.grading_status === "needs_review" : true)) &&
       (!asmId || a.assessment_id === asmId),
   );
-  const scored = rows.filter((a: any) => a.grading_status !== "needs_review");
+  const scored = rows.filter((a: any) => a.status === "submitted" && a.grading_status !== "needs_review");
   const avg = scored.length
     ? Math.round(
         scored.reduce((s: number, a: any) => s + percent(a.score, a.max_score), 0) / scored.length,
@@ -59,94 +60,88 @@ function Results() {
     : 0;
 
   return (
-    <div>
-      <PageTitle title="النتائج والتصحيح" />
-      <div className="mb-4 flex flex-wrap gap-2">
-        <NativeSelect className="w-auto" value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="all">كل المحاولات</option>
-          <option value="review">تحتاج تصحيح يدوي</option>
-        </NativeSelect>
-        <NativeSelect className="w-auto" value={asmId} onChange={(e) => setAsmId(e.target.value)}>
-          <option value="">كل الاختبارات</option>
-          {asms.map(([id, t]) => (
-            <option key={id} value={id}>
-              {t}
-            </option>
-          ))}
-        </NativeSelect>
+    <div className="space-y-2.5">
+      <AdminHeader
+        title="النتائج والتصحيح"
+        sub={`${counted(rows.length, { one: "محاولة واحدة", two: "محاولتان", few: "محاولات", many: "محاولة" })} · ${counted(rows.filter((a: any) => a.grading_status === "needs_review").length, { one: "واحدة محتاجة تصحيح", two: "اثنتان محتاجتان تصحيح", few: "محتاجة تصحيح", many: "محتاجة تصحيح", zero: "مفيش حاجة محتاجة تصحيح" })}`}
+      />
+
+      <div className="grid grid-cols-3 gap-2">
+        <Stat label="محاولات" value={rows.length} icon={<ClipboardList className="size-4" />} />
+        <Stat label="المتوسط" value={avg} icon={<TrendingUp className="size-4" />} tone="bg-sun/25 text-sun-foreground" />
+        <Stat label="نجاح" value={passRate} icon={<CheckCircle2 className="size-4" />} tone="bg-success/12 text-success" />
       </div>
-      <div className="mb-4 grid grid-cols-3 gap-3">
-        <Card className="p-4 text-center">
-          <p className="text-2xl font-bold text-navy">{num(rows.length)}</p>
-          <p className="text-xs font-bold text-muted-foreground">
-            {arPlural(rows.length, {
-              one: "محاولة",
-              two: "محاولتان",
-              few: "محاولات",
-              many: "محاولة",
+
+      <Panel
+        title="المحاولات"
+        action={
+          <div className="flex items-center gap-1.5">
+            <NativeSelect className="h-8 w-auto rounded-lg bg-background text-[12px] font-semibold" value={filter} onChange={(e) => setFilter(e.target.value)}>
+              <option value="all">كل المحاولات</option>
+              <option value="review">تحتاج تصحيح</option>
+            </NativeSelect>
+            <NativeSelect className="h-8 max-w-[42vw] w-auto rounded-lg bg-background text-[12px] font-semibold" value={asmId} onChange={(e) => setAsmId(e.target.value)}>
+              <option value="">كل الاختبارات</option>
+              {asms.map(([id, t]) => (
+                <option key={id} value={id}>{t}</option>
+              ))}
+            </NativeSelect>
+          </div>
+        }
+      >
+        {rows.length === 0 ? (
+          <EmptyRow title="مفيش نتائج" hint="لما الطلاب يسلّموا، هتظهر محاولاتهم هنا." icon={<ClipboardList className="size-4" />} />
+        ) : (
+          <ul>
+            {rows.map((a: any) => {
+              const p = percent(a.score, a.max_score);
+              const delivered = a.status === "submitted";
+              const needsReview = a.grading_status === "needs_review";
+              const passed = delivered && p >= (a.assessments?.passing_score ?? 0);
+              return (
+                <li key={a.id} className="border-b border-border/60 last:border-0">
+                  <button
+                    type="button"
+                    onClick={() => setOpen(a)}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-start transition-colors hover:bg-surface-2/60"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-bold text-navy">
+                        {shortName(a.profiles?.full_name) || (
+                          <span className="text-muted-foreground">{a.profiles?.username ? `@${a.profiles.username}` : "حساب محذوف"}</span>
+                        )}
+                      </span>
+                      <span className="block truncate text-[11px] text-muted-foreground">{a.assessments?.title}</span>
+                    </span>
+                    <span className="shrink-0 text-end">
+                      <span className="block text-[12.5px] font-bold text-navy">
+                        {delivered && !needsReview ? <Num>{`${num(a.score)}/${num(a.max_score)}`}</Num> : "—"}
+                      </span>
+                      <span className="block text-[10.5px] font-semibold text-muted-foreground">
+                        {!delivered ? "لم يُسلَّم" : needsReview ? "بانتظار التصحيح" : <Num>{pct(p)}</Num>}
+                      </span>
+                    </span>
+                    <span
+                      className={`shrink-0 whitespace-nowrap rounded-md px-1.5 py-1 text-[10.5px] font-bold ${
+                        !delivered
+                          ? "bg-muted text-muted-foreground"
+                          : needsReview
+                            ? "bg-sun/25 text-sun-foreground"
+                            : passed
+                              ? "bg-success/12 text-success"
+                              : "bg-destructive/10 text-destructive"
+                      }`}
+                    >
+                      {!delivered ? "لم يُسلَّم" : needsReview ? "يحتاج تصحيح" : passed ? "ناجح" : "لم ينجح"}
+                    </span>
+                  </button>
+                </li>
+              );
             })}
-          </p>
-        </Card>
-        <Card className="p-4 text-center">
-          <p className="text-2xl font-bold text-navy">{pct(avg)}</p>
-          <p className="text-xs font-bold text-muted-foreground">المتوسط</p>
-        </Card>
-        <Card className="p-4 text-center">
-          <p className="text-2xl font-bold text-navy">{pct(passRate)}</p>
-          <p className="text-xs font-bold text-muted-foreground">نسبة النجاح</p>
-        </Card>
-      </div>
-      {rows.length === 0 ? (
-        <Empty title="مفيش نتائج" />
-      ) : (
-        <div className="overflow-x-auto rounded-3xl border bg-card">
-          <table className="w-full text-sm">
-            <thead className="bg-surface text-right">
-              <tr>
-                {["الطالب", "الاختبار", "الدرجة", "الحالة", ""].map((h) => (
-                  <th key={h} className="p-3 font-bold">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((a: any) => {
-                const p = percent(a.score, a.max_score);
-                return (
-                  <tr key={a.id} className="border-t">
-                    <td className="p-3 font-semibold">
-                      {shortName(a.profiles?.full_name) || (
-                        <span className="text-muted-foreground">
-                          {a.profiles?.username ? `@${a.profiles.username}` : "حساب محذوف"}
-                        </span>
-                      )}
-                    </td>
-                    <td className="p-3">{a.assessments?.title}</td>
-                    <td className="p-3 font-black">
-                      {num(a.score)}/{num(a.max_score)} ({pct(p)})
-                    </td>
-                    <td className="p-3">
-                      {a.grading_status === "needs_review" ? (
-                        <span className="font-bold text-warning">يحتاج تصحيح</span>
-                      ) : p >= a.assessments.passing_score ? (
-                        <span className="font-bold text-success">ناجح</span>
-                      ) : (
-                        <span className="font-bold text-destructive">لم ينجح</span>
-                      )}
-                    </td>
-                    <td className="p-3">
-                      <Button size="sm" variant="outline" onClick={() => setOpen(a)}>
-                        {a.grading_status === "needs_review" ? "تصحيح" : "عرض"}
-                      </Button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+          </ul>
+        )}
+      </Panel>
+
       {open && (
         <GradeDialog
           attempt={open}
