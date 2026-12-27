@@ -91,38 +91,77 @@ function Signup() {
   };
 
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-8 md:py-5">
-        <Logo />
-        <Button asChild variant="outline" size="sm">
-          <Link to="/login">لديك حساب؟ دخول</Link>
-        </Button>
-      </header>
-      <main className="mx-auto grid max-w-6xl items-center gap-6 px-4 pb-8 md:px-8 lg:min-h-[calc(100dvh-88px)] lg:grid-cols-2 lg:gap-14">
-        <section className="hidden items-center gap-6 lg:grid lg:grid-cols-[0.86fr_1.14fr]">
-          <div className="aspect-[4/5] overflow-hidden rounded-xl border border-border bg-card p-2">
-            <img src="/mousa-bekhit.jpg" alt="المهندس موسى بخيت" className="size-full rounded-lg object-cover object-top" />
+    <div className="grid min-h-dvh lg:grid-cols-[1fr_1.02fr]">
+      {/* brand panel */}
+      <aside className="relative hidden overflow-hidden bg-hero p-10 text-navy-foreground lg:flex lg:flex-col lg:justify-between xl:p-14">
+        <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.06]" aria-hidden />
+        <div className="pointer-events-none absolute -right-20 top-1/3 size-[420px] rounded-full bg-sun/20 blur-[90px]" aria-hidden />
+
+        <Logo light className="relative" />
+
+        <div className="relative">
+          <h1 className="display-2 text-navy-foreground">
+            حسابك للتعلم
+            <br />
+            <span className="text-sun">في مكان واحد.</span>
+          </h1>
+          <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-navy-foreground/70">
+            دروسك وملفاتك واختباراتك، بواجهة بسيطة تفتحها من أي جهاز. بيانات قليلة، وبداية مرتبة
+            لرحلتك.
+          </p>
+
+          <ul className="mt-8 space-y-3">
+            {[
+              "منهج مرتب حسب صفك وترمك",
+              "ملفات PDF ومذكرات جاهزة للتحميل",
+              "اختبارات بتتصحح فوراً",
+            ].map((x) => (
+              <li key={x} className="flex items-center gap-2.5 text-sm font-semibold text-navy-foreground/85">
+                <UserCheck className="size-4 text-sun" /> {x}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="relative text-xs font-semibold text-navy-foreground/50">
+          التعلم على المنصة مجاني بالكامل، وبدون بريد إلكتروني.
+        </p>
+      </aside>
+
+      {/* form panel */}
+      <main className="flex flex-col px-4 pb-10 pt-5 sm:px-8">
+        <div className="flex items-center justify-between">
+          <div className="lg:hidden">
+            <Logo />
           </div>
-          <div>
-            <p className="text-sm font-bold text-primary">خطوتك الأولى</p>
-            <h1 className="mt-2 text-4xl font-black leading-tight text-navy">حسابك للتعلم<br />في مكان واحد</h1>
-            <p className="mt-4 leading-relaxed text-muted-foreground">
-              دروسك وملفاتك واختباراتك، بواجهة بسيطة تفتحها من أي جهاز.
+          <Link
+            to="/login"
+            className="ms-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-primary"
+          >
+            عندك حساب؟ دخول <ArrowLeft className="size-4" />
+          </Link>
+        </div>
+
+        <div className="mx-auto my-auto w-full max-w-[460px] py-8 animate-rise">
+          <div className="relative overflow-hidden rounded-[26px] bg-hero px-5 py-6 text-navy-foreground shadow-float lg:hidden">
+            <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.07]" aria-hidden />
+            <h1 className="relative display-3 text-navy-foreground">حساب طالب جديد</h1>
+            <p className="relative mt-1.5 text-[13px] leading-relaxed text-navy-foreground/70">
+              خطوتين وتبدأ. مش محتاج بريد إلكتروني ولا رقم هاتف.
             </p>
           </div>
-        </section>
 
-        <section className="mx-auto w-full max-w-md rounded-xl border border-border bg-card p-5 sm:p-8">
-          <div className="mb-5 lg:hidden">
-            <p className="text-xs font-bold text-primary">منصة م. موسى بخيت</p>
-            <h2 className="mt-1 text-2xl font-black text-navy">حساب طالب جديد</h2>
-          </div>
-          <p className="hidden text-xs font-bold text-primary lg:block">بيانات الحساب</p>
-          <p className="mb-5 hidden text-sm text-muted-foreground lg:block">بيانات قليلة، وبداية مرتبة لرحلتك.</p>
-          <form onSubmit={handleSignup} className="space-y-4">
+          <h2 className="mt-6 hidden text-[1.7rem] font-bold tracking-tight text-navy md:text-[2rem] lg:block">
+            حساب طالب جديد
+          </h2>
+          <p className="hidden text-[15px] text-muted-foreground lg:block">
+            بيانات قليلة، وبداية مرتبة لرحلتك.
+          </p>
+
+          <form onSubmit={handleSignup} className="mt-6 space-y-4">
             <Field label="الاسم الرباعي (بالعربية)">
               <Input
-                className="h-12 bg-background"
+                className="h-12 rounded-xl border-input bg-card text-base"
                 required
                 autoComplete="name"
                 value={fullName}
@@ -134,7 +173,7 @@ function Signup() {
               <div className="relative">
                 <UserRound className="pointer-events-none absolute right-3.5 top-3.5 size-4 text-muted-foreground" />
                 <Input
-                  className="h-12 bg-background pr-10 font-mono"
+                  className="h-12 rounded-xl border-input bg-card pr-10 text-base"
                   dir="ltr"
                   required
                   minLength={3}
@@ -151,7 +190,7 @@ function Signup() {
                 required
                 value={gradeId}
                 onChange={(e) => setGradeId(e.target.value)}
-                className="h-12 bg-background"
+                className="h-12 rounded-xl border-input bg-card text-base"
               >
                 {grades.map((grade) => (
                   <option key={grade.id} value={grade.id}>{grade.name}</option>
@@ -162,7 +201,7 @@ function Signup() {
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute right-3.5 top-3.5 size-4 text-muted-foreground" />
                 <Input
-                  className="h-12 bg-background pr-10 font-mono"
+                  className="h-12 rounded-xl border-input bg-card pr-10 text-base"
                   dir="ltr"
                   type="password"
                   required
@@ -175,19 +214,35 @@ function Signup() {
               </div>
             </Field>
             {gradesError && (
-              <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">
+              <p
+                role="alert"
+                className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm font-semibold text-destructive"
+              >
                 {gradesError}
               </p>
             )}
-            {error && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{error}</p>}
-            <Button type="submit" size="lg" className="w-full" disabled={busy || grades.length === 0}>
-              {busy ? <Loader2 className="animate-spin" /> : <UserCheck />} إنشاء الحساب <ArrowLeft />
+            {error && (
+              <p
+                role="alert"
+                className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm font-semibold text-destructive"
+              >
+                {error}
+              </p>
+            )}
+            <Button
+              type="submit"
+              size="lg"
+              className="h-13 w-full rounded-xl text-base"
+              disabled={busy || grades.length === 0}
+            >
+              {busy ? <Loader2 className="animate-spin" /> : <UserCheck />} إنشاء الحساب
             </Button>
           </form>
-          <p className="mt-5 border-t border-border pt-4 text-center text-xs text-muted-foreground">
+
+          <p className="mt-5 rounded-2xl border border-border bg-surface/70 p-4 text-center text-[13px] leading-relaxed text-muted-foreground">
             لا تحتاج إلى بريد إلكتروني أو رقم هاتف للدراسة.
           </p>
-        </section>
+        </div>
       </main>
     </div>
   );

@@ -85,11 +85,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "منصة مجانية لتعليم الكمبيوتر وتكنولوجيا المعلومات للصفوف من الرابع الابتدائي للثالث الإعدادي.",
       },
       { name: "author", content: "Eng Mousa Bekhit" },
-      { name: "theme-color", content: "#FAFAF6" },
+      { name: "theme-color", content: "#132029" },
+      { name: "format-detection", content: "telephone=no" },
       // إعدادات تثبيت تطبيق الموبايل (PWA)
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "Eng Mousa" },
+      { name: "mobile-web-app-capable", content: "yes" },
     ],
     links: [
       {
@@ -97,14 +99,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "manifest", href: "/manifest.json" },
-      { rel: "icon", href: "/icon-512.png", type: "image/png" },
-      { rel: "apple-touch-icon", href: "/icon-512.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap",
-      },
+      { rel: "icon", href: "/icons/favicon-32.png", type: "image/png", sizes: "32x32" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "mask-icon", href: "/icons/icon-512.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -130,6 +127,16 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+
+  // تسجيل الـ service worker عشان التطبيق يفتح offline وبيتثبت على الشاشة الرئيسية
+  useEffect(() => {
+    if (!import.meta.env.PROD || typeof navigator === "undefined") return;
+    if (!("serviceWorker" in navigator)) return;
+    const id = window.setTimeout(() => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }, 1200);
+    return () => window.clearTimeout(id);
+  }, []);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;

@@ -4,7 +4,7 @@ import { BookOpen, ClipboardList, FileText, Users } from "lucide-react";
 import { ErrorState, Loading, PageTitle } from "@/components/brand";
 import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
-import { percent } from "@/lib/identity";
+import { percent, shortName } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
@@ -104,7 +104,7 @@ function Overview() {
               {d.recent.map((r: any) => (
                 <li key={r.id} className="flex items-center justify-between py-2.5 text-sm">
                   <span>
-                    <span className="font-bold">{r.profiles?.full_name}</span> ·{" "}
+                    <span className="font-bold">{shortName(r.profiles?.full_name)}</span> ·{" "}
                     {r.assessments?.title}
                   </span>
                   <span className="font-black text-primary">

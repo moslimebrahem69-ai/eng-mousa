@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -20,10 +20,11 @@ import {
   Wifi,
   Code2,
   Rocket,
-  Brain,
   Gift,
   ShieldCheck,
   Play,
+  Download,
+  Quote,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand";
@@ -44,6 +45,7 @@ export const Route = createFileRoute("/")({
         content: "اتعلم، جرّب، اختبر نفسك، واكتشف قدراتك — منصة تعليمية مجانية للكمبيوتر وICT.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "/portraits/mousa-about.webp" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
@@ -53,48 +55,78 @@ export const Route = createFileRoute("/")({
 const GRADES = [
   {
     name: "الصف الرابع الابتدائي",
+    short: "رابعة ابتدائي",
     stage: "ابتدائي",
+    numeral: "٤",
     icon: Monitor,
-    text: "أول خطوة في عالم الكمبيوتر بطريقة ممتعة وسهلة.",
+    text: "أول خطوة في عالم الكمبيوتر: المكونات، والاستخدام الآمن، وأساسيات التشغيل.",
+    img: "/portraits/g4.webp",
+    h: 92,
+    bg: "bg-[oklch(0.40_0.072_208)]",
   },
   {
     name: "الصف الخامس الابتدائي",
+    short: "خامسة ابتدائي",
     stage: "ابتدائي",
+    numeral: "٥",
     icon: Keyboard,
-    text: "نكمّل رحلة الاكتشاف ونتعرف على أدوات جديدة.",
+    text: "نكمّل رحلة الاكتشاف ونتعرّف على أدوات جديدة في الكمبيوتر والإنترنت.",
+    img: "/portraits/g5.webp",
+    h: 95,
+    bg: "bg-[oklch(0.36_0.045_255)]",
   },
   {
     name: "الصف السادس الابتدائي",
+    short: "سادسة ابتدائي",
     stage: "ابتدائي",
+    numeral: "٦",
     icon: Laptop,
-    text: "نجهّز نفسنا لمرحلة جديدة بمهارات أقوى.",
+    text: "نجهّز نفسنا للمرحلة الجديدة بمهارات أقوى في البرمجة والتفكير.",
+    img: "/portraits/g6.webp",
+    h: 90,
+    bg: "bg-[oklch(0.40_0.048_155)]",
   },
   {
     name: "الصف الأول الإعدادي",
+    short: "أولى إعدادي",
     stage: "إعدادي",
+    numeral: "١",
     icon: Wifi,
-    text: "بداية الإعدادي بفهم أعمق للتكنولوجيا.",
+    text: "بداية الإعدادي بفهم أعمق للتكنولوجيا والشبكات والبرمجة.",
+    img: "/portraits/g7.webp",
+    h: 94,
+    bg: "bg-[oklch(0.26_0.022_246)]",
   },
   {
     name: "الصف الثاني الإعدادي",
+    short: "تانية إعدادي",
     stage: "إعدادي",
+    numeral: "٢",
     icon: Code2,
-    text: "نطوّر مهاراتنا ونطبّق اللي اتعلمناه.",
+    text: "نطوّر مهاراتنا ونطبّق اللي اتعلمناه على مشاريع عملية.",
+    img: "/portraits/g8.webp",
+    h: 92,
+    bg: "bg-[oklch(0.34_0.055_18)]",
   },
   {
     name: "الصف الثالث الإعدادي",
+    short: "تالتة إعدادي",
     stage: "إعدادي",
+    numeral: "٣",
     icon: Rocket,
-    text: "نراجع ونتقن ونستعد بثقة.",
+    text: "نراجع ونتقن ونستعد لمرحلة الثانوي بثقة.",
+    img: "/portraits/g9.webp",
+    h: 91,
+    bg: "bg-[oklch(0.33_0.038_300)]",
   },
 ];
 
 const STEPS = [
-  { t: "اختار صفك", icon: GraduationCap },
-  { t: "افتح درسك", icon: BookOpen },
-  { t: "ذاكر من الملفات", icon: FileText },
-  { t: "اختبر نفسك", icon: ClipboardCheck },
-  { t: "تابع مستواك", icon: LineChart },
+  { t: "اختار صفك", d: "المنهج بيتفتح على صفك الدراسي بس.", icon: GraduationCap },
+  { t: "افتح درسك", d: "شرح مرتب درس ورا درس.", icon: BookOpen },
+  { t: "ذاكر من الملفات", d: "مذكرات وملفات PDF في مكان واحد.", icon: FileText },
+  { t: "اختبر نفسك", d: "اختبار بيتصحح فوراً ويوريك غلطك.", icon: ClipboardCheck },
+  { t: "تابع مستواك", d: "تقدمك ودرجاتك محفوظة في حسابك.", icon: LineChart },
 ];
 
 const BENEFITS = [
@@ -104,8 +136,8 @@ const BENEFITS = [
     icon: Gift,
   },
   {
-    t: "على موبايلك",
-    d: "مصممة للموبايل الأول، تفتحها من أي تليفون بسهولة.",
+    t: "مصممة للموبايل أولاً",
+    d: "تفتحها من أي تليفون بسهولة، وتتثبت على الشاشة الرئيسية كتطبيق.",
     icon: Smartphone,
   },
   {
@@ -125,368 +157,606 @@ const BENEFITS = [
   },
   {
     t: "حسابك آمن",
-    d: "كل طالب ليه حساب خاص ومحدش يشوف درجاتك غيرك والمدرس.",
+    d: "كل طالب ليه حساب خاص، ومحدش يشوف درجاتك غيرك والمدرس.",
     icon: ShieldCheck,
   },
 ];
 
+function Brain(props: React.ComponentProps<typeof Sparkles>) {
+  return <Sparkles {...props} />;
+}
+
+const NAV = [
+  { href: "#grades", label: "الصفوف الدراسية" },
+  { href: "#how", label: "إزاي بتشتغل" },
+  { href: "#features", label: "مميزات المنصة" },
+  { href: "#about", label: "عن المدرس" },
+  { href: "#contact", label: "تواصل" },
+];
+
 function Home() {
   const [open, setOpen] = useState(false);
-  const nav = [
-    { href: "#grades", label: "الصفوف الدراسية" },
-    { href: "#features", label: "مميزات المنصة" },
-    { href: "#about", label: "عن المهندس موسى" },
-    { href: "#contact", label: "تواصل مع المدرس" },
-  ];
+  const [scrolled, setScrolled] = useState(false);
+  const [deepScroll, setDeepScroll] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+      setDeepScroll(window.scrollY > 520);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* 1. زجاجي وعائم Navbar (Glassmorphism) */}
-      <header className="sticky inset-x-0 top-0 z-50 px-3 pt-2 md:px-6 md:pt-4">
-        <div className="mx-auto flex max-w-7xl items-center justify-between rounded-xl border border-border bg-card px-3 py-2 md:px-6 md:py-3">
-          <Logo />
-          <nav className="hidden items-center gap-8 lg:flex" aria-label="التنقل الرئيسي">
-            {nav.map((n) => (
+    <div className="min-h-dvh bg-background">
+      {/* ---------- header ---------- */}
+      <header
+        className={`sticky inset-x-0 top-0 z-50 transition-colors duration-300 ${
+          scrolled || open
+            ? "border-b border-border/80 bg-background/90 backdrop-blur-xl"
+            : "bg-transparent"
+        }`}
+      >
+        <div className="container-page flex h-16 items-center justify-between gap-4 md:h-[74px]">
+          <Logo light={!scrolled && !open} />
+
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="التنقل الرئيسي">
+            {NAV.map((n) => (
               <a
                 key={n.href}
                 href={n.href}
-                className="text-sm font-semibold text-foreground/80 transition-colors hover:text-primary"
+                className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                  scrolled || open
+                    ? "text-foreground/70 hover:bg-surface hover:text-foreground"
+                    : "text-navy-foreground/70 hover:bg-navy-foreground/10 hover:text-navy-foreground"
+                }`}
               >
                 {n.label}
               </a>
             ))}
           </nav>
-          <div className="flex items-center gap-3">
+
+          <div className="flex items-center gap-2">
             <Button
               asChild
-              className="hidden rounded-lg px-5 font-bold sm:inline-flex"
+              variant={scrolled || open ? "ghost" : "glass"}
+              className="hidden rounded-xl sm:inline-flex"
             >
-              <Link to="/login">تسجيل الدخول</Link>
+              <Link to="/signup">حساب جديد</Link>
             </Button>
+            <Link
+              to="/login"
+              className={`inline-flex h-10 items-center rounded-lg px-2.5 text-[13.5px] font-bold transition-colors ${
+                scrolled || open
+                  ? "text-primary hover:bg-primary-soft"
+                  : "text-navy-foreground/85 hover:bg-navy-foreground/10"
+              }`}
+            >
+              تسجيل الدخول
+            </Link>
             <Button
-              variant="outline"
+              variant={scrolled || open ? "outline" : "glass"}
               size="icon"
-              className="rounded-xl border-primary/20 bg-primary/5 text-primary lg:hidden"
+              className="rounded-xl lg:hidden"
               aria-label="القائمة"
               aria-expanded={open}
-              onClick={() => setOpen(!open)}
+              onClick={() => setOpen((v) => !v)}
             >
               {open ? <X /> : <Menu />}
             </Button>
           </div>
         </div>
 
-        {/* موبايل منيو زجاجية */}
         {open && (
-          <div className="mt-2 rounded-xl border border-border bg-card p-3 animate-rise lg:hidden">
-            {nav.map((n) => (
-              <a
-                key={n.href}
-                href={n.href}
-                onClick={() => setOpen(false)}
-                className="block rounded-xl px-4 py-3 text-sm font-bold text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
-              >
-                {n.label}
-              </a>
-            ))}
-            <Button asChild className="mt-4 w-full rounded-xl font-bold">
-              <Link to="/login">تسجيل الدخول</Link>
-            </Button>
+          <div className="border-t border-border/70 bg-background/97 backdrop-blur-xl lg:hidden">
+            <nav className="container-page flex flex-col py-2" aria-label="التنقل على الموبايل">
+              {NAV.map((n) => (
+                <a
+                  key={n.href}
+                  href={n.href}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center rounded-xl px-3 text-[15px] font-semibold text-foreground/80 active:bg-surface"
+                >
+                  {n.label}
+                </a>
+              ))}
+              <Button asChild variant="outline" className="mb-3 mt-2 h-12 rounded-xl">
+                <Link to="/signup">إنشاء حساب طالب</Link>
+              </Button>
+            </nav>
           </div>
         )}
       </header>
 
-      {/* 2. Hero Section - Clean & Modern */}
-      <section className="overflow-hidden px-3 pb-10 pt-5 md:px-8 md:pb-20 md:pt-14">
-        <div className="mx-auto grid max-w-7xl grid-cols-[1.16fr_0.84fr] items-center gap-3 md:grid-cols-2 md:gap-14">
-          {/* النص والأزرار */}
-          <div className="z-10 min-w-0 animate-rise text-right">
-            <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-accent-foreground sm:gap-2 sm:px-4 sm:text-sm">
-              <Sparkles className="size-3.5 sm:size-4" /> التكنولوجيا أسهل مما تتخيل
-            </span>
-            <h1 className="mt-3 text-[1.55rem] font-black leading-[1.2] text-navy sm:mt-6 sm:text-4xl md:text-6xl">
-              تعلم التكنولوجيا <span className="text-primary">بخطوات سهلة</span>
-            </h1>
-            <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg md:text-xl">
-              اكتشف قدراتك مع المهندس موسى بخيت. تعلم الكمبيوتر وتكنولوجيا المعلومات من صفك وبالسرعة المناسبة لك.
-            </p>
-            <div className="mt-3 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:gap-3">
-              <Button
-                asChild
-                className="w-full rounded-lg px-3 text-xs font-bold sm:w-auto sm:px-6 sm:text-sm"
-              >
-                <Link to="/login">
-                  ابدأ التعلم الآن <ArrowLeft />
-                </Link>
-              </Button>
-              <a href="#grades" className="hidden items-center gap-2 text-sm font-bold text-primary sm:inline-flex">
-                <Play className="size-4" /> تصفح الصفوف
-              </a>
-            </div>
+      {/* ---------- hero ---------- */}
+      <section className="relative -mt-16 overflow-hidden bg-navy pb-0 pt-16 text-navy-foreground md:-mt-[74px] md:pt-[74px]">
+        <div className="pointer-events-none absolute inset-0 bg-hero" aria-hidden />
+        <div
+          className="pointer-events-none absolute -left-24 top-10 size-[320px] rounded-full bg-primary/25 blur-[90px]"
+          aria-hidden
+        />
 
-            <div className="mt-3 hidden flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-muted-foreground sm:mt-7 sm:flex">
-              {["محتوى تفاعلي", "اختبارات ذكية", "مجانية 100%"].map((x) => (
-                <span key={x} className="flex items-center gap-2">
-                  <CheckCircle2 className="size-5 text-success" />
-                  {x}
-                </span>
-              ))}
-            </div>
+        <div className="container-page relative pb-0 pt-6 md:pb-2 md:pt-10">
+          <h1 className="display-1 max-w-[16ch] text-navy-foreground">
+            التكنولوجيا <span className="text-sun">أسهل</span> مما تتخيل
+          </h1>
+          <p className="mt-4 max-w-[34ch] text-[14.5px] leading-[1.85] text-navy-foreground/70 md:text-base">
+            شرح مرتب، مذكرات جاهزة، واختبارات بتصحح نفسها لكل صف من الرابع الابتدائي لتالتة
+            الإعدادي.
+          </p>
+
+          <div className="mt-6 flex gap-2.5">
+            <Button asChild size="lg" variant="hero" className="h-13 flex-1 rounded-2xl text-[15px] shadow-lift">
+              <Link to="/login">ابدأ رحلتك</Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="glass"
+              className="h-13 flex-1 rounded-2xl text-[15px]"
+            >
+              <Link to="/login">تسجيل الدخول</Link>
+            </Button>
           </div>
 
-          {/* الصورة والتصميم العضوي (Organic Layout) */}
-          <div className="relative mx-auto w-full max-w-[430px] animate-rise" style={{ animationDelay: "100ms" }}>
-            <div className="relative aspect-[4/5] max-h-[230px] overflow-hidden rounded-xl border border-border bg-card p-1.5 sm:max-h-[480px] sm:rounded-2xl sm:p-2.5">
-              <img
-                src="/mousa-bekhit.jpg"
-                alt="المهندس موسى بخيت"
-                className="h-full w-full rounded-lg object-cover object-top sm:rounded-xl"
-                fetchPriority="high"
-              />
+          <div className="relative mx-auto mt-6 h-[248px] w-full max-w-[360px] md:h-[330px]">
+            <img
+              src="/portraits/mousa-hero-tech.webp"
+              alt="المهندس موسى بخيت، مدرس الكمبيوتر وتكنولوجيا المعلومات"
+              className="absolute inset-x-0 bottom-0 mx-auto h-full w-auto object-contain object-bottom"
+              style={{
+                maskImage: "linear-gradient(to top, transparent 0%, #000 20%)",
+                WebkitMaskImage: "linear-gradient(to top, transparent 0%, #000 20%)",
+              }}
+              fetchPriority="high"
+              width={786}
+              height={1228}
+            />
+          </div>
+        </div>
 
-              <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between rounded-lg border border-border bg-card/95 p-2 sm:bottom-5 sm:left-5 sm:right-5 sm:p-4">
-                <div>
-                  <p className="text-xs font-black text-navy sm:text-base">م. موسى بخيت</p>
-                  <p className="mt-0.5 hidden text-xs font-semibold text-muted-foreground sm:block">
-                    جامعة الدلتا التكنولوجية
-                  </p>
-                </div>
-                <span className="grid size-8 place-items-center rounded-md bg-accent text-primary sm:size-11 sm:rounded-lg">
-                  <GraduationCap className="size-4 sm:size-6" />
-                </span>
-              </div>
+        {/* sheet: the page surface lifts over the dark hero */}
+        <div className="relative -mb-px">
+          <div className="h-4 rounded-t-[26px] bg-background shadow-[0_-14px_30px_-18px_rgba(9,20,26,0.55)]" />
+          <div className="bg-background pb-1 pt-4">
+            <div className="container-page">
+              <dl className="grid grid-cols-3 divide-x divide-border rtl:divide-x-reverse">
+                {[
+                  { k: "٦", v: "صفوف دراسية" },
+                  { k: "PDF", v: "مذكرات لكل درس" },
+                  { k: "١٠٠٪", v: "مجانية بدون اشتراك" },
+                ].map((s) => (
+                  <div key={s.v} className="px-2 text-center">
+                    <dt className="text-[19px] font-bold text-primary md:text-2xl">{s.k}</dt>
+                    <dd className="mt-0.5 text-[10.5px] font-semibold text-muted-foreground md:text-[12px]">
+                      {s.v}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-            <span className="absolute -left-1 top-4 hidden rounded-md bg-navy px-3 py-2 text-navy-foreground sm:flex">
-              <Code2 className="size-5" />
-            </span>
           </div>
         </div>
       </section>
 
-      {/* 3. الصفوف الدراسية (Clean Cards) */}
-      <section id="grades" className="scroll-mt-20 px-4 py-8 md:px-8 md:py-20">
-        <div className="mx-auto max-w-7xl">
+      {/* ---------- grades: year rail ---------- */}
+      <section id="grades" className="scroll-mt-20 bg-surface/60 pb-14 pt-7 md:pb-20 md:pt-10">
+        <div className="container-page">
           <SectionHead
             kicker="الصفوف الدراسية"
-            title="اختار صفك وابدأ رحلتك"
-            sub="منهج متكامل يشمل الدروس، الملفات، والاختبارات التفاعلية."
+            title="اختار سنتك وابدأ"
+            sub="كل سنة ليها محتواها وملفاتها واختباراتها. اسحب واختار سنتك، وهتلاقي كل حاجة مرتبة."
           />
-          <div className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-3">
-            {GRADES.map((g, i) => (
-              <Link
-                key={g.name}
-                to="/login"
-                className="group press relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-soft transition-colors hover:border-primary/40 animate-rise md:p-6"
-                style={{ animationDelay: `${i * 100}ms` }}
-              >
-                <div className="flex items-start justify-between">
-                  <span className="grid size-10 place-items-center rounded-lg bg-accent text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground sm:size-14">
-                    <g.icon className="size-5 sm:size-7" />
-                  </span>
-                  <span className="rounded-full bg-muted px-2 py-1 text-[10px] font-bold text-foreground sm:px-3 sm:text-xs">
-                    {g.stage}
-                  </span>
-                </div>
-                <h3 className="mt-3 text-sm font-black leading-snug text-navy sm:mt-5 sm:text-xl">{g.name}</h3>
-                <p className="mt-1 hidden text-sm leading-relaxed text-muted-foreground sm:block">{g.text}</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary sm:mt-5 sm:text-sm">
-                  دخول الصف <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
-                </span>
-              </Link>
-            ))}
-          </div>
+        </div>
+
+        <YearRail />
+
+        <div className="container-page mt-6">
+          <p className="flex items-center justify-center gap-2 text-center text-[12px] font-semibold text-muted-foreground md:hidden">
+            <ArrowLeft className="size-3.5" /> اسحب لليسار لتشوف باقي الصفوف
+          </p>
         </div>
       </section>
 
-      {/* 4. إزاي المنصة بتشتغل */}
-      <section className="px-4 py-16 md:px-8 md:py-24">
-        <div className="mx-auto max-w-7xl rounded-xl bg-accent/50 px-4 py-9 text-center md:px-12 md:py-16">
-          <SectionHead kicker="خطوات بسيطة" title="كيف تبدأ التعلم؟" />
-          <ol className="mt-8 grid grid-cols-2 gap-4 md:mt-12 md:gap-6 sm:grid-cols-2 lg:grid-cols-5">
+      {/* ---------- how it works ---------- */}
+      <section id="how" className="section-y scroll-mt-20">
+        <div className="container-page">
+          <SectionHead kicker="خطوات بسيطة" title="إزاي تبدأ في ٥ خطوات" />
+          <ol className="relative mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-3">
+            <span
+              className="pointer-events-none absolute inset-x-0 top-[38px] hidden h-px bg-gradient-to-l from-transparent via-border to-transparent lg:block"
+              aria-hidden
+            />
             {STEPS.map((s, i) => (
               <li
                 key={s.t}
-                className="relative rounded-xl border border-border bg-card p-4 transition-transform active:scale-[0.985] md:p-7"
+                className="relative rounded-2xl border border-border bg-card p-5 shadow-soft transition-shadow hover:shadow-card"
               >
-                <span className="absolute left-6 top-6 text-2xl font-black text-primary/10">
-                  {i + 1}
-                </span>
-                <span className="mx-auto grid size-12 place-items-center rounded-lg bg-primary text-primary-foreground md:size-14">
-                  <s.icon className="size-6 md:size-7" />
-                </span>
-                <p className="mt-4 text-base font-bold text-foreground md:mt-6 md:text-lg">{s.t}</p>
+                <div className="flex items-center justify-between">
+                  <span className="grid size-12 place-items-center rounded-xl bg-navy text-navy-foreground">
+                    <s.icon className="size-5" />
+                  </span>
+                  <span className="text-3xl font-bold leading-none text-primary/12">
+                    {String(i + 1).replace(/\d/, (d) => "٠١٢٣٤٥٦٧٨٩"[+d])}
+                  </span>
+                </div>
+                <p className="mt-4 text-[15px] font-bold text-navy">{s.t}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{s.d}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* 5. المميزات */}
-      <section id="features" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
-        <div className="mx-auto max-w-7xl">
-          <SectionHead kicker="مميزات المنصة" title="بيئة تعليمية متكاملة" />
-          <div className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+      {/* ---------- features ---------- */}
+      <section id="features" className="section-y scroll-mt-20 bg-navy text-navy-foreground">
+        <div className="container-page">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="display-2 text-navy-foreground">بيئة تعليمية متكاملة</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-navy-foreground/70 md:text-base">
+              كل اللي الطالب محتاجه في مادة الكمبيوتر في مكان واحد، بدون تعقيد وبدون اشتراك.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
             {BENEFITS.map((b) => (
               <div
                 key={b.t}
-                className="press flex gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40 md:gap-5 md:p-6"
+                className="group rounded-2xl border border-navy-foreground/10 bg-navy-foreground/[0.04] p-5 transition-colors hover:border-navy-foreground/20 hover:bg-navy-foreground/[0.07]"
               >
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary md:size-14">
-                  <b.icon className="size-6 md:size-7" />
+                <span className="grid size-11 place-items-center rounded-xl bg-navy-foreground/10 text-sun">
+                  <b.icon className="size-5" />
                 </span>
-                <div>
-                  <h3 className="text-lg font-bold text-foreground md:text-xl">{b.t}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground md:mt-2">{b.d}</p>
-                </div>
+                <h3 className="mt-4 text-[15px] font-bold text-navy-foreground">{b.t}</h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-navy-foreground/65">
+                  {b.d}
+                </p>
               </div>
             ))}
           </div>
+
+          {/* app install strip */}
+          <div className="mt-10 flex flex-col items-center justify-between gap-5 rounded-2xl border border-navy-foreground/10 bg-navy-foreground/[0.05] p-5 sm:flex-row md:p-6">
+            <div className="flex items-center gap-4">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sun text-sun-foreground">
+                <Download className="size-5" />
+              </span>
+              <div>
+                <p className="text-[15px] font-bold text-navy-foreground">
+                  ثبّت المنصة على موبايلك
+                </p>
+                <p className="mt-0.5 text-[13px] text-navy-foreground/65">
+                  من المتصفح: «إضافة إلى الشاشة الرئيسية» — وتفتح زي أي تطبيق.
+                </p>
+              </div>
+            </div>
+            <Button asChild variant="hero" className="h-12 w-full rounded-xl px-6 sm:w-auto">
+              <Link to="/login">
+                جرّبها الآن <ArrowLeft />
+              </Link>
+            </Button>
+          </div>
         </div>
       </section>
 
-      {/* 6. عن المدرس */}
-      <section id="about" className="scroll-mt-24 px-4 pb-16 md:px-8 md:pb-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-6 overflow-hidden rounded-xl bg-navy p-4 text-navy-foreground md:grid-cols-[300px_1fr] md:gap-10 md:p-9">
-          <div className="relative rounded-lg border border-sidebar-border p-1.5">
-            <img
-              src="/mousa-bekhit.jpg"
-              alt="المهندس موسى بخيت"
-              loading="lazy"
-              className="aspect-square w-full rounded-md object-cover object-top"
-            />
+      {/* ---------- about the teacher ---------- */}
+      <section id="about" className="section-y scroll-mt-20">
+        <div className="container-page">
+          <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-card">
+            <div className="grid items-center gap-0 md:grid-cols-[0.85fr_1.15fr]">
+              <div className="relative min-h-[320px] overflow-hidden bg-gradient-to-b from-primary-soft to-surface md:min-h-[440px]">
+                <div className="absolute inset-0 grid-lines text-primary/30 opacity-70" aria-hidden />
+                <img
+                  src="/portraits/mousa-about.webp"
+                  alt="صورة المهندس موسى بخيت"
+                  loading="lazy"
+                  className="absolute inset-x-0 bottom-0 mx-auto h-[96%] w-auto object-contain object-bottom"
+                  width={1234}
+                  height={1267}
+                />
+              </div>
+
+              <div className="p-6 md:p-10 lg:p-12">
+                <h2 className="display-2 text-navy">م. موسى بخيت</h2>
+                <p className="mt-2 text-[15px] font-semibold text-primary md:text-base">
+                  مدرس الكمبيوتر وتكنولوجيا المعلومات · المرحلة الابتدائية والإعدادية
+                </p>
+                <p className="mt-4 text-[15px] leading-[1.9] text-muted-foreground md:text-base">
+                  شغفي إني أخلّي التكنولوجيا بسيطة وواضحة لأي طالب، مهما كان مستواه في البداية.
+                  بحضّر كل درس بطريقة تبدأ من الصفر، بأمثلة من حياة الطالب، وبتمارين عملية على
+                  الكمبيوتر. وكل المحتوى على المنصة مجاني: الشرح، والملفات، والاختبارات، والمتابعة.
+                </p>
+
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {["منهج وزارة التربية والتعليم", "شرح خطوة بخطوة", "متابعة مستواك باستمرار"].map(
+                    (x) => (
+                      <li
+                        key={x}
+                        className="chip border border-border bg-surface text-[12px] font-semibold text-foreground/75"
+                      >
+                        <CheckCircle2 className="size-3.5 text-success" /> {x}
+                      </li>
+                    ),
+                  )}
+                </ul>
+
+                <figure className="mt-7 rounded-2xl border border-border bg-surface/70 p-4">
+                  <Quote className="size-5 text-sun" />
+                  <blockquote className="mt-2 text-[15px] font-semibold leading-relaxed text-navy">
+                    «هدفي إن كل طالب يحس إن الكمبيوتر أداة في إيده، مش مادة بيحفظها.»
+                  </blockquote>
+                </figure>
+              </div>
+            </div>
           </div>
+        </div>
+      </section>
+
+      {/* ---------- contact ---------- */}
+      <section id="contact" className="pb-16 md:pb-24">
+        <div className="container-page">
+          <div className="relative overflow-hidden rounded-3xl border border-border bg-surface/80 p-6 text-center shadow-soft md:p-12">
+            <div className="pointer-events-none absolute inset-0 bg-mesh" aria-hidden />
+            <div className="relative">
+              <h2 className="display-2 text-navy">محتاج مساعدة؟</h2>
+              <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground md:text-base">
+                لو عندك سؤال في الدرس، أو نسيت كلمة المرور، أو حسابك محتاج تفعيل — كلّمنا مباشرة.
+              </p>
+              <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+                <Button asChild size="lg" variant="whatsapp" className="h-13 rounded-xl px-6 text-base">
+                  <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
+                    <MessageCircle /> تواصل عبر واتساب
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="h-13 rounded-xl border-border bg-card px-6 text-base"
+                >
+                  <a href={CONTACT.tel}>
+                    <Phone /> اتصل بنا
+                  </a>
+                </Button>
+              </div>
+              <p className="mt-5 text-sm font-semibold text-muted-foreground ltr">
+                {CONTACT.phoneDisplay}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      {/* mobile thumb-reachable action bar (app-like) */}
+      <div
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-card/95 pb-safe backdrop-blur-xl transition-transform duration-300 md:hidden ${
+          deepScroll ? "translate-y-0" : "translate-y-full"
+        }`}
+      >
+        <div className="flex items-center gap-2 px-3 pt-2">
+          <Button asChild className="h-12 flex-1 rounded-xl text-[15px] shadow-lift">
+            <Link to="/login">
+              ابدأ التعلم الآن <ArrowLeft />
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="h-12 rounded-xl border-border px-4 text-[14px]">
+            <a href="#grades">الصفوف</a>
+          </Button>
+        </div>
+      </div>
+
+      {/* ---------- footer ---------- */}
+      <footer className="border-t border-border bg-surface/50 pb-20 md:pb-0">
+        <div className="container-page grid gap-10 py-12 md:grid-cols-4 md:gap-8 md:py-16">
           <div>
-            <span className="inline-block rounded-full bg-sidebar-accent px-4 py-1 text-sm font-bold text-sidebar-foreground">
-              عن المهندس
-            </span>
-            <h2 className="mt-4 text-3xl font-black leading-tight md:text-4xl">م. موسى بخيت</h2>
-            <p className="mt-2 text-lg font-semibold text-primary-foreground/80">
-              مهندس ميكاترونكس — جامعة الدلتا التكنولوجية
-            </p>
-            <p className="mt-6 text-lg leading-relaxed text-primary-foreground/90">
-              شغفي هو تبسيط التكنولوجيا وجعلها ممتعة لكل طالب. أهدف من خلال هذه المنصة إلى توفير
-              محتوى تعليمي احترافي، مجاني، ومتاح للجميع للارتقاء بمستوى أبنائنا في مادة الكمبيوتر
-              وتكنولوجيا المعلومات.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. التواصل */}
-      <section id="contact" className="scroll-mt-24 px-4 py-16 md:px-8 md:py-24">
-        <div className="mx-auto max-w-3xl text-center">
-          <SectionHead
-            kicker="الدعم الفني والتواصل"
-            title="نحن هنا لمساعدتك"
-            sub="هل لديك استفسار أو تواجه مشكلة في حسابك؟ تواصل معنا مباشرة."
-          />
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row md:gap-4">
-            <Button
-              asChild
-              size="lg"
-              variant="whatsapp"
-              className="w-full rounded-lg px-8 text-base font-bold sm:w-auto"
-            >
-              <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="mr-2" /> تواصل عبر واتساب
-              </a>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="w-full rounded-2xl border-border bg-card px-8 text-base font-bold shadow-sm transition-all hover:-translate-y-1 hover:bg-accent active:scale-[0.97] sm:w-auto"
-            >
-              <a href={CONTACT.tel}>
-                <Phone className="mr-2 size-5" /> اتصل بنا
-              </a>
-            </Button>
-          </div>
-          <p className="mt-6 text-sm font-bold text-muted-foreground" dir="ltr">
-            {CONTACT.phoneDisplay}
-          </p>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-border bg-card px-4 pb-8 pt-12 md:px-8 md:pt-16">
-        <div className="mx-auto grid gap-10 md:grid-cols-4 md:gap-12">
-          <div className="md:col-span-1">
             <Logo />
-            <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
-              منصة تعليمية مجانية متكاملة، صممت بمعايير عالمية لجعل التكنولوجيا أسهل وأمتع.
+            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-muted-foreground">
+              منصة تعليمية مجانية للكمبيوتر وتكنولوجيا المعلومات، مصممة للموبايل أولاً وللطلاب في
+              كل مكان.
             </p>
           </div>
           <div>
-            <p className="mb-4 text-lg font-bold text-foreground">روابط سريعة</p>
-            <ul className="space-y-3 text-sm font-semibold text-muted-foreground">
+            <p className="mb-3 text-sm font-bold text-navy">المنصة</p>
+            <ul className="space-y-2.5 text-[13px] font-semibold text-muted-foreground">
               <li>
-                <a href="#features" className="hover:text-primary transition-colors">
+                <a href="#grades" className="transition-colors hover:text-primary">
+                  الصفوف الدراسية
+                </a>
+              </li>
+              <li>
+                <a href="#features" className="transition-colors hover:text-primary">
                   المميزات
                 </a>
               </li>
               <li>
-                <a href="#about" className="hover:text-primary transition-colors">
-                  عن المهندس
+                <a href="#about" className="transition-colors hover:text-primary">
+                  عن المدرس
                 </a>
               </li>
               <li>
-                <Link to="/login" className="hover:text-primary transition-colors">
+                <Link to="/login" className="transition-colors hover:text-primary">
                   تسجيل الدخول
                 </Link>
               </li>
             </ul>
           </div>
           <div>
-            <p className="mb-4 text-lg font-bold text-foreground">المراحل الدراسية</p>
-            <ul className="space-y-3 text-sm font-semibold text-muted-foreground">
+            <p className="mb-3 text-sm font-bold text-navy">المراحل الدراسية</p>
+            <ul className="space-y-2.5 text-[13px] font-semibold text-muted-foreground">
               {GRADES.map((g) => (
                 <li key={g.name}>
-                  <Link to="/login" className="hover:text-primary transition-colors">
-                    {g.name}
+                  <Link to="/login" className="transition-colors hover:text-primary">
+                    {g.short}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <p className="mb-4 text-lg font-bold text-foreground">التواصل</p>
-            <ul className="space-y-3 text-sm font-semibold text-muted-foreground">
+            <p className="mb-3 text-sm font-bold text-navy">التواصل</p>
+            <ul className="space-y-2.5 text-[13px] font-semibold text-muted-foreground">
               <li>
                 <a
                   href={CONTACT.whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-success transition-colors"
+                  className="transition-colors hover:text-success"
                 >
                   واتساب الدعم
                 </a>
               </li>
               <li>
-                <a href={CONTACT.tel} dir="ltr" className="hover:text-primary transition-colors">
+                <a href={CONTACT.tel} className="ltr inline-block transition-colors hover:text-primary">
                   {CONTACT.phoneDisplay}
                 </a>
               </li>
             </ul>
           </div>
         </div>
-        <p className="mx-auto mt-16 max-w-7xl border-t border-border pt-8 text-center text-sm font-semibold text-muted-foreground">
-          © {new Date().getFullYear()} Eng Mousa — منصة م. موسى بخيت. جميع الحقوق محفوظة.
-        </p>
+        <div className="border-t border-border/70">
+          <div className="container-page flex flex-col items-center justify-between gap-2 py-5 text-center text-xs font-semibold text-muted-foreground sm:flex-row sm:text-start">
+            <p>© {new Date().getFullYear()} Eng Mousa — منصة م. موسى بخيت. جميع الحقوق محفوظة.</p>
+            <p className="flex items-center gap-1.5">
+              <ShieldCheck className="size-3.5" /> محتوى تعليمي مجاني لكل الطلاب
+            </p>
+          </div>
+        </div>
       </footer>
     </div>
   );
 }
 
-function SectionHead({ kicker, title, sub }: { kicker: string; title: string; sub?: string }) {
+
+/** Rail of year cards: swipeable on mobile, grid on desktop, with the centred year marked active. */
+function YearRail() {
+  const railRef = useRef<HTMLDivElement | null>(null);
+  const [active, setActive] = useState(0);
+
+  const onScroll = useCallback(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const centre = rail.scrollLeft + rail.clientWidth / 2;
+    let best = 0;
+    let bestDist = Infinity;
+    Array.from(rail.children).forEach((child, i) => {
+      const el = child as HTMLElement;
+      const childCentre = el.offsetLeft + el.offsetWidth / 2;
+      const dist = Math.abs(childCentre - centre);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i;
+      }
+    });
+    setActive(best);
+  }, []);
+
+  const goTo = (i: number) => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const el = rail.children[i] as HTMLElement | undefined;
+    if (!el) return;
+    rail.scrollTo({ left: el.offsetLeft - (rail.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+  };
+
   return (
-    <div className="mx-auto mb-10 max-w-2xl text-center md:mb-14">
-      <span className="inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary">
-        {kicker}
-      </span>
-      <h2 className="mt-4 text-3xl font-black text-foreground md:text-5xl">{title}</h2>
-      {sub && <p className="mt-3 text-base text-muted-foreground leading-relaxed md:mt-4 md:text-lg">{sub}</p>}
+    <div className="relative">
+      <div
+        ref={railRef}
+        onScroll={onScroll}
+        className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-[max(1rem,calc((100vw-1180px)/2))] pb-2 pt-1 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-[var(--gutter)] lg:grid-cols-3"
+        style={{ scrollbarWidth: "none" }}
+      >
+        {GRADES.map((g, i) => (
+          <Link
+            key={g.name}
+            to="/login"
+            className={`group relative flex h-[268px] w-[84vw] max-w-[330px] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[26px] p-5 shadow-card transition-[transform,opacity,box-shadow] duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] md:h-[262px] md:w-auto md:max-w-none md:scale-100 md:opacity-100 ${g.bg} ${
+              active === i
+                ? "scale-100 opacity-100 shadow-float md:-translate-y-0.5"
+                : "scale-[0.93] opacity-70 md:scale-100 md:opacity-100"
+            }`}
+          >
+            <span className="pointer-events-none absolute inset-0 grid-lines text-white opacity-[0.08]" aria-hidden />
+            <span
+              className="pointer-events-none absolute -left-4 top-1/2 -translate-y-1/2 select-none text-[150px] font-bold leading-none tracking-tighter md:text-[128px]"
+              style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.42)", color: "rgba(255,255,255,0.13)" }}
+              aria-hidden
+            >
+              {g.numeral}
+            </span>
+            <span
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/35 via-black/10 to-transparent"
+              aria-hidden
+            />
+
+            <div className="relative z-10 flex items-start justify-between gap-2">
+              <span className="chip border border-white/20 bg-white/10 text-[10px] font-bold text-white/85 backdrop-blur">
+                المستوى {g.numeral}
+              </span>
+              <span className="grid size-9 place-items-center rounded-full border border-white/20 bg-white/10 text-white/80 backdrop-blur">
+                <g.icon className="size-4" />
+              </span>
+            </div>
+
+            <img
+              src={g.img}
+              alt=""
+              loading="lazy"
+              style={{ height: `${g.h}%`, maxHeight: "calc(100% - 8px)" }}
+              className={`pointer-events-none absolute bottom-0 left-1/2 w-auto max-w-none -translate-x-1/2 object-contain object-bottom transition-transform duration-700 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] md:left-6 md:translate-x-0 ${
+                active === i ? "-translate-y-1" : "translate-y-1"
+              }`}
+            />
+
+            <div className="relative z-10 mt-auto md:max-w-[54%]">
+              <h3 className="text-[17px] font-bold text-white md:text-xl">{g.short}</h3>
+              <p className="mt-0.5 line-clamp-1 text-[11px] font-semibold text-white/65 md:line-clamp-2 md:text-[12px]">
+                {g.stage} · {g.text.split(":")[0]}
+              </p>
+              <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-[12px] font-bold text-navy transition-transform duration-300 group-hover:-translate-x-0.5 group-active:scale-95">
+                ادخل الصف <ArrowLeft className="size-3.5" />
+              </span>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      {/* segmented position indicator */}
+      <div className="container-page mt-4 flex items-center justify-center gap-1.5 md:hidden">
+        {GRADES.map((g, i) => (
+          <button
+            key={g.name}
+            type="button"
+            onClick={() => goTo(i)}
+            aria-label={`اذهب إلى ${g.short}`}
+            aria-current={active === i}
+            className={`h-1.5 rounded-full transition-all duration-500 ${
+              active === i ? "w-7 bg-primary" : "w-1.5 bg-border"
+            }`}
+          />
+        ))}
+      </div>
     </div>
   );
 }
 
+function SectionHead({
+  kicker,
+  title,
+  sub,
+}: {
+  kicker: string;
+  title: string;
+  sub?: string;
+}) {
+  return (
+    <div className="mb-9 max-w-2xl md:mb-12">
+      <p className="text-[12.5px] font-bold text-primary">{kicker}</p>
+      <h2 className="display-2 mt-2 text-navy">{title}</h2>
+      {sub && <p className="lead mt-3">{sub}</p>}
+    </div>
+  );
+}

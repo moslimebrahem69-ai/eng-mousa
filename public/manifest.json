@@ -1,16 +1,20 @@
 {
-  "name": "Eng Mousa",
+  "name": "Eng Mousa — منصة م. موسى بخيت",
   "short_name": "Eng Mousa",
+  "description": "منصة تعليمية مجانية للكمبيوتر وتكنولوجيا المعلومات لطلاب المرحلة الابتدائية والإعدادية.",
+  "lang": "ar",
+  "dir": "rtl",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#102A43",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FAF9F6",
+  "theme_color": "#132029",
+  "categories": ["education"],
   "icons": [
-    {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
