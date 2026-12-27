@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, BookCheck, ClipboardCheck, Percent } from "lucide-react";
 import { Empty, ErrorState, Loading } from "@/components/brand";
-import { fmtDate, num, pct } from "@/components/data-viz";
+import { fmtDate, num, pct, pctLabel } from "@/components/data-viz";
 import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
@@ -71,7 +71,7 @@ function Results() {
             v: att.filter((a) => a.status !== "in_progress").length || "—",
             i: ClipboardCheck,
           },
-          { l: "متوسط درجاتك", v: graded.length ? pct(avg) : "—", i: Percent },
+          { l: "متوسط درجاتك", v: graded.length ? pctLabel(avg) : "—", i: Percent },
         ].map((s) => (
           <Card key={s.l} className="p-4 text-center">
             <s.i className="mx-auto size-6 text-primary" />
@@ -128,7 +128,7 @@ function Row({ a }: { a: any }) {
           ? ""
           : a.grading_status === "needs_review"
             ? "قيد التصحيح"
-            : pct(percent(a.score, a.max_score))}
+            : pctLabel(percent(a.score, a.max_score))}
       </span>
       <ArrowLeft className="size-4 text-muted-foreground" />
     </>

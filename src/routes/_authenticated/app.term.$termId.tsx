@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, CheckCircle2, PlayCircle } from "lucide-react";
-import { ProgressRing, toArabicDigits } from "@/components/data-viz";
+import { ProgressRing, pct, toArabicDigits } from "@/components/data-viz";
 import { arabicText } from "@/lib/text";
 import { Empty, ErrorState, Loading, PageTitle } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
@@ -61,7 +61,7 @@ function TermPage() {
         <div className="relative flex items-center gap-4">
           <ProgressRing value={overall} size={104} stroke={9} track="rgba(255,255,255,0.14)">
             <span className="text-[19px] font-bold text-navy-foreground">
-              {toArabicDigits(overall)}٪
+              {overall === 0 ? "—" : pct(overall)}
             </span>
           </ProgressRing>
           <div className="min-w-0">
@@ -74,7 +74,9 @@ function TermPage() {
             <p className="mt-1 text-[12px] font-semibold text-navy-foreground/70">
               {totalLessons === 0
                 ? "المحتوى لسه ما اتنشرش للترم ده"
-                : `خلّصت ${toArabicDigits(doneCount)} من ${toArabicDigits(totalLessons)} درس · ${toArabicDigits(units.length)} وحدات`}
+                : doneCount === 0
+                  ? `لسه ما بدأتش · ${toArabicDigits(totalLessons)} درس · ${toArabicDigits(units.length)} وحدات`
+                  : `خلّصت ${toArabicDigits(doneCount)} من ${toArabicDigits(totalLessons)} درس · ${toArabicDigits(units.length)} وحدات`}
             </p>
           </div>
         </div>
@@ -117,7 +119,7 @@ function TermPage() {
                     )}
                   </div>
                   <span className="shrink-0 self-center text-[11px] font-bold text-muted-foreground">
-                    {toArabicDigits(uDone)}/{toArabicDigits(lessons.length)}
+                    <span className="whitespace-nowrap">{uDone === 0 ? "—" : toArabicDigits(uDone)} من {toArabicDigits(lessons.length)}</span>
                   </span>
                 </div>
 

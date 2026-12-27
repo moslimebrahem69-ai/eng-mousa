@@ -5,7 +5,7 @@ import { Empty, ErrorState, Loading } from "@/components/brand";
 import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { percent } from "@/lib/identity";
-import { num, pct } from "@/components/data-viz";
+import { num, pct, pctLabel } from "@/components/data-viz";
 import { ProgressRing } from "@/components/data-viz";
 import { cn } from "@/lib/utils";
 import { pageMetadata } from "@/lib/seo";
@@ -68,7 +68,7 @@ function AttemptReview() {
               className="shrink-0"
             >
               <span className="text-[21px] font-bold leading-none text-navy-foreground">
-                {pct(scorePct)}
+                {pctLabel(scorePct)}
               </span>
             </ProgressRing>
           )}
