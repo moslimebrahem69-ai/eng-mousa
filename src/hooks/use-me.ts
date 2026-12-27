@@ -26,13 +26,23 @@ export function useMe() {
         supabase.from("user_roles").select("role").eq("user_id", u.user.id),
       ]);
       if (!p) return null;
+      let gradeName: string | null = (p as any).grades?.name ?? null;
+      // الصف ممكن ييجي من غير العلاقة المضمّنة، فبنسأل عنه لوحده بدل ما نعرض "لم يتم تحديد الصف".
+      if (!gradeName && (p as any).grade_id != null) {
+        const { data: g } = await supabase
+          .from("grades")
+          .select("name")
+          .eq("id", (p as any).grade_id)
+          .maybeSingle();
+        gradeName = (g as any)?.name ?? null;
+      }
       const roles = (r ?? []).map((x) => x.role as string);
       return {
         ...p,
         roles,
         isStaff: roles.includes("admin") || roles.includes("teacher"),
         isAdmin: roles.includes("admin"),
-        gradeName: (p as any).grades?.name ?? null,
+        gradeName,
       };
     },
     staleTime: 60_000,

@@ -147,7 +147,7 @@ function Dashboard() {
           {me.full_name}
         </h1>
         <span className="chip mt-2 border border-primary/15 bg-primary-soft text-[11px] font-bold text-primary-deep">
-          {me.gradeName ?? "لم يتم تحديد الصف"} · الترم الحالي
+          {me.gradeName ? `${me.gradeName} · الترم الحالي` : "الترم الحالي"}
         </span>
       </header>
 
