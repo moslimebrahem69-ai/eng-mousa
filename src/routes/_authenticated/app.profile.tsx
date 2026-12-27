@@ -7,7 +7,7 @@ import { Card, Field, errMsg } from "@/components/forms";
 import { Loading, PageTitle } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, useSignOut } from "@/hooks/use-me";
-import { usernameToEmail } from "@/lib/identity";
+import { shortName, usernameToEmail } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/app/profile")({

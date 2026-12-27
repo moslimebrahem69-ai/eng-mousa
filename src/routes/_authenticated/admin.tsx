@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Empty, Loading, Logo } from "@/components/brand";
 import { useMe, useSignOut } from "@/hooks/use-me";
 import { pageMetadata } from "@/lib/seo";
+import { shortName } from "@/lib/identity";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({

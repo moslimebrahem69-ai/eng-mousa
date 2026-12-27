@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
 import { pageMetadata } from "@/lib/seo";
+import { toArabicDigits } from "@/components/data-viz";
 
 export const Route = createFileRoute("/_authenticated/app/assessment/$assessmentId")({
   head: () => ({ meta: pageMetadata("اختبار تفاعلي | Eng Mousa", "حل اختبارك واحفظ إجاباتك ونتيجتك على منصة م. موسى بخيت.", true) }),
@@ -85,71 +86,92 @@ function AssessmentPage() {
   }
 
   const stats: [string, string | number][] = [
-    ["عدد الأسئلة", qs.length],
-    ["الدرجة الكلية", total],
-    ["الوقت", a.time_limit_minutes ? `${a.time_limit_minutes} دقيقة` : "مفتوح"],
-    ["المحاولات المتبقية", Math.max(left, 0) + (inProgress ? 1 : 0)],
+    ["الأسئلة", toArabicDigits(qs.length)],
+    ["الدرجة الكلية", toArabicDigits(total)],
+    ["الوقت", a.time_limit_minutes ? `${toArabicDigits(a.time_limit_minutes)} دقيقة` : "مفتوح"],
+    ["المحاولات المتبقية", toArabicDigits(Math.max(left, 0) + (inProgress ? 1 : 0))],
   ];
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <Card className="animate-rise">
-        <p className="text-sm font-bold text-primary">اختبار</p>
-        <h1 className="mt-1 text-2xl font-black text-navy">{a.title}</h1>
-        {a.instructions && (
-          <p className="mt-3 whitespace-pre-line text-muted-foreground">{a.instructions}</p>
-        )}
-        <dl className="mt-5 grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
-          {stats.map(([k, v]) => (
-            <div key={k} className="rounded-2xl bg-surface p-3">
-              <dt className="text-xs font-bold text-muted-foreground">{k}</dt>
-              <dd className="mt-1 text-lg font-black text-navy">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-3 text-sm text-muted-foreground">درجة النجاح: {a.passing_score}%</p>
-        {qs.length === 0 ? (
-          <p className="mt-5 rounded-xl bg-muted p-3 text-center text-sm font-semibold">
-            الاختبار لسه مفيهوش أسئلة.
+    <div className="mx-auto max-w-2xl space-y-3.5">
+      <Link
+        to="/app"
+        className="inline-flex items-center gap-1.5 rounded-lg py-1 text-[13px] font-bold text-primary"
+      >
+        <ArrowRight className="size-4" /> الرئيسية
+      </Link>
+
+      <section className="relative overflow-hidden rounded-[26px] bg-hero p-5 text-navy-foreground shadow-float animate-rise md:p-7">
+        <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.06]" aria-hidden />
+        <div className="relative">
+          <span className="chip border border-white/15 bg-white/10 text-[10.5px] font-bold text-white/80">
+            اختبار
+          </span>
+          <h1 className="mt-3 text-[24px] font-bold leading-tight text-navy-foreground md:text-[30px]">
+            {a.title}
+          </h1>
+          {a.instructions && (
+            <p className="mt-2 whitespace-pre-line text-[13.5px] leading-relaxed text-navy-foreground/70">
+              {a.instructions}
+            </p>
+          )}
+          <p className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11.5px] font-bold text-navy-foreground/80">
+            درجة النجاح {toArabicDigits(a.passing_score)}٪
           </p>
-        ) : inProgress ? (
-          <Button size="lg" className="mt-5 w-full" onClick={start} disabled={starting}>
-            كمّل المحاولة <ArrowLeft />
-          </Button>
-        ) : left > 0 ? (
-          <Button
-            size="lg"
-            variant="hero"
-            className="mt-5 w-full"
-            onClick={start}
-            disabled={starting}
-          >
-            {starting && <Loader2 className="animate-spin" />} ابدأ الاختبار
-          </Button>
-        ) : (
-          <p className="mt-5 rounded-xl bg-warning/15 p-3 text-center font-bold text-navy">
-            خلّصت كل المحاولات المسموحة.
-          </p>
-        )}
-      </Card>
+        </div>
+      </section>
+
+      <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {stats.map(([k, v]) => (
+          <div key={k} className="rounded-[18px] border border-border bg-card p-3 text-center shadow-soft">
+            <dd className="text-[19px] font-bold leading-none text-navy">{v}</dd>
+            <dt className="mt-1.5 text-[10.5px] font-semibold text-muted-foreground">{k}</dt>
+          </div>
+        ))}
+      </dl>
+
+      {qs.length === 0 ? (
+        <p className="rounded-[18px] border border-border bg-surface p-4 text-center text-[13.5px] font-semibold text-muted-foreground">
+          الاختبار لسه مفيهوش أسئلة.
+        </p>
+      ) : inProgress ? (
+        <Button size="lg" className="h-13 w-full rounded-xl text-[15px]" onClick={start} disabled={starting}>
+          كمّل المحاولة <ArrowLeft />
+        </Button>
+      ) : left > 0 ? (
+        <Button
+          size="lg"
+          variant="hero"
+          className="h-13 w-full rounded-xl text-[15px]"
+          onClick={start}
+          disabled={starting}
+        >
+          {starting && <Loader2 className="animate-spin" />} ابدأ الاختبار
+        </Button>
+      ) : (
+        <p className="rounded-[18px] bg-warning/15 p-4 text-center text-[13.5px] font-bold text-navy">
+          خلّصت كل المحاولات المسموحة.
+        </p>
+      )}
+
       {done.length > 0 && (
-        <Card>
-          <h2 className="mb-2 font-black text-navy">محاولاتك السابقة</h2>
-          <ul className="divide-y">
+        <section>
+          <h2 className="mb-2 text-[15px] font-bold text-navy">محاولاتك السابقة</h2>
+          <ul className="divide-y divide-border/70 overflow-hidden rounded-[20px] border border-border bg-card shadow-soft">
             {done.map((t, i) => (
               <li key={t.id}>
                 <Link
                   to="/app/attempt/$attemptId"
                   params={{ attemptId: t.id }}
-                  className="flex min-h-12 items-center justify-between py-2 font-semibold"
+                  className="press flex min-h-12 items-center justify-between px-4 py-3 text-[13.5px] font-semibold"
                 >
-                  <span>محاولة {done.length - i}</span>
+                  <span>محاولة {toArabicDigits(done.length - i)}</span>
                   <ArrowLeft className="size-4 text-primary" />
                 </Link>
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       )}
     </div>
   );
@@ -251,8 +273,8 @@ function Runner({
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <div className="sticky top-16 z-10 flex items-center justify-between rounded-2xl border bg-card/95 p-3 shadow-soft backdrop-blur">
-        <span className="truncate font-bold text-navy">{title}</span>
+      <div className="sticky top-[60px] z-20 -mx-1 flex items-center justify-between gap-3 rounded-[18px] border border-border bg-card/95 p-2.5 shadow-soft backdrop-blur lg:top-[70px]">
+        <span className="truncate text-[13px] font-bold text-navy">{title}</span>
         {remaining != null && (
           <span
             className={cn(
@@ -281,15 +303,16 @@ function Runner({
                   : "bg-muted text-muted-foreground",
             )}
           >
-            {k + 1}
+            {toArabicDigits(k + 1)}
           </button>
         ))}
       </div>
-      <Card key={q.id} className="animate-rise">
-        <p className="text-sm font-bold text-muted-foreground">
-          سؤال {i + 1} من {questions.length} · {q.max_marks} درجة
+      <section key={q.id} className="rounded-[24px] border border-border bg-card p-5 shadow-soft animate-rise">
+        <p className="text-[11.5px] font-bold text-primary-deep">
+          سؤال {toArabicDigits(i + 1)} من {toArabicDigits(questions.length)} ·{" "}
+          {toArabicDigits(q.max_marks)} درجة
         </p>
-        <h2 className="mt-2 whitespace-pre-line text-xl font-bold leading-relaxed text-navy">
+        <h2 className="mt-2 whitespace-pre-line text-[19px] font-bold leading-relaxed text-navy md:text-xl">
           {q.question_text}
         </h2>
         <div className="mt-5 space-y-2.5">
@@ -302,10 +325,10 @@ function Runner({
                   onClick={() => setAnswer(q.id, o)}
                   aria-pressed={sel}
                   className={cn(
-                    "flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-right text-base font-semibold transition",
+                    "press flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-right text-[15px] font-semibold transition",
                     sel
-                      ? "border-primary bg-primary/10 text-primary animate-pop"
-                      : "border-border bg-card hover:border-sky",
+                      ? "border-primary bg-primary-soft text-primary-deep animate-pop"
+                      : "border-border bg-card hover:border-primary/40",
                   )}
                 >
                   <span
@@ -335,8 +358,9 @@ function Runner({
             />
           )}
         </div>
-      </Card>
-      <div className="flex items-center justify-between gap-3">
+      </section>
+
+      <div className="flex items-center justify-between gap-3 pb-2">
         <Button variant="outline" disabled={i === 0} onClick={() => setI(i - 1)}>
           <ArrowRight /> السابق
         </Button>
