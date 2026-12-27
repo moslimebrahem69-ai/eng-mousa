@@ -6,7 +6,7 @@ import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { percent, shortName } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
-import { num, pct } from "@/components/data-viz";
+import { arPlural, num, pct } from "@/components/data-viz";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: pageMetadata("ملخص الإدارة | Eng Mousa", "أعداد الطلاب والدروس والملفات والاختبارات والتسليمات الفعلية.", true) }),
@@ -69,7 +69,7 @@ function Overview() {
               نظرة عامة
             </h1>
             <p className="mt-1 text-[12px] font-semibold text-navy-foreground/70">
-              {num(d.students)} طالب نشط · {num(d.lessons)} درس منشور
+              {num(d.students)} {arPlural(d.students, { one: "طالب نشط", two: "طالبان نشطان", few: "طلاب نشطين", many: "طالب نشط" })} · {num(d.lessons)} {arPlural(d.lessons, { one: "درس منشور", two: "درسان منشوران", few: "دروس منشورة", many: "درس منشور" })}
             </p>
           </div>
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-sun">

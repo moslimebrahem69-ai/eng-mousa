@@ -94,39 +94,50 @@ function Login() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.02fr_1fr]">
-      {/* brand panel */}
-      <aside className="relative hidden overflow-hidden bg-hero p-10 text-navy-foreground lg:flex lg:flex-col lg:justify-between xl:p-14">
-        <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.06]" aria-hidden />
-        <div className="pointer-events-none absolute -left-24 top-1/3 size-[420px] rounded-full bg-primary/25 blur-[90px]" aria-hidden />
+      {/* brand panel: full-bleed scene, text sits on the scrim */}
+      <aside className="relative hidden overflow-hidden bg-[#0b1a22] text-navy-foreground lg:flex lg:flex-col lg:justify-between lg:min-h-dvh">
+        <img
+          src="/portraits/panel-login.jpg"
+          alt="م. موسى بخيت"
+          className="absolute inset-0 size-full object-cover object-[50%_38%]"
+          fetchPriority="high"
+        />
+        <div
+          className="absolute inset-0 bg-[linear-gradient(to_top,#0b1a22_6%,rgba(11,26,34,0.92)_38%,rgba(11,26,34,0.55)_70%,rgba(11,26,34,0.25)_100%)]"
+          aria-hidden
+        />
+        <div className="pointer-events-none absolute inset-0 grid-lines text-white opacity-[0.05]" aria-hidden />
 
-        <Logo light className="relative" />
+        <div className="relative z-10 p-10 xl:p-14">
+          <Logo light />
+        </div>
 
-        <div className="relative">
+        <div className="relative z-10 p-10 xl:p-14">
           <h2 className="display-2 text-navy-foreground">
             التكنولوجيا
             <br />
             <span className="text-sun">أسهل مما تتخيل.</span>
           </h2>
-          <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-navy-foreground/70">
+          <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-navy-foreground/75">
             دروسك وملفاتك واختباراتك في مكان واحد، ومستواك بيتسجل خطوة بخطوة عشان تعرف إنت فين
             ورايح على فين.
           </p>
 
-          <ul className="mt-8 space-y-3">
+          <ul className="mt-7 space-y-2.5">
             {[
               "منهج مرتب حسب صفك وترمك",
               "ملفات PDF ومذكرات جاهزة للتحميل",
               "اختبارات بتتصحح فوراً",
             ].map((x) => (
-              <li key={x} className="flex items-center gap-2.5 text-sm font-semibold text-navy-foreground/85">
-                <ShieldCheck className="size-4 text-sun" /> {x}
+              <li key={x} className="flex items-center gap-2.5 text-sm font-semibold text-navy-foreground/90">
+                <ShieldCheck className="size-4 shrink-0 text-sun" /> {x}
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative text-xs font-semibold text-navy-foreground/50">
-          التعلم على المنصة مجاني بالكامل — بدون اشتراك.
+        <p className="relative z-10 px-10 pb-10 text-xs font-semibold text-navy-foreground/55 xl:px-14">
+          التعلم على المنصة مجاني بالكامل، بدون اشتراك.
         </p>
       </aside>
 

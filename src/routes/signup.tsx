@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, KeyRound, Loader2, UserRound, UserCheck } from "lucide-react";
+import { ArrowLeft, KeyRound, Loader2, Phone, UserRound, UserCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, NativeSelect } from "@/components/forms";
@@ -25,6 +25,18 @@ export const Route = createFileRoute("/signup")({
 
 type Grade = { id: number; name: string };
 
+/** Egyptian mobile: accept 01xxxxxxxxx, +201..., 00201..., spaces and dashes. */
+function normalizePhone(raw: string): string {
+  const digits = raw.replace(/[^0-9]/g, "");
+  if (digits.startsWith("0020")) return "0" + digits.slice(4);
+  if (digits.startsWith("20")) return "0" + digits.slice(2);
+  return digits;
+}
+
+function isValidEgyptPhone(v: string): boolean {
+  return /^01[0125][0-9]{8}$/.test(normalizePhone(v));
+}
+
 function Signup() {
   const navigate = useNavigate();
   const signup = useServerFn(selfSignup);
@@ -33,6 +45,8 @@ function Signup() {
   const [username, setUsername] = useState("");
   const [gradeId, setGradeId] = useState("");
   const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [parentPhone, setParentPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gradesError, setGradesError] = useState<string | null>(null);
@@ -62,12 +76,20 @@ function Signup() {
       if (!/^[a-z0-9._-]{3,32}$/.test(cleanUsername)) {
         throw new Error("اسم المستخدم من 3 إلى 32 حرفاً، باستخدام حروف إنجليزية وأرقام فقط.");
       }
+      if (!isValidEgyptPhone(phone)) {
+        throw new Error("رقم موبايل الطالب غير صحيح. اكتب 11 رقماً يبدأ بـ 01.");
+      }
+      if (parentPhone.trim() && !isValidEgyptPhone(parentPhone)) {
+        throw new Error("رقم ولي الأمر غير صحيح. اكتب 11 رقماً يبدأ بـ 01، أو سيبه فاضي.");
+      }
       await signup({
         data: {
           fullName: fullName.trim(),
           username: cleanUsername,
           password,
           gradeId: Number(gradeId),
+          phone: normalizePhone(phone),
+          parentPhone: parentPhone.trim() ? normalizePhone(parentPhone) : "",
         },
       });
 
@@ -92,38 +114,49 @@ function Signup() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.02fr]">
-      {/* brand panel */}
-      <aside className="relative hidden overflow-hidden bg-hero p-10 text-navy-foreground lg:flex lg:flex-col lg:justify-between xl:p-14">
-        <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.06]" aria-hidden />
-        <div className="pointer-events-none absolute -right-20 top-1/3 size-[420px] rounded-full bg-sun/20 blur-[90px]" aria-hidden />
+      {/* brand panel: duotone portrait, full-bleed */}
+      <aside className="relative hidden overflow-hidden bg-[#0d1f28] text-navy-foreground lg:flex lg:flex-col lg:justify-between lg:min-h-dvh">
+        <img
+          src="/portraits/panel-signup.jpg"
+          alt="م. موسى بخيت"
+          className="absolute inset-0 size-full object-cover object-[50%_22%] opacity-70 mix-blend-luminosity"
+          fetchPriority="high"
+        />
+        <div
+          className="absolute inset-0 bg-[linear-gradient(to_top,#0b1a22_4%,rgba(11,26,34,0.92)_42%,rgba(11,26,34,0.7)_74%,rgba(11,26,34,0.62)_100%)]"
+          aria-hidden
+        />
+        <div className="pointer-events-none absolute inset-0 grid-lines text-white opacity-[0.05]" aria-hidden />
 
-        <Logo light className="relative" />
+        <div className="relative z-10 p-10 xl:p-14">
+          <Logo light />
+        </div>
 
-        <div className="relative">
+        <div className="relative z-10 p-10 xl:p-14">
           <h1 className="display-2 text-navy-foreground">
             حسابك للتعلم
             <br />
             <span className="text-sun">في مكان واحد.</span>
           </h1>
-          <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-navy-foreground/70">
+          <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-navy-foreground/75">
             دروسك وملفاتك واختباراتك، بواجهة بسيطة تفتحها من أي جهاز. بيانات قليلة، وبداية مرتبة
             لرحلتك.
           </p>
 
-          <ul className="mt-8 space-y-3">
+          <ul className="mt-7 space-y-2.5">
             {[
               "منهج مرتب حسب صفك وترمك",
               "ملفات PDF ومذكرات جاهزة للتحميل",
               "اختبارات بتتصحح فوراً",
             ].map((x) => (
-              <li key={x} className="flex items-center gap-2.5 text-sm font-semibold text-navy-foreground/85">
-                <UserCheck className="size-4 text-sun" /> {x}
+              <li key={x} className="flex items-center gap-2.5 text-sm font-semibold text-navy-foreground/90">
+                <UserCheck className="size-4 shrink-0 text-sun" /> {x}
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative text-xs font-semibold text-navy-foreground/50">
+        <p className="relative z-10 px-10 pb-10 text-xs font-semibold text-navy-foreground/55 xl:px-14">
           التعلم على المنصة مجاني بالكامل، وبدون بريد إلكتروني.
         </p>
       </aside>
@@ -147,7 +180,7 @@ function Signup() {
             <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.07]" aria-hidden />
             <h1 className="relative display-3 text-navy-foreground">حساب طالب جديد</h1>
             <p className="relative mt-1.5 text-[13px] leading-relaxed text-navy-foreground/70">
-              خطوتين وتبدأ. مش محتاج بريد إلكتروني ولا رقم هاتف.
+              خطوتين وتبدأ. مش محتاج بريد إلكتروني، ورقمك للتواصل بس.
             </p>
           </div>
 
@@ -182,6 +215,36 @@ function Signup() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value.toLowerCase())}
                   placeholder="mohamed123"
+                />
+              </div>
+            </Field>
+            <Field label="رقم موبايل الطالب" hint="11 رقماً، مثال: 01012345678">
+              <div className="relative">
+                <Phone className="pointer-events-none absolute right-3.5 top-3.5 size-4 text-muted-foreground" />
+                <Input
+                  className="h-12 rounded-xl border-input bg-card pr-10 text-base"
+                  dir="ltr"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="01xxxxxxxxx"
+                />
+              </div>
+            </Field>
+            <Field label="رقم ولي الأمر (اختياري)" hint="لو حابب نتواصل مع ولي الأمر.">
+              <div className="relative">
+                <Users className="pointer-events-none absolute right-3.5 top-3.5 size-4 text-muted-foreground" />
+                <Input
+                  className="h-12 rounded-xl border-input bg-card pr-10 text-base"
+                  dir="ltr"
+                  type="tel"
+                  inputMode="tel"
+                  value={parentPhone}
+                  onChange={(e) => setParentPhone(e.target.value)}
+                  placeholder="01xxxxxxxxx"
                 />
               </div>
             </Field>
@@ -240,7 +303,7 @@ function Signup() {
           </form>
 
           <p className="mt-5 rounded-2xl border border-border bg-surface/70 p-4 text-center text-[13px] leading-relaxed text-muted-foreground">
-            لا تحتاج إلى بريد إلكتروني أو رقم هاتف للدراسة.
+            مش محتاج بريد إلكتروني للدراسة. رقم الموبايل بيتسجل للتواصل ومتابعة الحضور.
           </p>
         </div>
       </main>

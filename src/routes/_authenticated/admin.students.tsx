@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Copy, KeyRound, Plus, Power, RotateCcw, Search, Eye, ShieldCheck } from "lucide-react";
+import { Copy, KeyRound, Phone, Plus, Power, RotateCcw, Search, Eye, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -13,7 +13,7 @@ import { Empty, ErrorState, Loading, PageTitle, StatusPill } from "@/components/
 import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
-import { fmtDate, num } from "@/components/data-viz";
+import { arPlural, fmtDate, num } from "@/components/data-viz";
 import { shortName } from "@/lib/identity";
 import {
   createStudent,
@@ -126,7 +126,7 @@ function Students() {
     <div className="space-y-6">
       <PageTitle
         title="إدارة الطلاب والأكواد"
-        sub={`${q.data.students.length} طالب مسجل بالمنصة`}
+        sub={`${num(q.data.students.length)} ${arPlural(q.data.students.length, { one: "طالب مسجل", two: "طالبان مسجلان", few: "طلاب مسجلين", many: "طالب مسجل" })} بالمنصة`}
         action={
           <Button onClick={() => setCreating(true)} className="rounded-xl font-bold shadow-lift">
             <Plus className="ml-2 size-4" /> إضافة طالب جديد
@@ -183,6 +183,16 @@ function Students() {
                     <span>·</span>
                     <span>{gname(s.grade_id)}</span>
                     {s.group_name && <span>· مجموعة: {s.group_name}</span>}
+                  </p>
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Phone className="size-3.5" />
+                      <span dir="ltr">{s.phone || "—"}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Users className="size-3.5" />
+                      ولي الأمر: <span dir="ltr">{s.parent_phone || "—"}</span>
+                    </span>
                   </p>
                 </div>
               </div>

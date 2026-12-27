@@ -9,7 +9,7 @@ import { Empty, ErrorState, Loading, PageTitle } from "@/components/brand";
 import { Card, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { percent, shortName } from "@/lib/identity";
-import { fmtDate, num, pct } from "@/components/data-viz";
+import { arPlural, fmtDate, num, pct } from "@/components/data-viz";
 import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin/results")({
@@ -78,7 +78,14 @@ function Results() {
       <div className="mb-4 grid grid-cols-3 gap-3">
         <Card className="p-4 text-center">
           <p className="text-2xl font-bold text-navy">{num(rows.length)}</p>
-          <p className="text-xs font-bold text-muted-foreground">محاولة</p>
+          <p className="text-xs font-bold text-muted-foreground">
+            {arPlural(rows.length, {
+              one: "محاولة",
+              two: "محاولتان",
+              few: "محاولات",
+              many: "محاولة",
+            })}
+          </p>
         </Card>
         <Card className="p-4 text-center">
           <p className="text-2xl font-bold text-navy">{pct(avg)}</p>
@@ -108,7 +115,13 @@ function Results() {
                 const p = percent(a.score, a.max_score);
                 return (
                   <tr key={a.id} className="border-t">
-                    <td className="p-3 font-semibold">{shortName(a.profiles?.full_name)}</td>
+                    <td className="p-3 font-semibold">
+                      {shortName(a.profiles?.full_name) || (
+                        <span className="text-muted-foreground">
+                          {a.profiles?.username ? `@${a.profiles.username}` : "حساب محذوف"}
+                        </span>
+                      )}
+                    </td>
                     <td className="p-3">{a.assessments?.title}</td>
                     <td className="p-3 font-black">
                       {num(a.score)}/{num(a.max_score)} ({pct(p)})

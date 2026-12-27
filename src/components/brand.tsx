@@ -5,33 +5,36 @@ import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { toArabicDigits } from "@/components/data-viz";
 
-/** Brand mark: an arch/valley "M" over a teal-to-ink tile. Drawn inline so it stays crisp and tiny. */
-export function Mark({ className }: { className?: string }) {
+/**
+ * Brand mark: an "EM" monogram (Eng Mousa) drawn on a grid, squared strokes, no
+ * ornament. Reads at 16px and works on light and dark surfaces.
+ */
+export function Mark({ className, mono = false }: { className?: string; mono?: boolean }) {
   const gid = `em-mark-${useId().replace(/:/g, "")}`;
   return (
-    <svg
-      viewBox="0 0 40 40"
-      className={cn("size-10", className)}
-      role="img"
-      aria-label="Eng Mousa"
-    >
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#17707a" />
-          <stop offset="55%" stopColor="#1d5560" />
-          <stop offset="100%" stopColor="#132029" />
-        </linearGradient>
-      </defs>
-      <rect width="40" height="40" rx="12" fill={`url(#${gid})`} />
-      <path
-        d="M11 27.5V14.2c0-.6.72-.9 1.13-.47L20 22l7.87-8.27c.41-.43 1.13-.13 1.13.47v13.3"
+    <svg viewBox="0 0 40 40" className={cn("size-10", className)} role="img" aria-label="Eng Mousa">
+      {!mono && (
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0%" stopColor="#17323d" />
+            <stop offset="100%" stopColor="#0f1d25" />
+          </linearGradient>
+        </defs>
+      )}
+      {!mono && <rect width="40" height="40" rx="11" fill={`url(#${gid})`} />}
+      <g
         fill="none"
-        stroke="white"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="30.4" cy="10.4" r="2.4" fill="#e8b24a" />
+        stroke="currentColor"
+        strokeWidth="3.1"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
+        className={mono ? undefined : "text-white"}
+      >
+        <path d="M10.2 28.6V11.4h7.1" />
+        <path d="M10.2 20h5.4" />
+        <path d="M10.2 28.6h7.1" />
+        <path d="M21.4 28.6V11.4l4.6 6.1 4.6-6.1v17.2" />
+      </g>
     </svg>
   );
 }

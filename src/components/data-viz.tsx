@@ -152,3 +152,15 @@ export function fmtDate(value?: string | null): string {
   const month = String(d.getMonth() + 1).padStart(2, "0");
   return `${toArabicDigits(day)}/${toArabicDigits(month)}/${toArabicDigits(d.getFullYear())}`;
 }
+
+/** Arabic plural forms for a count: 1, 2, 3-10, 11+. */
+export function arPlural(
+  n: number,
+  forms: { one: string; two: string; few: string; many: string },
+): string {
+  const v = Math.abs(n);
+  if (v === 1) return forms.one;
+  if (v === 2) return forms.two;
+  if (v >= 3 && v <= 10) return forms.few;
+  return forms.many;
+}
