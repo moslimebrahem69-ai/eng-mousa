@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, BookCheck, ClipboardCheck, Percent } from "lucide-react";
-import { Empty, ErrorState, Loading, PageTitle } from "@/components/brand";
+import { Empty, ErrorState, Loading } from "@/components/brand";
 import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
@@ -47,7 +47,17 @@ function Results() {
     : 0;
   return (
     <div>
-      <PageTitle title="نتايجي ومستوايا" sub="كل محاولاتك ودرجاتك في مكان واحد." />
+      <section className="relative overflow-hidden rounded-[26px] bg-hero p-5 text-navy-foreground shadow-float animate-rise">
+        <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.06]" aria-hidden />
+        <div className="relative">
+          <h1 className="text-[22px] font-bold leading-tight text-navy-foreground">
+            نتايجي ومستوايا
+          </h1>
+          <p className="mt-1 text-[12.5px] font-semibold text-navy-foreground/70">
+            كل محاولاتك ودرجاتك في مكان واحد.
+          </p>
+        </div>
+      </section>
       <div className="mb-6 grid grid-cols-3 gap-3">
         {[
           {
@@ -100,13 +110,19 @@ function Results() {
   );
 }
 
+function formatDate(value?: string | null) {
+  if (!value) return "";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("ar-EG");
+}
+
 function Row({ a }: { a: any }) {
   return (
     <>
       <div className="min-w-0 flex-1">
         <p className="truncate font-bold text-navy">{a.assessments?.title}</p>
         <p className="text-xs text-muted-foreground">
-          {STATUS[a.status]} · {new Date(a.started_at).toLocaleDateString("ar-EG")}
+          {STATUS[a.status]} · {formatDate(a.started_at ?? a.submitted_at)}
         </p>
       </div>
       <span className="font-black text-primary">
