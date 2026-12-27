@@ -164,3 +164,27 @@ export function arPlural(
   if (v >= 3 && v <= 10) return forms.few;
   return forms.many;
 }
+
+/** قيمة إحصائية: شرطة لما مفيش رقم، ورقم عربي كبير لما فيه. */
+export function stat(value: number | string | null | undefined): string {
+  if (value == null || value === "") return "—";
+  const n = Number(value);
+  if (!Number.isFinite(n) || n === 0) return "—";
+  return num(n);
+}
+
+/**
+ * عبارة عددية بالعربي الصح، من غير "١ دروس" ولا "٢ محاولتان":
+ * ١ -> "محاولة واحدة"، ٢ -> "محاولتان"، ٥ -> "٥ محاولات"، ١٥ -> "١٥ محاولة".
+ */
+export function counted(
+  n: number | null | undefined,
+  forms: { one: string; two: string; few: string; many: string; zero?: string },
+): string {
+  const v = Math.abs(Number(n ?? 0));
+  if (v === 0) return forms.zero ?? `بدون ${forms.many}`;
+  if (v === 1) return forms.one;
+  if (v === 2) return forms.two;
+  if (v >= 3 && v <= 10) return `${num(v)} ${forms.few}`;
+  return `${num(v)} ${forms.many}`;
+}

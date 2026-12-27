@@ -6,13 +6,14 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Copy, Phone, Plus, Power, RotateCcw, Search, Eye, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AdminHeader, EmptyRow, IconAction, Panel } from "@/components/admin/kit";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Empty, ErrorState, Loading, PageTitle, StatusPill } from "@/components/brand";
-import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
+import { ErrorState, Loading, StatusPill } from "@/components/brand";
+import { Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
-import { arPlural, num } from "@/components/data-viz";
+import { counted } from "@/components/data-viz";
 import { shortName } from "@/lib/identity";
 import { createStudent, resetPassword, setAccountStatus } from "@/lib/accounts.functions";
 
@@ -47,19 +48,24 @@ function Students() {
     queryFn: async () => {
       const [{ data: grades }, { data: roles }] = await Promise.all([
         supabase.from("grades").select("id, name").order("sort_order"),
-        supabase.from("user_roles").select("user_id").eq("role", "student"),
+        supabase.from("user_roles").select("user_id, role"),
       ]);
-      const ids = [...new Set((roles ?? []).map((r) => r.user_id))];
-      // بنجيب بروفايلات الطلاب بس، بدل ما ننزّل كل البروفايلات ونفلتر في المتصفح.
-      const { data: profiles } = ids.length
-        ? await supabase
-            .from("profiles")
-            .select("*")
-            .in("id", ids)
-            .order("created_at", { ascending: false })
-            .limit(500)
-        : { data: [] as any[] };
-      return { grades: grades ?? [], students: profiles ?? [] };
+      const byUser = new Map<string, string[]>();
+      for (const r of roles ?? []) {
+        const key = (r as any).user_id as string;
+        byUser.set(key, [...(byUser.get(key) ?? []), (r as any).role as string]);
+      }
+      // كل البروفايلات، ما عدا المدرسين والمسؤولين: الطلاب + أي حساب لسه من غير دور،
+      // عشان الحساب اللي ملوش صلاحيات يظهر في القايمة بحالته بدل ما يختفي.
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(500);
+      const students = (profiles ?? [])
+        .map((p: any) => ({ ...p, roles: byUser.get(p.id) ?? [] }))
+        .filter((p: any) => !p.roles.some((r: string) => r === "admin" || r === "teacher"));
+      return { grades: grades ?? [], students };
     },
   });
 
@@ -104,127 +110,123 @@ function Students() {
     }
   };
 
+  const roleless = list.filter((x: any) => x.roles.length === 0).length;
+
   return (
-    <div className="space-y-6">
-      <PageTitle
-        title="إدارة الطلاب"
-        sub={`${num(q.data.students.length)} ${arPlural(q.data.students.length, { one: "طالب مسجل", two: "طالبان مسجلان", few: "طلاب مسجلين", many: "طالب مسجل" })} بالمنصة`}
-        action={
-          <Button onClick={() => setCreating(true)} className="rounded-xl font-bold shadow-lift">
-            <Plus className="ml-2 size-4" /> إضافة طالب جديد
+    <div className="space-y-2.5">
+      <AdminHeader
+        title="الطلاب"
+        sub={`${counted(q.data.students.length, { one: "طالب واحد", two: "طالبان", few: "طلاب", many: "طالب" })}${roleless ? ` · ${counted(roleless, { one: "حساب واحد من غير صلاحيات", two: "حسابان من غير صلاحيات", few: "حسابات من غير صلاحيات", many: "حساب من غير صلاحيات" })}` : ""}`}
+        actions={
+          <Button onClick={() => setCreating(true)} size="sm" className="h-9 rounded-lg text-[12px] font-bold">
+            <Plus className="size-4" /> طالب جديد
           </Button>
         }
       />
 
-      <Card className="p-4 rounded-2xl border border-border shadow-soft bg-card flex flex-wrap gap-3 items-center">
-        <div className="relative min-w-64 flex-1">
-          <Search className="absolute right-3.5 top-3.5 size-4 text-muted-foreground" />
-          <Input
-            className="h-11 pr-10 rounded-xl bg-background"
-            placeholder="ابحث بالاسم أو اسم المستخدم..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+      <Panel bodyClassName="p-0">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border/70 p-2.5">
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute right-3 top-2.5 size-4 text-muted-foreground" />
+            <Input
+              className="h-9 rounded-lg bg-background pr-9 text-[13px]"
+              placeholder="ابحث بالاسم أو المستخدم"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <NativeSelect
+            className="h-9 w-auto rounded-lg bg-background text-[12.5px] font-semibold"
+            value={grade}
+            onChange={(e) => setGrade(e.target.value)}
+          >
+            <option value="">كل الصفوف</option>
+            {q.data.grades.map((g) => (
+              <option key={g.id} value={g.id}>{g.name}</option>
+            ))}
+          </NativeSelect>
+        </div>
+
+        {list.length === 0 ? (
+          <EmptyRow
+            title={q.data.students.length ? "مفيش نتيجة للبحث ده" : "مفيش طلاب لسه"}
+            hint={q.data.students.length ? "جرّب اسم تاني أو غيّر الصف." : "ابدأ بإضافة أول طالب من زر «طالب جديد»."}
+            icon={<Users className="size-4" />}
           />
-        </div>
-        <NativeSelect
-          className="w-auto h-11 rounded-xl bg-background font-medium"
-          value={grade}
-          onChange={(e) => setGrade(e.target.value)}
-        >
-          <option value="">جميع الصفوف الدراسية</option>
-          {q.data.grades.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
-        </NativeSelect>
-      </Card>
-
-      {list.length === 0 ? (
-        <Empty title="مفيش طلاب مضافين" hint="ابدأ بإضافة أول طالب للمنصة من الزر بالأعلى." />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {list.map((s) => (
-            <Card
-              key={s.id}
-              className="p-5 rounded-2xl border border-border shadow-soft bg-card flex flex-col justify-between gap-4 hover:shadow-lift transition-all"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-lg text-foreground">{shortName(s.full_name)}</h3>
-                    <StatusPill on={s.status === "active"} onLabel="نشط" offLabel="موقوف" />
+        ) : (
+          <ul>
+            {list.map((s: any) => {
+              const isRoleless = s.roles.length === 0;
+              return (
+                <li key={s.id} className="border-b border-border/60 last:border-0">
+                  <div className="flex items-center gap-2.5 px-3.5 py-2.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-[13px] font-bold text-navy">{shortName(s.full_name)}</span>
+                        {isRoleless ? (
+                          <span className="shrink-0 rounded bg-destructive/10 px-1.5 py-0.5 text-[10px] font-bold text-destructive">
+                            بدون صلاحيات
+                          </span>
+                        ) : (
+                          <StatusPill on={s.status === "active"} onLabel="نشط" offLabel="موقوف" />
+                        )}
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+                        <span dir="ltr" className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-navy">
+                          {s.username}
+                        </span>
+                        <span>{gname(s.grade_id)}</span>
+                        {s.group_name && <span>· {s.group_name}</span>}
+                        <span dir="ltr" className="tabular-nums">{s.phone || "—"}</span>
+                        {s.parent_phone && (
+                          <span className="hidden sm:inline" dir="ltr">ولي الأمر: {s.parent_phone}</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <IconAction
+                        label={`تغيير كلمة سر ${shortName(s.full_name)}`}
+                        onClick={async () => {
+                          const pw = genPassword();
+                          if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${shortName(s.full_name)}؟`)) return;
+                          try {
+                            await reset({ data: { userId: s.id, password: pw } });
+                            qc.invalidateQueries({ queryKey: ["admin-students"] });
+                            setShown({
+                              title: `كلمة السر الجديدة لـ ${shortName(s.full_name)}`,
+                              value: `اسم المستخدم: ${s.username}\nكلمة المرور الجديدة: ${pw}`,
+                            });
+                            toast.success("تم تحديث كلمة المرور بنجاح");
+                          } catch (err) {
+                            toast.error(errMsg(err));
+                          }
+                        }}
+                      >
+                        <RotateCcw className="size-4" />
+                      </IconAction>
+                      <IconAction
+                        label={s.status === "active" ? `إيقاف ${shortName(s.full_name)}` : `تفعيل ${shortName(s.full_name)}`}
+                        tone={s.status === "active" ? "danger" : "default"}
+                        onClick={async () => {
+                          try {
+                            await status({ data: { userId: s.id, active: s.status !== "active" } });
+                            qc.invalidateQueries({ queryKey: ["admin-students"] });
+                            toast.success("تم تحديث حالة الحساب بنجاح");
+                          } catch (err) {
+                            toast.error(errMsg(err));
+                          }
+                        }}
+                      >
+                        <Power className="size-4" />
+                      </IconAction>
+                    </div>
                   </div>
-                  <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
-                    <span
-                      className="font-mono bg-muted px-2 py-0.5 rounded-md text-foreground font-bold"
-                      dir="ltr"
-                    >
-                      {s.username}
-                    </span>
-                    <span>·</span>
-                    <span>{gname(s.grade_id)}</span>
-                    {s.group_name && <span>· مجموعة: {s.group_name}</span>}
-                  </p>
-                  <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
-                    <span className="inline-flex items-center gap-1">
-                      <Phone className="size-3.5" />
-                      <span dir="ltr">{s.phone || "—"}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Users className="size-3.5" />
-                      ولي الأمر: <span dir="ltr">{s.parent_phone || "—"}</span>
-                    </span>
-                  </p>
-                </div>
-              </div>
-
-
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-border/50">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="rounded-xl font-bold flex-1"
-                  onClick={async () => {
-                    const pw = genPassword();
-                    if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${shortName(s.full_name)}؟`)) return;
-                    try {
-                      await reset({ data: { userId: s.id, password: pw } });
-                      qc.invalidateQueries({ queryKey: ["admin-students"] });
-                      setShown({
-                        title: `كلمة السر الجديدة لـ ${shortName(s.full_name)}`,
-                        value: `اسم المستخدم: ${s.username}\nكلمة المرور الجديدة: ${pw}`,
-                      });
-                      toast.success("تم تحديث كلمة المرور بنجاح");
-                    } catch (err) {
-                      toast.error(errMsg(err));
-                    }
-                  }}
-                >
-                  <RotateCcw className="ml-1.5 size-4" /> تغيير الباسورد
-                </Button>
-
-                <Button
-                  size="sm"
-                  variant={s.status === "active" ? "destructive" : "default"}
-                  className="rounded-xl font-bold"
-                  onClick={async () => {
-                    try {
-                      await status({ data: { userId: s.id, active: s.status !== "active" } });
-                      qc.invalidateQueries({ queryKey: ["admin-students"] });
-                      toast.success("تم تحديث حالة الحساب بنجاح");
-                    } catch (err) {
-                      toast.error(errMsg(err));
-                    }
-                  }}
-                >
-                  <Power className="ml-1.5 size-4" /> {s.status === "active" ? "إيقاف" : "تفعيل"}
-                </Button>
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Panel>
 
       {/* نافذة إضافة طالب */}
       <Dialog open={creating} onOpenChange={setCreating}>
