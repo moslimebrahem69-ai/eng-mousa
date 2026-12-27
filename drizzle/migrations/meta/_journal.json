@@ -36,7 +36,13 @@
       "when": 1796702986770,
       "tag": "0004_tighten_role_and_assessment_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797221000000,
+      "tag": "0002_review_fixes",
+      "breakpoints": true
     }
   ]
 }
-
