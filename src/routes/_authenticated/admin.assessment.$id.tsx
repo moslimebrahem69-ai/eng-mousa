@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { ErrorState, Loading, PageTitle } from "@/components/brand";
+import { ErrorState, Loading } from "@/components/brand";
+import { AdminHeader } from "@/components/admin/kit";
+import { counted } from "@/components/data-viz";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
@@ -142,15 +144,15 @@ function AssessmentEditor() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex justify-between items-center bg-card p-4 rounded-2xl shadow-sm border border-border">
+    <div className="mx-auto min-w-0 max-w-4xl space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2">
         <Link
           to="/admin/assessments"
-          className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-primary transition-colors"
+          className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-muted-foreground transition-colors hover:text-primary"
         >
-          <ArrowRight className="size-4" /> العودة للاختبارات
+          <ArrowRight className="size-4" /> الاختبارات
         </Link>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             onClick={save}
             className="rounded-xl font-bold bg-primary text-primary-foreground shadow-lift"
@@ -169,9 +171,9 @@ function AssessmentEditor() {
         </div>
       </div>
 
-      <PageTitle title="إعداد الاختبار" sub={`${q.data.qs.length} سؤال · ${total} درجة`} />
+      <AdminHeader title="إعداد الاختبار" sub={counted(q.data.qs.length, { one: "سؤال واحد", two: "سؤالان", few: "أسئلة", many: "سؤال", zero: "مفيش أسئلة" })} />
 
-      <Card className="space-y-5 p-6 rounded-3xl border-border shadow-soft">
+      <Card className="min-w-0 space-y-4 rounded-xl border-border p-4">
         <Field label="عنوان الاختبار">
           <Input
             className="text-lg font-bold"
@@ -187,7 +189,7 @@ function AssessmentEditor() {
           />
         </Field>
 
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Field label="الوقت (بالدقائق)" hint="اتركه فارغاً ليصبح بدون وقت">
             <Input
               type="number"
