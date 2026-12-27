@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ChevronLeft, ClipboardList, Plus } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AdminHeader, EmptyRow, Panel } from "@/components/admin/kit";
+import { AdminHeader, EmptyRow, Num, Panel } from "@/components/admin/kit";
 import { counted } from "@/components/data-viz";
 import { arabicText } from "@/lib/text";
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,7 @@ function Assessments() {
           .order("sort_order"),
         supabase
           .from("assessments")
-          .select("*")
+          .select("*, questions(id)")
           .eq("grade_id", gradeId)
           .order("created_at", { ascending: false }),
       ]);
@@ -111,6 +111,15 @@ function Assessments() {
       </div>
 
       <Panel>
+        {ctx.data.list.length > 0 && (
+          <div className="hidden items-center gap-3 border-b border-border px-3.5 py-1.5 text-[10.5px] font-bold text-muted-foreground sm:flex">
+            <span className="min-w-0 flex-1">الاختبار</span>
+            <span className="w-24 text-center">النوع</span>
+            <span className="w-20 text-center">الأسئلة</span>
+            <span className="w-16 text-center">الحالة</span>
+            <span className="w-4" />
+          </div>
+        )}
         {ctx.data.list.length === 0 ? (
           <EmptyRow
             title="مفيش اختبارات للصف ده"
@@ -128,9 +137,17 @@ function Assessments() {
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-bold text-navy">{arabicText(a.title)}</span>
-                    <span className="block text-[11px] text-muted-foreground">{TYPES[a.assessment_type]}</span>
+                    <span className="block text-[11px] text-muted-foreground sm:hidden">{TYPES[a.assessment_type]}</span>
                   </span>
-                  <StatusPill on={a.is_published} />
+                  <span className="hidden w-24 shrink-0 text-center text-[11.5px] font-semibold text-muted-foreground sm:block">
+                    {TYPES[a.assessment_type]}
+                  </span>
+                  <span className="w-20 shrink-0 text-center text-[11.5px] font-semibold text-muted-foreground">
+                    <Num>{counted((a as any).questions?.length ?? 0, { one: "سؤال", two: "سؤالان", few: "أسئلة", many: "سؤال", zero: "—" })}</Num>
+                  </span>
+                  <span className="w-16 shrink-0 text-center">
+                    <StatusPill on={a.is_published} />
+                  </span>
                   <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
                 </Link>
               </li>

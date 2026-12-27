@@ -39,7 +39,7 @@ function Students() {
   const [search, setSearch] = useState("");
   const [grade, setGrade] = useState("");
   const [creating, setCreating] = useState(false);
-  const [shown, setShown] = useState<{ title: string; value: string } | null>(null);
+  const [shown, setShown] = useState<{ title: string; username: string; password: string } | null>(null);
   const create = useServerFn(createStudent);
   const reset = useServerFn(resetPassword);
   const status = useServerFn(setAccountStatus);
@@ -95,7 +95,8 @@ function Students() {
       setCreating(false);
       setShown({
         title: `بيانات دخول ${f.fullName}`,
-        value: `اسم المستخدم: ${f.username.toLowerCase()}\nكلمة المرور: ${f.password}`,
+        username: f.username.toLowerCase(),
+        password: f.password,
       });
       setF({
         fullName: "",
@@ -209,8 +210,9 @@ function Students() {
                                 await reset({ data: { userId: s.id, password: pw } });
                                 qc.invalidateQueries({ queryKey: ["admin-students"] });
                                 setShown({
-                                  title: `كلمة السر الجديدة لـ ${s.full_name}`,
-                                  value: `اسم المستخدم: ${s.username}\nكلمة المرور الجديدة: ${pw}`,
+                                  title: `كلمة سر جديدة لـ ${s.full_name}`,
+                                  username: s.username,
+                                  password: pw,
                                 });
                                 toast.success("تم تحديث كلمة المرور بنجاح");
                               } catch (err) {
@@ -320,27 +322,54 @@ function Students() {
 
       {/* نافذة عرض البيانات المنسوخة */}
       <Dialog open={!!shown} onOpenChange={() => setShown(null)}>
-        <DialogContent dir="rtl" className="rounded-3xl p-6 bg-card border border-border">
+        <DialogContent dir="rtl" className="rounded-3xl border border-border bg-card p-6">
           <DialogHeader>
-            <DialogTitle className="text-xl font-black">{shown?.title}</DialogTitle>
+            <DialogTitle className="text-[17px] font-black leading-snug text-navy">{shown?.title}</DialogTitle>
           </DialogHeader>
-          <pre
-            className="whitespace-pre-wrap rounded-lg border border-border bg-muted/50 p-4 text-base font-mono font-bold text-foreground"
-            dir="ltr"
-          >
-            {shown?.value}
-          </pre>
-          <p className="text-xs text-muted-foreground">
-            يمكنك نسخ هذه البيانات وإرسالها للطالب مباشرة عبر واتساب.
+
+          <div className="mt-1 space-y-2">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-2">
+              <span className="text-[11.5px] font-semibold text-muted-foreground">اسم المستخدم</span>
+              <span dir="ltr" className="font-mono text-[13px] font-bold text-navy">{shown?.username}</span>
+            </div>
+
+            <div className="rounded-xl border border-primary/25 bg-primary-soft/50 px-3 py-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11.5px] font-semibold text-primary-deep">كلمة السر</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(shown?.password ?? "");
+                    toast.success("تم نسخ كلمة السر");
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-card px-2 py-1 text-[11.5px] font-bold text-primary-deep shadow-soft"
+                >
+                  <Copy className="size-3.5" /> نسخ
+                </button>
+              </div>
+              <p
+                dir="ltr"
+                className="mt-1.5 select-all break-all text-center font-mono text-[24px] font-black leading-tight tracking-wider text-navy"
+              >
+                {shown?.password}
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-1 rounded-lg bg-sun/20 px-3 py-2 text-[12px] font-semibold leading-relaxed text-sun-foreground">
+            كلمة السر دي مش هتظهر تاني. انسخها أو ابعتها للطالب دلوقتي.
           </p>
+
           <Button
-            className="w-full h-12 rounded-xl font-bold"
+            className="h-11 w-full rounded-xl font-bold"
             onClick={() => {
-              navigator.clipboard.writeText(shown?.value ?? "");
-              toast.success("تم نسخ البيانات بنجاح!");
+              navigator.clipboard.writeText(
+                `اسم المستخدم: ${shown?.username}\nكلمة السر: ${shown?.password}`,
+              );
+              toast.success("تم نسخ البيانات");
             }}
           >
-            <Copy className="ml-2 size-4" /> نسخ البيانات الحافظة
+            <Copy className="ms-2 size-4" /> نسخ البيانات كلها
           </Button>
         </DialogContent>
       </Dialog>
