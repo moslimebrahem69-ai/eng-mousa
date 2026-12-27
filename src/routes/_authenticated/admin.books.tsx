@@ -19,7 +19,7 @@ import { PageTitle, Loading, Empty } from "@/components/brand";
 import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
-import { bookObjectPath, bookSignedUrl, openBook } from "@/lib/books";
+import { bookSignedUrl, bookStorageRef, openBook } from "@/lib/books";
 import { errorMessage } from "@/lib/errors";
 import { arabicText } from "@/lib/text";
 
@@ -53,8 +53,7 @@ type BookRecord = {
   subtitle: string | null;
   grade: string;
   term: string;
-  file_url: string | null;
-  file_path?: string | null;
+  file_url: string;
   created_at: string;
 };
 
@@ -107,24 +106,24 @@ function AdminBooks() {
       const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
       const filePath = `books/${fileName}`;
 
+      // bucket الـpdfs هو اللي فيه كتب المنصة فعلاً وهو عام، فبنرفع عليه وبنخزّن رابطه.
       const { error: uploadError } = await supabase.storage
-        .from("resources")
-        .upload(filePath, file);
+        .from("pdfs")
+        .upload(filePath, file, { contentType: "application/pdf", upsert: false });
 
       if (uploadError) throw uploadError;
 
+      const { data: pub } = supabase.storage.from("pdfs").getPublicUrl(filePath);
       const { error: dbError } = await supabase.from("books").insert({
         title,
         subtitle,
         grade,
         term,
-        // بنخزّن مسار الملف في الملف نفسه؛ التطبيق بيوقّعه وقت الفتح.
-        // الصفوف القديمة فيها رابط عام في نفس العمود وبتتقرا زي ما هي.
-        file_url: filePath,
+        file_url: pub.publicUrl,
       });
 
       if (dbError) {
-        await supabase.storage.from("resources").remove([filePath]);
+        await supabase.storage.from("pdfs").remove([filePath]);
         throw dbError;
       }
 
@@ -146,9 +145,9 @@ function AdminBooks() {
 
   const deleteMutation = useMutation({
     mutationFn: async (book: BookRecord) => {
-      const path = bookObjectPath(book);
-      if (path) {
-        const { error: fileError } = await supabase.storage.from("resources").remove([path]);
+      const ref = bookStorageRef(book.file_url);
+      if (ref) {
+        const { error: fileError } = await supabase.storage.from(ref.bucket).remove([ref.path]);
         if (fileError) throw fileError;
       }
       const { error } = await supabase.from("books").delete().eq("id", book.id);
