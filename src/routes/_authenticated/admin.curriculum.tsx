@@ -6,6 +6,9 @@ import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { IconAction, Num } from "@/components/admin/kit";
+import { arabicText } from "@/lib/text";
+import { num } from "@/components/data-viz";
 import { Empty, ErrorState, Loading, PageTitle, StatusPill } from "@/components/brand";
 import { Card, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
@@ -173,10 +176,13 @@ function UnitCard({
   };
   const i = units.findIndex((x) => x.id === u.id);
   return (
-    <Card>
-      <div className="flex flex-wrap items-center gap-2">
+    <Card className="overflow-hidden rounded-xl border-border p-0">
+      <div className="flex items-center gap-2 border-b border-border/70 px-3 py-2">
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-surface-2 text-[11px] font-bold text-navy">
+          <Num>{num(i + 1)}</Num>
+        </span>
         <Input
-          className="min-w-48 flex-1 font-bold"
+          className="min-w-0 flex-1 border-0 bg-transparent px-0 text-[13.5px] font-bold text-navy shadow-none focus-visible:ring-0"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           onBlur={() =>
@@ -184,48 +190,37 @@ function UnitCard({
           }
           aria-label="اسم الوحدة"
         />
-        <label className="flex items-center gap-2 text-sm font-bold">
-          منشورة{" "}
-          <Switch
-            checked={u.is_published}
-            onCheckedChange={(v) =>
-              run(supabase.from("units").update({ is_published: v }).eq("id", u.id))
+        <div className="flex shrink-0 items-center gap-1">
+          <label className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground">
+            منشورة
+            <Switch
+              checked={u.is_published}
+              onCheckedChange={(v) =>
+                run(supabase.from("units").update({ is_published: v }).eq("id", u.id))
+              }
+            />
+          </label>
+          <IconAction label="تحريك الوحدة لأعلى" disabled={first} onClick={() => swap(u, units[i - 1], "units")}>
+            <ArrowUp className="size-4" />
+          </IconAction>
+          <IconAction label="تحريك الوحدة لأسفل" disabled={last} onClick={() => swap(u, units[i + 1], "units")}>
+            <ArrowDown className="size-4" />
+          </IconAction>
+          <IconAction
+            label="حذف الوحدة"
+            tone="danger"
+            onClick={() =>
+              confirm("حذف الوحدة وكل دروسها؟") && run(supabase.from("units").delete().eq("id", u.id))
             }
-          />
-        </label>
-        <Button
-          size="icon"
-          variant="ghost"
-          disabled={first}
-          onClick={() => swap(u, units[i - 1], "units")}
-          aria-label="لأعلى"
-        >
-          <ArrowUp />
-        </Button>
-        <Button
-          size="icon"
-          variant="ghost"
-          disabled={last}
-          onClick={() => swap(u, units[i + 1], "units")}
-          aria-label="لأسفل"
-        >
-          <ArrowDown />
-        </Button>
-        <Button
-          size="icon"
-          variant="ghost"
-          aria-label="حذف الوحدة"
-          onClick={() =>
-            confirm("حذف الوحدة وكل دروسها؟") && run(supabase.from("units").delete().eq("id", u.id))
-          }
-        >
-          <Trash2 className="text-destructive" />
-        </Button>
+          >
+            <Trash2 className="size-4" />
+          </IconAction>
+        </div>
       </div>
-      <ul className="mt-3 space-y-1.5">
+      <ul className="divide-y divide-border/60">
         {lessons.map((l: any, k: number) => (
-          <li key={l.id} className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2">
-            <span className="flex-1 font-semibold">{l.title}</span>
+          <li key={l.id} className="flex items-center gap-1.5 px-3 py-1.5">
+            <span className="flex-1 truncate text-[12.5px] font-semibold text-navy">{arabicText(l.title)}</span>
             <StatusPill on={l.is_published} />
             <Button
               size="icon"

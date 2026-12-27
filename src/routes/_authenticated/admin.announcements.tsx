@@ -2,13 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Trash2 } from "lucide-react";
+import { Megaphone, Trash2 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AdminHeader, EmptyRow, IconAction, Panel } from "@/components/admin/kit";
+import { counted } from "@/components/data-viz";
+import { arabicText } from "@/lib/text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Empty, ErrorState, Loading, PageTitle } from "@/components/brand";
-import { Card, Field, NativeSelect } from "@/components/forms";
+import { ErrorState, Loading } from "@/components/brand";
+import { Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { pageMetadata } from "@/lib/seo";
@@ -21,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/admin/announcements")({
 function Announcements() {
   const { data: me } = useMe();
   const [f, setF] = useState({ title: "", body: "", grade: "" });
+  const [composing, setComposing] = useState(false);
   const q = useQuery({
     queryKey: ["admin-ann"],
     queryFn: async () => {
@@ -34,66 +39,73 @@ function Announcements() {
   if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
   if (q.isLoading || !q.data) return <Loading />;
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-      <div>
-        <PageTitle title="الإعلانات" />
+    <div className="space-y-2.5">
+      <AdminHeader
+        title="الإعلانات"
+        sub={counted(q.data.a.length, { one: "إعلان واحد", two: "إعلانان", few: "إعلانات", many: "إعلان" })}
+        actions={
+          <Button size="sm" className="h-9 rounded-lg text-[12px] font-bold" onClick={() => setComposing(true)}>
+            <Megaphone className="size-4" /> إعلان جديد
+          </Button>
+        }
+      />
+
+      <Panel>
         {q.data.a.length === 0 ? (
-          <Empty title="مفيش إعلانات" />
+          <EmptyRow
+            title="مفيش إعلانات"
+            hint="اكتب أول إعلان من زر «إعلان جديد»، وهيظهر للطلاب على طول بعد النشر."
+            icon={<Megaphone className="size-4" />}
+          />
         ) : (
-          <div className="space-y-2">
+          <ul>
             {q.data.a.map((a) => (
-              <Card key={a.id}>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-bold text-navy">{a.title}</p>
-                    <p className="text-xs font-bold text-primary">
+              <li key={a.id} className="border-b border-border/60 last:border-0">
+                <div className="flex items-start gap-2.5 px-3.5 py-2.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-bold text-navy">{arabicText(a.title)}</p>
+                    <p className="mt-0.5 text-[10.5px] font-bold text-primary">
                       {a.grade_id ? q.data.g.find((g) => g.id === a.grade_id)?.name : "كل الطلاب"}
                     </p>
-                    <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">
-                      {a.body}
+                    <p className="mt-1 line-clamp-2 whitespace-pre-line text-[11.5px] leading-relaxed text-muted-foreground">
+                      {arabicText(a.body)}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-1">
                     <Switch
                       checked={a.is_published}
                       aria-label="منشور"
                       onCheckedChange={async (v) => {
-                        await supabase
-                          .from("announcements")
-                          .update({ is_published: v })
-                          .eq("id", a.id);
+                        await supabase.from("announcements").update({ is_published: v }).eq("id", a.id);
                         q.refetch();
                       }}
                     />
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label="حذف"
+                    <IconAction
+                      label={`حذف ${arabicText(a.title)}`}
+                      tone="danger"
                       onClick={async () => {
                         if (!confirm("حذف الإعلان نهائياً؟")) return;
-                        const { error } = await supabase
-                          .from("announcements")
-                          .delete()
-                          .eq("id", a.id);
-                        if (error) {
-                          toast.error(error.message);
-                          return;
-                        }
+                        const { error } = await supabase.from("announcements").delete().eq("id", a.id);
+                        if (error) return toast.error(error.message);
                         toast.success("تم حذف الإعلان");
                         q.refetch();
                       }}
                     >
-                      <Trash2 className="text-destructive" />
-                    </Button>
+                      <Trash2 className="size-4" />
+                    </IconAction>
                   </div>
                 </div>
-              </Card>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
-      <Card className="h-fit">
-        <h2 className="mb-3 font-black text-navy">إعلان جديد</h2>
+      </Panel>
+
+      <Dialog open={composing} onOpenChange={setComposing}>
+        <DialogContent dir="rtl" className="rounded-xl border border-border bg-card p-5">
+          <DialogHeader>
+            <DialogTitle className="text-[17px] font-bold text-navy">إعلان جديد</DialogTitle>
+          </DialogHeader>
         <form
           className="space-y-3"
           onSubmit={async (e) => {
@@ -107,6 +119,7 @@ function Announcements() {
             if (error) return toast.error(error.message);
             toast.success("تم نشر الإعلان");
             setF({ title: "", body: "", grade: "" });
+            setComposing(false);
             q.refetch();
           }}
         >
@@ -135,9 +148,10 @@ function Announcements() {
               ))}
             </NativeSelect>
           </Field>
-          <Button className="w-full">نشر</Button>
-        </form>
-      </Card>
+          <Button className="mt-1 h-11 w-full rounded-lg font-bold">نشر</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
