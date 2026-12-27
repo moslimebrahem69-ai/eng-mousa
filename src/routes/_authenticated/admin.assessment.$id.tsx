@@ -14,6 +14,7 @@ import { ErrorState, Loading, PageTitle } from "@/components/brand";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
+import { num } from "@/components/data-viz";
 import { parseQuestionBlocks } from "@/lib/assessment-import";
 
 export const Route = createFileRoute("/_authenticated/admin/assessment/$id")({
@@ -118,8 +119,8 @@ function AssessmentEditor() {
 
       toast.success(
         skippedWithoutAnswer
-          ? `تم استيراد ${questions.length} سؤال، وتجاوز ${skippedWithoutAnswer} لغياب إجابة مؤكدة.`
-          : `تم استيراد ${questions.length} سؤال بنجاح.`,
+          ? `تم استيراد ${num(questions.length)} سؤال، وتجاوز ${num(skippedWithoutAnswer)} لغياب إجابة مؤكدة.`
+          : `تم استيراد ${num(questions.length)} سؤال بنجاح.`,
       );
       setFastModeText("");
       q.refetch();
@@ -323,7 +324,7 @@ function AssessmentEditor() {
 
       <div className="flex items-center justify-between mt-12 mb-4">
         <h2 className="text-2xl font-black text-foreground">
-          الأسئلة الحالية ({q.data.qs.length})
+          الأسئلة الحالية ({num(q.data.qs.length)})
         </h2>
         <div className="flex gap-2">
           {Object.entries(QTYPES).map(([k, v]) => (

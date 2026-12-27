@@ -13,6 +13,7 @@ import { Empty, ErrorState, Loading, PageTitle, StatusPill } from "@/components/
 import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
+import { fmtDate, num } from "@/components/data-viz";
 import { shortName } from "@/lib/identity";
 import {
   createStudent,
@@ -427,7 +428,7 @@ function CodesDialog({
                   <p className="text-xs text-muted-foreground mt-0.5">
                     {c.revoked ? "ملغي" : expired ? "منتهي الصلاحية" : "صالح وحساب نشط"} ·{" "}
                     {c.redeemed_at ? `استُخدم ${c.use_count} مرة` : "لم يُستخدم بعد"}
-                    {c.expires_at && ` · حتى ${new Date(c.expires_at).toLocaleDateString("ar-EG")}`}
+                    {c.expires_at && ` · حتى ${fmtDate(c.expires_at)}`}
                   </p>
                 </div>
                 {!c.revoked && (

@@ -67,7 +67,7 @@ function Login() {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw new Error("اسم المستخدم أو كلمة السر غير صحيحة");
       await routeAfterLogin(navigate);
-      toast.success("أهلاً بيك! 👋");
+      toast.success("أهلاً بيك!");
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -84,7 +84,7 @@ function Login() {
       const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
       if (error) throw new Error("تعذر الدخول بالكود، جرّب تاني");
       await routeAfterLogin(navigate);
-      toast.success("أهلاً بيك! دخلت بالكود بنجاح 🎉");
+      toast.success("أهلاً بيك! دخلت بالكود بنجاح.");
     } catch (err: any) {
       setError(err.message);
     } finally {

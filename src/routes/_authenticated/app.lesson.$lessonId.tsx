@@ -103,7 +103,7 @@ function LessonPage() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("برافو! خلصت الدرس 🎉");
+      toast.success("برافو! خلصت الدرس.");
       qc.invalidateQueries({ queryKey: ["lesson", lessonId] });
       qc.invalidateQueries({ queryKey: ["student-dash"] });
     },
