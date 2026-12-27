@@ -69,7 +69,7 @@ function Profile() {
         <dl className="grid gap-3 sm:grid-cols-2">
           <div>
             <dt className="text-xs font-bold text-muted-foreground">الاسم</dt>
-            <dd className="font-bold text-navy">{shortName(me.full_name)}</dd>
+            <dd className="font-bold text-navy">{me.full_name}</dd>
           </div>
           <div>
             <dt className="text-xs font-bold text-muted-foreground">اسم المستخدم</dt>

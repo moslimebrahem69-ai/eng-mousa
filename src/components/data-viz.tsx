@@ -128,3 +128,26 @@ export function ProgressRing({
     </div>
   );
 }
+
+/** One number formatter for the whole product: Arabic-Indic digits, always. */
+export function num(value: number | string | null | undefined): string {
+  if (value == null || value === "") return "٠";
+  const n = Number(value);
+  if (Number.isNaN(n)) return "٠";
+  return toArabicDigits(n);
+}
+
+/** Percentages always read ٢٩٪. */
+export function pct(value: number | null | undefined): string {
+  return `${num(Math.round(Number(value ?? 0)))}٪`;
+}
+
+/** Dates always read ٢٧/١٢/٢٠٢٦. */
+export function fmtDate(value?: string | null): string {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  return `${toArabicDigits(day)}/${toArabicDigits(month)}/${toArabicDigits(d.getFullYear())}`;
+}

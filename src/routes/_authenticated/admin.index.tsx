@@ -6,7 +6,7 @@ import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { percent, shortName } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
-import { toArabicDigits } from "@/components/data-viz";
+import { num, pct } from "@/components/data-viz";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: pageMetadata("ملخص الإدارة | Eng Mousa", "أعداد الطلاب والدروس والملفات والاختبارات والتسليمات الفعلية.", true) }),
@@ -69,7 +69,7 @@ function Overview() {
               نظرة عامة
             </h1>
             <p className="mt-1 text-[12px] font-semibold text-navy-foreground/70">
-              {toArabicDigits(d.students)} طالب نشط · {toArabicDigits(d.lessons)} درس منشور
+              {num(d.students)} طالب نشط · {num(d.lessons)} درس منشور
             </p>
           </div>
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-sun">
@@ -93,7 +93,7 @@ function Overview() {
               <s.i className="size-[18px]" />
             </span>
             <p className="mt-2.5 text-[28px] font-bold leading-none text-navy">
-              {toArabicDigits(s.v)}
+              {num(s.v)}
             </p>
             <p className="mt-1.5 text-[11.5px] font-semibold text-muted-foreground">{s.l}</p>
           </div>
@@ -103,6 +103,11 @@ function Overview() {
       <div className="grid gap-3 lg:grid-cols-2">
         <section className="rounded-[22px] border border-border bg-card p-4 shadow-soft">
           <h2 className="mb-3 text-[15px] font-bold text-navy">الطلاب حسب الصف</h2>
+          {totalStudents === 0 ? (
+            <p className="rounded-xl bg-surface p-3 text-center text-[12.5px] font-semibold text-muted-foreground">
+              مفيش طلاب مسجلين على صفوف لسه.
+            </p>
+          ) : (
           <ul className="space-y-3">
             {d.grades.map((g) => {
               const n = d.studentRows.filter((s) => s.grade_id === g.id).length;
@@ -111,7 +116,7 @@ function Overview() {
                   <div className="mb-1.5 flex justify-between text-[12.5px] font-semibold">
                     <span className="text-foreground">{g.name}</span>
                     <span className="text-muted-foreground">
-                      {toArabicDigits(n)} من {toArabicDigits(totalStudents)}
+                      {num(n)} من {num(totalStudents)}
                     </span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-surface-2">
@@ -124,6 +129,7 @@ function Overview() {
               );
             })}
           </ul>
+          )}
         </section>
 
         <section className="rounded-[22px] border border-border bg-card p-4 shadow-soft">
@@ -149,7 +155,7 @@ function Overview() {
                   >
                     {r.grading_status === "needs_review"
                       ? "يحتاج تصحيح"
-                      : `${toArabicDigits(percent(r.score, r.max_score))}٪`}
+                      : `${pct(percent(r.score, r.max_score))}`}
                   </span>
                 </li>
               ))}

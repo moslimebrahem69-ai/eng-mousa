@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, BookCheck, ClipboardCheck, Percent } from "lucide-react";
 import { Empty, ErrorState, Loading } from "@/components/brand";
+import { fmtDate, num, pct } from "@/components/data-viz";
 import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
@@ -70,7 +71,7 @@ function Results() {
             v: att.filter((a) => a.status !== "in_progress").length,
             i: ClipboardCheck,
           },
-          { l: "متوسط درجاتك", v: `${avg}%`, i: Percent },
+          { l: "متوسط درجاتك", v: pct(avg), i: Percent },
         ].map((s) => (
           <Card key={s.l} className="p-4 text-center">
             <s.i className="mx-auto size-6 text-primary" />
@@ -110,19 +111,13 @@ function Results() {
   );
 }
 
-function formatDate(value?: string | null) {
-  if (!value) return "";
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("ar-EG");
-}
-
 function Row({ a }: { a: any }) {
   return (
     <>
       <div className="min-w-0 flex-1">
         <p className="truncate font-bold text-navy">{a.assessments?.title}</p>
         <p className="text-xs text-muted-foreground">
-          {STATUS[a.status]} · {formatDate(a.started_at ?? a.submitted_at)}
+          {STATUS[a.status]} · {fmtDate(a.started_at ?? a.submitted_at)}
         </p>
       </div>
       <span className="font-black text-primary">
