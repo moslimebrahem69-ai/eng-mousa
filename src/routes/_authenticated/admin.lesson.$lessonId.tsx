@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
-import { Loading, PageTitle } from "@/components/brand";
+import { ErrorState, Loading, PageTitle } from "@/components/brand";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
@@ -69,6 +69,13 @@ function LessonEditor() {
   const replaceRef = useRef<HTMLInputElement>(null);
   const [replacing, setReplacing] = useState<LearningResource | null>(null);
 
+  if (q.isError) return (
+    <ErrorState
+      title="الدرس مش موجود"
+      hint="ممكن يكون اتحذف أو اللينك قديم. ارجع للمحتوى والدروس."
+      onRetry={() => q.refetch()}
+    />
+  );
   if (q.isLoading || !q.data) return <Loading />;
 
   const unit = q.data.l.units as Record<string, unknown> | null;

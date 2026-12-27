@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, ClipboardList, FileText, Users } from "lucide-react";
-import { Loading, PageTitle } from "@/components/brand";
+import { ErrorState, Loading, PageTitle } from "@/components/brand";
 import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { percent } from "@/lib/identity";
@@ -48,6 +48,7 @@ function Overview() {
       };
     },
   });
+  if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
   if (q.isLoading || !q.data) return <Loading />;
   const d = q.data;
   const max = Math.max(

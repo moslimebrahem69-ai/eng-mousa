@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Loading, PageTitle } from "@/components/brand";
+import { ErrorState, Loading, PageTitle } from "@/components/brand";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
@@ -51,6 +51,13 @@ function AssessmentEditor() {
     if (q.data) setS(q.data.a);
   }, [q.data]);
 
+  if (q.isError) return (
+    <ErrorState
+      title="الاختبار مش موجود"
+      hint="ممكن يكون اتحذف أو اللينك قديم. ارجع لصفحة الاختبارات."
+      onRetry={() => q.refetch()}
+    />
+  );
   if (q.isLoading || !q.data || !s) return <Loading />;
 
   const save = async () => {

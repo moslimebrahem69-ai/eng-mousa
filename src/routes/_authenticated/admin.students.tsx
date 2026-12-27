@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { QRCodeSVG } from "qrcode.react";
-import { Empty, Loading, PageTitle, StatusPill } from "@/components/brand";
+import { Empty, ErrorState, Loading, PageTitle, StatusPill } from "@/components/brand";
 import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
@@ -87,6 +87,7 @@ function Students() {
     groupName: "",
   });
 
+  if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
   if (q.isLoading || !q.data) return <Loading />;
   const gname = (id: number | null) => q.data.grades.find((g) => g.id === id)?.name ?? "—";
   const list = q.data.students.filter(

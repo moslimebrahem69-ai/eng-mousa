@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Empty, Loading, PageTitle } from "@/components/brand";
+import { Empty, ErrorState, Loading, PageTitle } from "@/components/brand";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
@@ -31,6 +31,7 @@ function Announcements() {
       return { a: a.data ?? [], g: g.data ?? [] };
     },
   });
+  if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
   if (q.isLoading || !q.data) return <Loading />;
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -69,7 +70,16 @@ function Announcements() {
                       variant="ghost"
                       aria-label="حذف"
                       onClick={async () => {
-                        await supabase.from("announcements").delete().eq("id", a.id);
+                        if (!confirm("حذف الإعلان نهائياً؟")) return;
+                        const { error } = await supabase
+                          .from("announcements")
+                          .delete()
+                          .eq("id", a.id);
+                        if (error) {
+                          toast.error(error.message);
+                          return;
+                        }
+                        toast.success("تم حذف الإعلان");
                         q.refetch();
                       }}
                     >

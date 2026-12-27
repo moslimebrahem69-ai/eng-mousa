@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Library, FileText, Download, Eye, ExternalLink, X } from "lucide-react";
-import { Loading, Empty } from "@/components/brand";
+import { ErrorState, Loading, Empty } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,21 @@ function StudentBooksPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewTitle, setPreviewTitle] = useState<string>("");
 
+  // اقفل المعاينة بزر Esc، واقفل تمرير الخلفية وهي مفتوحة
+  useEffect(() => {
+    if (!previewUrl) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreviewUrl(null);
+    };
+    window.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [previewUrl]);
+
   const q = useQuery({
     queryKey: ["student-books-page", me?.gradeName],
     enabled: !!me,
@@ -36,7 +51,8 @@ function StudentBooksPage() {
     },
   });
 
-  if (!me) return null;
+  if (!me) return <Loading />;
+  if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
   if (q.isLoading) return <Loading />;
 
   const books = q.data || [];
@@ -96,10 +112,13 @@ function StudentBooksPage() {
                   size="sm"
                   className="flex-1 rounded-xl font-bold"
                   onClick={async () => {
-                    const { data } = await supabase.storage
+                    const { data, error } = await supabase.storage
                       .from("resources")
                       .createSignedUrl(b.file_path, 600);
-                    if (!data?.signedUrl) return;
+                    if (error || !data?.signedUrl) {
+                      toast.error("الملف مش متاح حالياً. بلّغ المدرس.");
+                      return;
+                    }
                     setPreviewUrl(data.signedUrl);
                     setPreviewTitle(b.title);
                   }}
@@ -127,7 +146,12 @@ function StudentBooksPage() {
 
       {/* نافذة معاينة الـ PDF المنبثقة داخل المنصة (Modal) بدون الخروج لتاب جديدة */}
       {previewUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label={previewTitle}
+        >
           <div className="bg-card w-full max-w-5xl h-[85vh] rounded-3xl flex flex-col shadow-2xl border border-border overflow-hidden animate-rise">
             <div className="flex items-center justify-between px-6 py-4 bg-muted/40 border-b border-border">
               <div className="flex items-center gap-3">
@@ -147,6 +171,7 @@ function StudentBooksPage() {
                   size="icon"
                   className="rounded-xl hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => setPreviewUrl(null)}
+                  aria-label="إغلاق المعاينة"
                 >
                   <X className="size-5" />
                 </Button>

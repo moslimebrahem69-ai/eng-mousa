@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CheckCircle2, PlayCircle } from "lucide-react";
-import { Empty, Loading, PageTitle } from "@/components/brand";
+import { Empty, ErrorState, Loading, PageTitle } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { AsmLink } from "@/components/asm-link";
@@ -35,6 +35,7 @@ function TermPage() {
     },
     enabled: !!me,
   });
+  if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
   if (q.isLoading || !q.data) return <Loading />;
   const { term, units, asm, prog } = q.data;
   const done = new Set(prog.filter((p) => p.status === "completed").map((p) => p.lesson_id));

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CheckCircle2, Hourglass, PartyPopper, XCircle } from "lucide-react";
-import { Empty, Loading } from "@/components/brand";
+import { Empty, ErrorState, Loading } from "@/components/brand";
 import { Card } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { percent } from "@/lib/identity";
@@ -29,6 +29,7 @@ function AttemptReview() {
       return { t, review: review ?? [] };
     },
   });
+  if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
   if (q.isLoading || !q.data) return <Loading />;
   const { t, review } = q.data;
   if (!t) return <Empty title="المحاولة مش موجودة" />;

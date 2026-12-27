@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Empty, Loading, PageTitle } from "@/components/brand";
+import { Empty, ErrorState, Loading, PageTitle } from "@/components/brand";
 import { Card, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { percent } from "@/lib/identity";
@@ -32,6 +32,7 @@ function Results() {
       return data ?? [];
     },
   });
+  if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
   if (q.isLoading || !q.data) return <Loading />;
   const asms = [
     ...new Map(q.data.map((a: any) => [a.assessments.id, a.assessments.title])).entries(),

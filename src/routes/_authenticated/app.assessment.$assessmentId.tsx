@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Clock, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Empty, Loading } from "@/components/brand";
+import { Empty, ErrorState, Loading } from "@/components/brand";
 import { Card, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
@@ -52,6 +52,7 @@ function AssessmentPage() {
     },
   });
 
+  if (info.isError) return <ErrorState onRetry={() => info.refetch()} />;
   if (info.isLoading || !info.data) return <Loading />;
   const { a, qs, atts } = info.data;
   if (!a) return <Empty title="الاختبار مش متاح" hint="ممكن يكون لسه ما اتنشرش أو مش تبع صفك." />;

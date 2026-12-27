@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Empty, Loading, PageTitle, StatusPill } from "@/components/brand";
+import { Empty, ErrorState, Loading, PageTitle, StatusPill } from "@/components/brand";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
@@ -50,6 +50,7 @@ function Assessments() {
       return { g: g.data ?? [], terms: terms.data ?? [], list: list.data ?? [] };
     },
   });
+  if (ctx.isError) return <ErrorState onRetry={() => ctx.refetch()} />;
   if (ctx.isLoading || !ctx.data) return <Loading />;
   const term: any = ctx.data.terms.find((t) => t.id === termId);
   const unit: any = term?.units.find((u: any) => u.id === unitId);
