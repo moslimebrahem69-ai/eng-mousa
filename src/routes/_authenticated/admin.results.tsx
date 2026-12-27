@@ -19,6 +19,12 @@ export const Route = createFileRoute("/_authenticated/admin/results")({
   component: Results,
 });
 
+const STATUS: Record<string, string> = {
+  in_progress: "جاري",
+  submitted: "تم التسليم",
+  expired: "انتهى الوقت",
+};
+
 function Results() {
   const [filter, setFilter] = useState("all");
   const [asmId, setAsmId] = useState("");
@@ -63,7 +69,7 @@ function Results() {
     <div className="space-y-2.5">
       <AdminHeader
         title="النتائج والتصحيح"
-        sub={`${counted(rows.length, { one: "محاولة واحدة", two: "محاولتان", few: "محاولات", many: "محاولة" })} · ${counted(rows.filter((a: any) => a.grading_status === "needs_review").length, { one: "واحدة محتاجة تصحيح", two: "اثنتان محتاجتان تصحيح", few: "محتاجة تصحيح", many: "محتاجة تصحيح", zero: "مفيش حاجة محتاجة تصحيح" })}`}
+        sub={`${counted(rows.length, { one: "محاولة واحدة", two: "محاولتان", few: "محاولات", many: "محاولة" }, "f")} · ${counted(rows.filter((a: any) => a.grading_status === "needs_review").length, { one: "واحدة محتاجة تصحيح", two: "اثنتان محتاجتان تصحيح", few: "محتاجات تصحيح", many: "محتاجة تصحيح", zero: "مفيش حاجة محتاجة تصحيح" }, "f")}`}
       />
 
       <div className="grid grid-cols-3 gap-2">
@@ -98,6 +104,7 @@ function Results() {
               const delivered = a.status === "submitted";
               const needsReview = a.grading_status === "needs_review";
               const passed = delivered && p >= (a.assessments?.passing_score ?? 0);
+              const statusLabel = STATUS[a.status] ?? "لم يُسلَّم";
               return (
                 <li key={a.id} className="border-b border-border/60 last:border-0">
                   <button
@@ -118,13 +125,23 @@ function Results() {
                         {delivered && !needsReview ? <Num>{`${num(a.score)}/${num(a.max_score)}`}</Num> : "—"}
                       </span>
                       <span className="block text-[10.5px] font-semibold text-muted-foreground">
-                        {!delivered ? "لم يُسلَّم" : needsReview ? "بانتظار التصحيح" : <Num>{pct(p)}</Num>}
+                        {!delivered ? (
+                          <Num>{fmtDate(a.submitted_at ?? a.started_at)}</Num>
+                        ) : needsReview ? (
+                          "بانتظار التصحيح"
+                        ) : (
+                          <Num>{pct(p)}</Num>
+                        )}
                       </span>
                     </span>
                     <span
                       className={`shrink-0 whitespace-nowrap rounded-md px-1.5 py-1 text-[10.5px] font-bold ${
                         !delivered
-                          ? "bg-muted text-muted-foreground"
+                          ? a.status === "expired"
+                            ? "bg-destructive/10 text-destructive"
+                            : a.status === "in_progress"
+                              ? "bg-primary-soft text-primary-deep"
+                              : "bg-muted text-muted-foreground"
                           : needsReview
                             ? "bg-sun/25 text-sun-foreground"
                             : passed
@@ -132,7 +149,7 @@ function Results() {
                               : "bg-destructive/10 text-destructive"
                       }`}
                     >
-                      {!delivered ? "لم يُسلَّم" : needsReview ? "يحتاج تصحيح" : passed ? "ناجح" : "لم ينجح"}
+                      {delivered ? (needsReview ? "يحتاج تصحيح" : passed ? "ناجح" : "لم ينجح") : statusLabel}
                     </span>
                   </button>
                 </li>

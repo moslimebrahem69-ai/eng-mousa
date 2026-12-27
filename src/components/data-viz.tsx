@@ -187,22 +187,26 @@ export function stat(value: number | string | null | undefined): string {
  * عبارة عددية بالعربي الصح، من غير "١ دروس" ولا "٢ محاولتان":
  * ١ -> "محاولة واحدة"، ٢ -> "محاولتان"، ٥ -> "٥ محاولات"، ١٥ -> "١٥ محاولة".
  */
-const AR_WORDS = ["صفر", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة"];
+const AR_WORDS_M = ["صفر", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة"];
+const AR_WORDS_F = ["صفر", "واحدة", "اثنتان", "ثلاث", "أربع", "خمس", "ست", "سبع", "ثمان", "تسع", "عشر"];
 
 /** عدد بالكلمة لحد عشرة، عشان «٥» ما تتقريش كإنها صفر. */
-export function countWord(n: number | null | undefined): string {
+export function countWord(n: number | null | undefined, gender: "m" | "f" = "m"): string {
   const v = Math.abs(Number(n ?? 0));
-  return v >= 0 && v <= 10 ? (AR_WORDS[v] as string) : num(v);
+  if (v > 10) return num(v);
+  // الأعداد ٣-١٠ بتاخد عكس جنس المعدود: «ثلاثة طلاب» و«ثلاث محاولات».
+  return (gender === "f" ? AR_WORDS_F[v] : AR_WORDS_M[v]) as string;
 }
 
 export function counted(
   n: number | null | undefined,
   forms: { one: string; two: string; few: string; many: string; zero?: string },
+  gender: "m" | "f" = "m",
 ): string {
   const v = Math.abs(Number(n ?? 0));
   if (v === 0) return forms.zero ?? `بدون ${forms.many}`;
   if (v === 1) return forms.one;
   if (v === 2) return forms.two;
-  if (v >= 3 && v <= 10) return `${countWord(v)} ${forms.few}`;
+  if (v >= 3 && v <= 10) return `${countWord(v, gender)} ${forms.few}`;
   return `${num(v)} ${forms.many}`;
 }
