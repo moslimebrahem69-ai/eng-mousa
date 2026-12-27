@@ -109,7 +109,7 @@ function TermPage() {
                     {toArabicDigits(i + 1)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-[15px] font-bold leading-snug text-navy">{u.title}</h2>
+                    <h2 className="text-[15px] font-bold leading-snug text-navy">{arabicText(u.title)}</h2>
                     {u.description && (
                       <p className="mt-0.5 text-[12px] leading-relaxed text-muted-foreground">
                         {u.description}
@@ -135,7 +135,7 @@ function TermPage() {
                           <PlayCircle className="size-[18px] shrink-0 text-primary/70" />
                         )}
                         <span className="flex-1 text-[13.5px] font-semibold text-foreground">
-                          {l.title}
+                          {arabicText(l.title)}
                         </span>
                         <ArrowLeft className="size-4 shrink-0 text-muted-foreground/60" />
                       </Link>
