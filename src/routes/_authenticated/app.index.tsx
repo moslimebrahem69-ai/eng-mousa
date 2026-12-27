@@ -119,10 +119,29 @@ function Dashboard() {
 
   const [topAnn, ...restAnn] = ann;
 
+  if (!me.grade_id) {
+    return (
+      <div className="pb-2">
+        <header className="animate-fade lg:hidden">
+          <p className="text-[13px] text-muted-foreground">أهلاً بيك</p>
+          <h1 className="mt-0.5 text-[22px] font-bold leading-tight tracking-tight text-navy md:text-[26px]">
+            {shortName(me.full_name)}
+          </h1>
+        </header>
+        <section className="mt-4 rounded-xl border border-border bg-card p-5">
+          <h2 className="text-[16px] font-bold text-navy">حسابك لسه مش مرتبط بصف</h2>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+            كلّم م. موسى وهو هيحدد صفك، وبعدها هتلاقي منهجك ودروسك ونتايجك هنا.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="pb-2">
       {/* greeting */}
-      <header className="animate-fade">
+      <header className="animate-fade lg:hidden">
         <p className="text-[13px] text-muted-foreground">أهلاً بيك</p>
         <h1 className="mt-0.5 text-[22px] font-bold leading-tight tracking-tight text-navy md:text-[26px]">
           {shortName(me.full_name)}
@@ -197,16 +216,16 @@ function Dashboard() {
       )}
 
       {/* stat tiles */}
-      <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-        <div className="rounded-[22px] border border-border bg-card p-4 shadow-soft">
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="rounded-xl border border-border bg-card p-3.5">
           <div className="text-[34px] font-bold leading-none tracking-tight text-navy md:text-[40px]">
             {submitted.length === 0 ? "—" : <CountUp to={submitted.length} />}
           </div>
           <p className="mt-1.5 text-[11.5px] font-semibold text-muted-foreground">اختبارات اتعملت</p>
         </div>
-        <div className="rounded-[22px] border border-primary/15 bg-primary-soft p-4">
+        <div className="rounded-xl border border-primary/15 bg-primary-soft p-3.5">
           <div className="text-[34px] font-bold leading-none tracking-tight text-primary-deep md:text-[40px]">
-            <CountUp to={avg} suffix="٪" />
+            {submitted.length === 0 ? "—" : <CountUp to={avg} suffix="٪" />}
           </div>
           <p className="mt-1.5 text-[11.5px] font-semibold text-primary-deep/70">متوسط الدرجات</p>
         </div>
