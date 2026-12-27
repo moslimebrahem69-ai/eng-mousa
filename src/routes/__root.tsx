@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 import appCss from "../styles.css?url";
@@ -137,6 +138,30 @@ function RootComponent() {
     }, 1200);
     return () => window.clearTimeout(id);
   }, []);
+  // رسائل الحقول المطلوبة بالعربي بدل فقاعة المتصفح الإنجليزية.
+  useEffect(() => {
+    let lastAt = 0;
+    const onInvalid = (e: Event) => {
+      e.preventDefault();
+      const el = e.target as HTMLInputElement | null;
+      const v = el?.validity;
+      let message = "كمّل الحقل ده الأول.";
+      if (v?.valueMissing) message = "الحقل ده مطلوب.";
+      else if (v?.typeMismatch || v?.patternMismatch) message = "القيمة اللي كتبتها مش بالشكل المطلوب.";
+      else if (v?.tooShort) message = `لازم ${el?.minLength ?? 0} حروف على الأقل.`;
+      else if (v?.tooLong) message = `الحد الأقصى ${el?.maxLength ?? 0} حرف.`;
+      else if (v?.rangeUnderflow || v?.rangeOverflow) message = "الرقم ده خارج المدى المسموح.";
+      const now = Date.now();
+      if (now - lastAt > 900) {
+        lastAt = now;
+        toast.error(message);
+      }
+      el?.focus({ preventScroll: true });
+    };
+    document.addEventListener("invalid", onInvalid, true);
+    return () => document.removeEventListener("invalid", onInvalid, true);
+  }, []);
+
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
