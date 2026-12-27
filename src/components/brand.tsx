@@ -3,6 +3,7 @@ import { Inbox, RefreshCw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { toArabicDigits } from "@/components/data-viz";
 
 /** Brand mark: an arch/valley "M" over a teal-to-ink tile. Drawn inline so it stays crisp and tiny. */
 export function Mark({ className }: { className?: string }) {
@@ -147,12 +148,21 @@ export function PageTitle({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-fade">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-navy md:text-[1.9rem]">{title}</h1>
-        {sub && <p className="mt-1 text-sm text-muted-foreground md:text-[15px]">{sub}</p>}
-      </div>
-      {action}
+    <div className="mb-4 animate-rise">
+      <section className="relative overflow-hidden rounded-[26px] bg-hero p-5 text-navy-foreground shadow-float">
+        <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.06]" aria-hidden />
+        <div className="relative">
+          <h1 className="text-[22px] font-bold leading-tight text-navy-foreground md:text-[26px]">
+            {title}
+          </h1>
+          {sub && (
+            <p className="mt-1 text-[12.5px] font-semibold text-navy-foreground/70">
+              {toArabicDigits(sub)}
+            </p>
+          )}
+        </div>
+      </section>
+      {action && <div className="mt-2.5 flex flex-wrap items-center justify-end gap-2">{action}</div>}
     </div>
   );
 }
