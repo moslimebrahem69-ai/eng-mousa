@@ -177,6 +177,14 @@ export function stat(value: number | string | null | undefined): string {
  * عبارة عددية بالعربي الصح، من غير "١ دروس" ولا "٢ محاولتان":
  * ١ -> "محاولة واحدة"، ٢ -> "محاولتان"، ٥ -> "٥ محاولات"، ١٥ -> "١٥ محاولة".
  */
+const AR_WORDS = ["صفر", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة"];
+
+/** عدد بالكلمة لحد عشرة، عشان «٥» ما تتقريش كإنها صفر. */
+export function countWord(n: number | null | undefined): string {
+  const v = Math.abs(Number(n ?? 0));
+  return v >= 0 && v <= 10 ? (AR_WORDS[v] as string) : num(v);
+}
+
 export function counted(
   n: number | null | undefined,
   forms: { one: string; two: string; few: string; many: string; zero?: string },
@@ -185,6 +193,6 @@ export function counted(
   if (v === 0) return forms.zero ?? `بدون ${forms.many}`;
   if (v === 1) return forms.one;
   if (v === 2) return forms.two;
-  if (v >= 3 && v <= 10) return `${num(v)} ${forms.few}`;
+  if (v >= 3 && v <= 10) return `${countWord(v)} ${forms.few}`;
   return `${num(v)} ${forms.many}`;
 }

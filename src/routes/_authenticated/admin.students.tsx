@@ -4,9 +4,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Copy, Phone, Plus, Power, RotateCcw, Search, Eye, ShieldCheck, Users } from "lucide-react";
+import { Copy, MoreVertical, Plus, Power, RotateCcw, Search, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AdminHeader, EmptyRow, IconAction, Panel } from "@/components/admin/kit";
+import { AdminHeader, EmptyRow, Panel } from "@/components/admin/kit";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ErrorState, Loading, StatusPill } from "@/components/brand";
@@ -184,41 +185,53 @@ function Students() {
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
-                      <IconAction
-                        label={`تغيير كلمة سر ${shortName(s.full_name)}`}
-                        onClick={async () => {
-                          const pw = genPassword();
-                          if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${shortName(s.full_name)}؟`)) return;
-                          try {
-                            await reset({ data: { userId: s.id, password: pw } });
-                            qc.invalidateQueries({ queryKey: ["admin-students"] });
-                            setShown({
-                              title: `كلمة السر الجديدة لـ ${shortName(s.full_name)}`,
-                              value: `اسم المستخدم: ${s.username}\nكلمة المرور الجديدة: ${pw}`,
-                            });
-                            toast.success("تم تحديث كلمة المرور بنجاح");
-                          } catch (err) {
-                            toast.error(errMsg(err));
-                          }
-                        }}
-                      >
-                        <RotateCcw className="size-4" />
-                      </IconAction>
-                      <IconAction
-                        label={s.status === "active" ? `إيقاف ${shortName(s.full_name)}` : `تفعيل ${shortName(s.full_name)}`}
-                        tone={s.status === "active" ? "danger" : "default"}
-                        onClick={async () => {
-                          try {
-                            await status({ data: { userId: s.id, active: s.status !== "active" } });
-                            qc.invalidateQueries({ queryKey: ["admin-students"] });
-                            toast.success("تم تحديث حالة الحساب بنجاح");
-                          } catch (err) {
-                            toast.error(errMsg(err));
-                          }
-                        }}
-                      >
-                        <Power className="size-4" />
-                      </IconAction>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label={`إجراءات ${shortName(s.full_name)}`}
+                            className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <MoreVertical className="size-4" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-48">
+                          <DropdownMenuItem
+                            className="gap-2 text-[12.5px] font-semibold"
+                            onSelect={async () => {
+                              const pw = genPassword();
+                              if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${shortName(s.full_name)}؟`)) return;
+                              try {
+                                await reset({ data: { userId: s.id, password: pw } });
+                                qc.invalidateQueries({ queryKey: ["admin-students"] });
+                                setShown({
+                                  title: `كلمة السر الجديدة لـ ${shortName(s.full_name)}`,
+                                  value: `اسم المستخدم: ${s.username}\nكلمة المرور الجديدة: ${pw}`,
+                                });
+                                toast.success("تم تحديث كلمة المرور بنجاح");
+                              } catch (err) {
+                                toast.error(errMsg(err));
+                              }
+                            }}
+                          >
+                            <RotateCcw className="size-4" /> تغيير كلمة السر
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            className="gap-2 text-[12.5px] font-semibold text-destructive"
+                            onSelect={async () => {
+                              try {
+                                await status({ data: { userId: s.id, active: s.status !== "active" } });
+                                qc.invalidateQueries({ queryKey: ["admin-students"] });
+                                toast.success("تم تحديث حالة الحساب بنجاح");
+                              } catch (err) {
+                                toast.error(errMsg(err));
+                              }
+                            }}
+                          >
+                            <Power className="size-4" /> {s.status === "active" ? "إيقاف الحساب" : "تفعيل الحساب"}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                   </div>
                 </li>
