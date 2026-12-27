@@ -163,7 +163,7 @@ function Students() {
                   <div className="flex items-center gap-2.5 px-3.5 py-2.5">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="truncate text-[13px] font-bold text-navy">{shortName(s.full_name)}</span>
+                        <span className="truncate text-[13px] font-bold text-navy" title={s.full_name}>{s.full_name}</span>
                         {isRoleless ? (
                           <span className="shrink-0 rounded bg-destructive/10 px-1.5 py-0.5 text-[10px] font-bold text-destructive">
                             بدون صلاحيات

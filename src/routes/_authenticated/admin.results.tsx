@@ -106,8 +106,8 @@ function Results() {
                     className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-start transition-colors hover:bg-surface-2/60"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-bold text-navy">
-                        {shortName(a.profiles?.full_name) || (
+                      <span className="block truncate text-[13px] font-bold text-navy" title={a.profiles?.full_name ?? ""}>
+                        {a.profiles?.full_name || (
                           <span className="text-muted-foreground">{a.profiles?.username ? `@${a.profiles.username}` : "حساب محذوف"}</span>
                         )}
                       </span>
