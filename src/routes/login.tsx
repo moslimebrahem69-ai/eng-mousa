@@ -1,28 +1,20 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, KeyRound, Loader2, MessageCircle, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field } from "@/components/forms";
+import { Field, PasswordInput } from "@/components/forms";
 import { Logo } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { CONTACT, usernameToEmail } from "@/lib/identity";
-import { redeemAccessCode } from "@/lib/accounts.functions";
-import { cn } from "@/lib/utils";
 import { errorMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/login")({
-  // كود الدخول ممكن ييجي من QR: /login?code=ABCD-1234
-  validateSearch: (search: Record<string, unknown>): { code?: string } => {
-    const code = search["code"];
-    return typeof code === "string" && code.trim() ? { code: code.trim() } : {};
-  },
   head: () => ({
     meta: [
       { title: "تسجيل الدخول | Eng Mousa" },
-      { name: "description", content: "سجّل دخولك لمنصة Eng Mousa باسم المستخدم أو بكود الدخول." },
+      { name: "description", content: "سجّل دخولك لمنصة Eng Mousa باسم المستخدم وكلمة المرور." },
       { property: "og:title", content: "تسجيل الدخول | Eng Mousa" },
       { property: "og:description", content: "ادخل على دروسك واختباراتك مع م. موسى بخيت." },
       { property: "og:type", content: "website" },
@@ -49,17 +41,17 @@ async function routeAfterLogin(navigate: ReturnType<typeof useNavigate>) {
 
 function Login() {
   const navigate = useNavigate();
-  const redeem = useServerFn(redeemAccessCode);
-  const { code: codeFromLink } = Route.useSearch();
-  const [tab, setTab] = useState<"password" | "code">(codeFromLink ? "code" : "password");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [code, setCode] = useState(codeFromLink ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const onPassword = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!username.trim() || !password) {
+      setError("اكتب اسم المستخدم وكلمة المرور.");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -76,35 +68,18 @@ function Login() {
     }
   };
 
-  const onCode = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const { tokenHash } = await redeem({ data: { code } });
-      const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
-      if (error) throw new Error("تعذر الدخول بالكود، جرّب تاني");
-      await routeAfterLogin(navigate);
-      toast.success("أهلاً بيك! دخلت بالكود بنجاح.");
-    } catch (err: any) {
-      setError(errorMessage(err, "تعذر الدخول بالكود. جرّب تاني."));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.02fr_1fr]">
-      {/* brand panel: full-bleed scene, text sits on the scrim */}
+      {/* brand panel: full-bleed portrait composited on the panel colour, text sits on the scrim */}
       <aside className="relative hidden overflow-hidden bg-[#0b1a22] text-navy-foreground lg:flex lg:flex-col lg:justify-between lg:min-h-dvh">
         <img
           src="/portraits/panel-login.jpg"
           alt="م. موسى بخيت"
-          className="absolute inset-0 size-full object-cover object-[50%_38%]"
+          className="absolute inset-0 size-full object-cover object-[50%_50%]"
           fetchPriority="high"
         />
         <div
-          className="absolute inset-0 bg-[linear-gradient(to_top,#0b1a22_6%,rgba(11,26,34,0.92)_38%,rgba(11,26,34,0.55)_70%,rgba(11,26,34,0.25)_100%)]"
+          className="absolute inset-0 bg-[linear-gradient(to_top,#0b1a22_10%,rgba(11,26,34,0.94)_40%,rgba(11,26,34,0.5)_68%,rgba(11,26,34,0.18)_100%)]"
           aria-hidden
         />
         <div className="pointer-events-none absolute inset-0 grid-lines text-white opacity-[0.05]" aria-hidden />
@@ -160,102 +135,51 @@ function Login() {
           <h1 className="text-[1.7rem] font-bold tracking-tight text-navy md:text-[2rem]">
             تسجيل الدخول
           </h1>
-          <p className="mt-2 text-[15px] text-muted-foreground">اختار طريقة الدخول المناسبة ليك.</p>
+          <p className="mt-2 text-[15px] text-muted-foreground">
+            ادخل باسم المستخدم وكلمة المرور اللي أخدتهم من المدرس.
+          </p>
 
-          <div
-            className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-border bg-surface p-1"
-            role="tablist"
-          >
-            {[
-              { k: "password" as const, label: "اسم المستخدم", icon: UserRound },
-              { k: "code" as const, label: "كود الدخول", icon: KeyRound },
-            ].map((t) => (
-              <button
-                key={t.k}
-                role="tab"
-                aria-selected={tab === t.k}
-                onClick={() => {
-                  setTab(t.k);
-                  setError(null);
-                }}
-                className={cn(
-                  "flex h-11 items-center justify-center gap-2 rounded-lg text-[13px] font-bold transition-all duration-200",
-                  tab === t.k
-                    ? "bg-card text-primary shadow-soft"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
+          <form onSubmit={onSubmit} noValidate className="mt-7 space-y-4">
+            <Field label="اسم المستخدم">
+              <Input
+                className="h-12 rounded-xl border-input bg-card text-base"
+                dir="ltr"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="mousa"
+              />
+            </Field>
+            <Field label="كلمة المرور">
+              <PasswordInput
+                dir="ltr"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+              />
+            </Field>
+            {error && (
+              <p
+                role="alert"
+                className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm font-semibold text-destructive"
               >
-                <t.icon className="size-4" /> {t.label}
-              </button>
-            ))}
-          </div>
-
-          {tab === "password" ? (
-            <form onSubmit={onPassword} className="mt-6 space-y-4">
-              <Field label="اسم المستخدم أو كود الطالب">
-                <Input
-                  className="h-12 rounded-xl border-input bg-card text-base"
-                  dir="ltr"
-                  autoComplete="username"
-                  required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                />
-              </Field>
-              <Field label="كلمة المرور">
-                <Input
-                  className="h-12 rounded-xl border-input bg-card text-base"
-                  dir="ltr"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </Field>
-              {error && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm font-semibold text-destructive"
-                >
-                  {error}
-                </p>
-              )}
-              <Button type="submit" size="lg" className="h-13 w-full rounded-xl text-base" disabled={busy}>
-                {busy && <Loader2 className="animate-spin" />} تسجيل الدخول
-              </Button>
-            </form>
-          ) : (
-            <form onSubmit={onCode} className="mt-6 space-y-4">
-              <Field label="اكتب الكود اللي أخدته من المدرس" hint="الكود 8 حروف وأرقام، مثال: AB12-CD34">
-                <Input
-                  className="h-16 rounded-xl border-input bg-card text-center text-2xl font-bold tracking-[0.3em]"
-                  dir="ltr"
-                  required
-                  maxLength={12}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  placeholder="XXXX-XXXX"
-                />
-              </Field>
-              {error && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm font-semibold text-destructive"
-                >
-                  {error}
-                </p>
-              )}
-              <Button type="submit" size="lg" className="h-13 w-full rounded-xl text-base" disabled={busy}>
-                {busy && <Loader2 className="animate-spin" />} ادخل بالكود
-              </Button>
-            </form>
-          )}
+                {error}
+              </p>
+            )}
+            <Button type="submit" size="lg" className="h-13 w-full rounded-xl text-base" disabled={busy}>
+              {busy && <Loader2 className="animate-spin" />} تسجيل الدخول
+            </Button>
+          </form>
 
           <div className="mt-6 rounded-2xl border border-border bg-surface/70 p-4">
             <p className="text-sm font-bold text-navy">نسيت كلمة المرور؟</p>
             <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-              كلّم المدرس وهو هيعملك كلمة سر جديدة أو كود دخول.
+              كلّم المدرس وهو هيعملك كلمة سر جديدة.
             </p>
             <a
               href={CONTACT.whatsapp}

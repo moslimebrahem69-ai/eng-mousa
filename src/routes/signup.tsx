@@ -2,10 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, KeyRound, Loader2, Phone, UserRound, UserCheck, Users } from "lucide-react";
+import { ArrowLeft, Loader2, Phone, UserRound, UserCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field, NativeSelect } from "@/components/forms";
+import { Field, NativeSelect, PasswordInput } from "@/components/forms";
 import { Logo } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { selfSignup } from "@/lib/accounts.functions";
@@ -277,20 +277,15 @@ function Signup() {
               </NativeSelect>
             </Field>
             <Field label="كلمة المرور" hint="6 أحرف أو أرقام على الأقل." required>
-              <div className="relative">
-                <KeyRound className="pointer-events-none absolute right-3.5 top-3.5 size-4 text-muted-foreground" />
-                <Input
-                  className="h-12 rounded-xl border-input bg-card pr-10 text-base"
-                  dir="ltr"
-                  type="password"
-                  required
-                  minLength={6}
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                />
-              </div>
+              <PasswordInput
+                dir="ltr"
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+              />
             </Field>
             {gradesError && (
               <p

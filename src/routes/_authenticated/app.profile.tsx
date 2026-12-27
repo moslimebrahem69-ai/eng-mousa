@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, Field, errMsg } from "@/components/forms";
+import { Card, Field, PasswordInput, errMsg } from "@/components/forms";
 import { Loading } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, useSignOut } from "@/hooks/use-me";
@@ -96,13 +96,12 @@ function Profile() {
           لو دخلت بالكود، تقدر تعمل كلمة سر عشان تدخل بيها بعد كده باسم المستخدم.
         </p>
         <form onSubmit={change} className="space-y-3">
-          <Field label="كلمة السر الحالية" hint="سيبها فاضية لو دخلت بالكود ومعندكش كلمة سر">
-            <Input dir="ltr" type="password" value={cur} onChange={(e) => setCur(e.target.value)} />
+          <Field label="كلمة السر الحالية" hint="سيبها فاضية لو معندكش كلمة سر قديمة">
+            <PasswordInput dir="ltr" value={cur} onChange={(e) => setCur(e.target.value)} />
           </Field>
           <Field label="كلمة السر الجديدة">
-            <Input
+            <PasswordInput
               dir="ltr"
-              type="password"
               required
               minLength={6}
               value={pw}

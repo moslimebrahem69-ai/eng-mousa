@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field, Card, errMsg } from "@/components/forms";
+import { Field, Card, PasswordInput, errMsg } from "@/components/forms";
 import { Logo, Loading } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { bootstrapAdmin } from "@/lib/accounts.functions";
@@ -72,7 +72,9 @@ function Setup() {
             <form onSubmit={submit} className="mt-5 space-y-4">
               <Field label="الاسم الكامل"><Input required value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} /></Field>
               <Field label="اسم المستخدم" hint="حروف إنجليزي صغيرة وأرقام، مثال: mousa"><Input dir="ltr" required value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} /></Field>
-              <Field label="كلمة المرور" hint="6 حروف على الأقل"><Input dir="ltr" type="password" required minLength={6} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></Field>
+              <Field label="كلمة المرور" hint="6 حروف على الأقل">
+                <PasswordInput dir="ltr" required minLength={6} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+              </Field>
               <Field
                 label="كود الإعداد (SETUP_TOKEN)"
                 hint="الكود اللي حطيته في إعدادات البيئة. من غيره الصفحة دي مقفولة."
