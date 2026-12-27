@@ -14,9 +14,10 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/login")({
   // كود الدخول ممكن ييجي من QR: /login?code=ABCD-1234
-  validateSearch: (search: Record<string, unknown>) => ({
-    code: typeof search["code"] === "string" ? search["code"] : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { code?: string } => {
+    const code = search["code"];
+    return typeof code === "string" && code.trim() ? { code: code.trim() } : {};
+  },
   head: () => ({
     meta: [
       { title: "تسجيل الدخول | Eng Mousa" },
