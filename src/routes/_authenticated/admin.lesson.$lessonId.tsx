@@ -12,6 +12,7 @@ import { Loading, PageTitle } from "@/components/brand";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
+import { openStoredFile } from "@/lib/open-file";
 
 export const Route = createFileRoute("/_authenticated/admin/lesson/$lessonId")({
   head: () => ({ meta: pageMetadata("إدارة الدرس وملفاته | Eng Mousa", "تحرير تفاصيل الدرس وإدارة ملفات PDF الخاصة به.", true) }),
@@ -156,9 +157,11 @@ function LessonEditor() {
   };
 
   const preview = async (path: string) => {
-    const { data, error } = await supabase.storage.from("resources").createSignedUrl(path, 300);
-    if (error || !data) return toast.error("الملف غير موجود في التخزين");
-    window.open(data.signedUrl, "_blank", "noopener");
+    try {
+      await openStoredFile(path, { seconds: 300 });
+    } catch {
+      toast.error("الملف غير موجود في التخزين");
+    }
   };
 
   return (
@@ -356,3 +359,4 @@ function LessonEditor() {
     </div>
   );
 }
+

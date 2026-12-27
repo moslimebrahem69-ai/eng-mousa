@@ -12,3 +12,4 @@ export function AsmLink({ id, title }: { id: string; title: string }) {
     </Link>
   );
 }
+

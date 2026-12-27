@@ -18,6 +18,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { percent } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
+import { toast } from "sonner";
+import { openStoredFile } from "@/lib/open-file";
 
 export const Route = createFileRoute("/_authenticated/app/")({
   head: () => ({ meta: pageMetadata("الرئيسية التعليمية | Eng Mousa", "لوحة الطالب والدروس والملفات والإعلانات والإنجازات.", true) }),
@@ -153,10 +155,11 @@ function Dashboard() {
                 type="button"
                 key={b.id}
                 onClick={async () => {
-                  const { data } = await supabase.storage
-                    .from("resources")
-                    .createSignedUrl(b.file_path, 600, { download: true });
-                  if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
+                  try {
+                    await openStoredFile(b.file_path, { download: true, seconds: 600 });
+                  } catch (err) {
+                    toast.error(err instanceof Error ? err.message : "تعذر فتح الملف");
+                  }
                 }}
                 className="group press flex flex-col justify-between rounded-3xl border bg-card p-4 shadow-soft transition-all hover:-translate-y-1 hover:shadow-lift md:p-5"
               >
@@ -286,3 +289,4 @@ function Dashboard() {
     </div>
   );
 }
+

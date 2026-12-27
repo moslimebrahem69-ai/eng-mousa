@@ -61,13 +61,21 @@ function Students() {
   const q = useQuery({
     queryKey: ["admin-students"],
     queryFn: async () => {
-      const [{ data: grades }, { data: roles }, { data: profiles }] = await Promise.all([
+      const [{ data: grades }, { data: roles }] = await Promise.all([
         supabase.from("grades").select("id, name").order("sort_order"),
         supabase.from("user_roles").select("user_id").eq("role", "student"),
-        supabase.from("profiles").select("*").order("created_at", { ascending: false }),
       ]);
-      const ids = new Set((roles ?? []).map((r) => r.user_id));
-      return { grades: grades ?? [], students: (profiles ?? []).filter((p) => ids.has(p.id)) };
+      const ids = [...new Set((roles ?? []).map((r) => r.user_id))];
+      // بنجيب بروفايلات الطلاب بس، بدل ما ننزّل كل البروفايلات ونفلتر في المتصفح.
+      const { data: profiles } = ids.length
+        ? await supabase
+            .from("profiles")
+            .select("*")
+            .in("id", ids)
+            .order("created_at", { ascending: false })
+            .limit(500)
+        : { data: [] as any[] };
+      return { grades: grades ?? [], students: profiles ?? [] };
     },
   });
 
@@ -453,3 +461,4 @@ function CodesDialog({
     </Dialog>
   );
 }
+

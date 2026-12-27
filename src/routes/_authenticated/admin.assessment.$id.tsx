@@ -124,7 +124,13 @@ function AssessmentEditor() {
   };
 
   const total = q.data.qs.reduce((x, y) => x + Number(y.max_marks), 0);
-  const toLocal = (v: string | null) => (v ? new Date(v).toISOString().slice(0, 16) : "");
+  // حقل datetime-local بيتعامل بالتوقيت المحلي للجهاز، مش UTC.
+  const toLocal = (v: string | null) => {
+    if (!v) return "";
+    const d = new Date(v);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -493,3 +499,4 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
     </Card>
   );
 }
+

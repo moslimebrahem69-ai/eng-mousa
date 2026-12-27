@@ -17,3 +17,4 @@ describe("identity rules", () => {
     expect(CONTACT.whatsapp.startsWith("https://wa.me/201067712867")).toBe(true);
   });
 });
+

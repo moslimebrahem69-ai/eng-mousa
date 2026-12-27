@@ -19,6 +19,7 @@ import { PageTitle, Loading, Empty } from "@/components/brand";
 import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
+import { openStoredFile } from "@/lib/open-file";
 
 export const Route = createFileRoute("/_authenticated/admin/books")({
   head: () => ({
@@ -223,10 +224,11 @@ function AdminBooks() {
                     size="icon"
                     title="فتح في تاب جديدة"
                     onClick={async () => {
-                      const { data } = await supabase.storage
-                        .from("resources")
-                        .createSignedUrl(book.file_path, 600);
-                      if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
+                      try {
+                        await openStoredFile(book.file_path, { seconds: 600 });
+                      } catch (err) {
+                        toast.error(err instanceof Error ? err.message : "تعذر فتح الملف");
+                      }
                     }}
                   >
                     <ExternalLink className="size-4" />
@@ -362,3 +364,4 @@ function AdminBooks() {
     </div>
   );
 }
+

@@ -30,3 +30,4 @@ export const CONTACT = {
     "https://wa.me/201067712867?text=" +
     encodeURIComponent("السلام عليكم يا بشمهندس موسى، محتاج أستفسر عن منصة Eng Mousa."),
 };
+

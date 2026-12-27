@@ -1,28 +1,27 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, KeyRound, Loader2, MessageCircle, UserRound } from "lucide-react";
+import { KeyRound, Loader2, MessageCircle, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/forms";
-import { Logo, PageTitle } from "@/components/brand";
+import { Logo } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
-import { CONTACT, normalizeAccessCode, usernameToEmail } from "@/lib/identity";
+import { CONTACT, usernameToEmail } from "@/lib/identity";
 import { redeemAccessCode } from "@/lib/accounts.functions";
-import { pageMetadata } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    code: typeof search["code"] === "string" ? search["code"] : undefined,
-  }),
   head: () => ({
-    meta: pageMetadata(
-      "تسجيل الدخول | Eng Mousa",
-      "ادخل إلى دروسك وملفاتك واختباراتك التعليمية باسم المستخدم أو كود الدخول.",
-      true,
-    ),
+    meta: [
+      { title: "تسجيل الدخول | Eng Mousa" },
+      { name: "description", content: "سجّل دخولك لمنصة Eng Mousa باسم المستخدم أو بكود الدخول." },
+      { property: "og:title", content: "تسجيل الدخول | Eng Mousa" },
+      { property: "og:description", content: "ادخل على دروسك واختباراتك مع م. موسى بخيت." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
   }),
   component: Login,
 });
@@ -44,196 +43,119 @@ async function routeAfterLogin(navigate: ReturnType<typeof useNavigate>) {
 
 function Login() {
   const navigate = useNavigate();
-  const search = Route.useSearch();
   const redeem = useServerFn(redeemAccessCode);
+  const [tab, setTab] = useState<"password" | "code">("password");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [accessCode, setAccessCode] = useState(search.code ?? "");
-  const [method, setMethod] = useState<"password" | "code">(search.code ? "code" : "password");
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (search.code) {
-      setAccessCode(search.code);
-      setMethod("code");
-    }
-  }, [search.code]);
-
-  const onLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+  const onPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      const inputVal = username.trim().toLowerCase();
-      let loginEmail = inputVal;
-
-      if (!inputVal.includes("@")) {
-        if (inputVal === "mousa" || inputVal === "admin") {
-          loginEmail = `${inputVal}@engmousa.local`;
-        } else {
-          loginEmail = usernameToEmail(inputVal);
-        }
-      }
-
-      const { error: authErr } = await supabase.auth.signInWithPassword({
-        email: loginEmail,
-        password,
-      });
-
-      if (authErr) throw new Error("اسم المستخدم أو كلمة المرور غير صحيحة");
-
+      // لو كتب إيميل كامل (زي حساب الأدمن القديم) بنستخدمه زي ما هو، غير كده بنحوّل الاسم لإيميل داخلي.
+      const email = username.includes("@") ? username.trim().toLowerCase() : usernameToEmail(username);
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw new Error("اسم المستخدم أو كلمة السر غير صحيحة");
       await routeAfterLogin(navigate);
-      toast.success("أهلاً بيك يا بشمهندس! 👋");
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "حدث خطأ غير متوقع");
+      toast.success("أهلاً بيك! 👋");
+    } catch (err: any) {
+      setError(err.message);
     } finally {
       setBusy(false);
     }
   };
 
-  const onCodeLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+  const onCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      const { tokenHash } = await redeem({ data: { code: normalizeAccessCode(accessCode) } });
-      const { error: verifyError } = await supabase.auth.verifyOtp({
-        type: "magiclink",
-        token_hash: tokenHash,
-      });
-      if (verifyError) throw new Error("الكود انتهت صلاحيته. اطلب كوداً جديداً من المدرس.");
+      const { tokenHash } = await redeem({ data: { code } });
+      const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
+      if (error) throw new Error("تعذر الدخول بالكود، جرّب تاني");
       await routeAfterLogin(navigate);
-      toast.success("تم تسجيل الدخول بالكود");
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "تعذر تسجيل الدخول بالكود");
+      toast.success("أهلاً بيك! دخلت بالكود بنجاح 🎉");
+    } catch (err: any) {
+      setError(err.message);
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-8 md:py-5">
-        <Logo />
-        <Button asChild variant="outline" size="sm">
-          <Link to="/">الرئيسية</Link>
-        </Button>
-      </header>
-      <main className="mx-auto grid max-w-6xl items-center gap-5 px-4 pb-8 md:px-8 lg:min-h-[calc(100dvh-88px)] lg:grid-cols-2 lg:gap-14">
-        <section className="hidden items-center lg:flex">
-          <div className="grid w-full grid-cols-[0.86fr_1.14fr] items-center gap-6">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-border bg-card p-2">
-              <img src="/mousa-bekhit.jpg" alt="المهندس موسى بخيت" className="size-full rounded-lg object-cover object-top" />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-primary">منصة م. موسى بخيت</p>
-              <h2 className="mt-2 text-4xl font-black leading-tight text-navy">
-                مكان واحد<br />لدروسك ونتايجك
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-                تعلم الكمبيوتر بخطوات واضحة، وارجع لملفاتك واختباراتك وقت ما تحب.
-              </p>
-              <div className="mt-6 flex items-center gap-3 text-sm font-bold text-navy">
-                <span className="grid size-10 place-items-center rounded-lg bg-accent text-primary">
-                  <UserRound className="size-5" />
-                </span>
-                حساب خاص لكل طالب
-              </div>
-            </div>
-          </div>
-        </section>
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <div className="relative hidden overflow-hidden bg-hero p-12 text-navy-foreground lg:flex lg:flex-col lg:justify-between">
+        <div className="absolute inset-0 dot-grid opacity-25" />
+        <Logo light className="relative" />
+        <div className="relative">
+          <h2 className="text-4xl font-black leading-snug">التكنولوجيا<br /><span className="text-sun">أسهل مما تتخيل!</span></h2>
+          <p className="mt-4 max-w-md text-lg text-navy-foreground/80">ادخل على دروسك وملفاتك واختباراتك، وتابع مستواك خطوة بخطوة.</p>
+        </div>
+        <p className="relative text-sm text-navy-foreground/60">التعلم على المنصة مجاني بالكامل.</p>
+      </div>
 
-        <section className="mx-auto w-full max-w-md">
-          <div className="rounded-xl border border-border bg-card p-5 sm:p-8">
-            <div className="mb-5 lg:hidden">
-              <p className="text-xs font-bold text-primary">منصة م. موسى بخيت</p>
-              <h1 className="mt-1 text-2xl font-black text-navy">تسجيل الدخول</h1>
-            </div>
-            <div className="hidden lg:block">
-              <PageTitle title="أهلاً بعودتك" sub="سجّل دخولك لمتابعة رحلتك التعليمية." />
-            </div>
-            <div className="mb-5 grid grid-cols-2 rounded-lg bg-muted p-1" role="tablist" aria-label="طريقة تسجيل الدخول">
-              <Button
-                type="button"
-                variant={method === "password" ? "default" : "ghost"}
+      <div className="flex flex-col px-4 py-6 sm:px-8">
+        <div className="lg:hidden"><Logo /></div>
+        <div className="mx-auto my-auto w-full max-w-md py-10 animate-rise">
+          <h1 className="text-3xl font-black text-navy">تسجيل الدخول</h1>
+          <p className="mt-2 text-muted-foreground">اختار طريقة الدخول المناسبة ليك.</p>
+
+          <div className="mt-6 grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1" role="tablist">
+            {[
+              { k: "password" as const, label: "اسم المستخدم", icon: UserRound },
+              { k: "code" as const, label: "كود الدخول", icon: KeyRound },
+            ].map((t) => (
+              <button
+                key={t.k}
                 role="tab"
-                aria-selected={method === "password"}
-                onClick={() => { setMethod("password"); setError(null); }}
+                aria-selected={tab === t.k}
+                onClick={() => { setTab(t.k); setError(null); }}
+                className={cn("flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold transition", tab === t.k ? "bg-card text-primary shadow-soft" : "text-muted-foreground")}
               >
-                <UserRound /> اسم المستخدم
-              </Button>
-              <Button
-                type="button"
-                variant={method === "code" ? "default" : "ghost"}
-                role="tab"
-                aria-selected={method === "code"}
-                onClick={() => { setMethod("code"); setError(null); }}
-              >
-                <KeyRound /> كود أو QR
-              </Button>
-            </div>
-
-            {method === "password" ? (
-              <form onSubmit={onLogin} className="space-y-4" role="tabpanel">
-                <Field label="اسم المستخدم">
-                  <Input
-                    className="h-12 bg-background font-mono text-base"
-                    dir="ltr"
-                    autoComplete="username"
-                    required
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="مثال: ahmed4"
-                  />
-                </Field>
-                <Field label="كلمة المرور">
-                  <Input
-                    className="h-12 bg-background font-mono text-base"
-                    dir="ltr"
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                  />
-                </Field>
-                {error && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{error}</p>}
-                <Button type="submit" size="lg" className="w-full" disabled={busy}>
-                  {busy ? <Loader2 className="animate-spin" /> : <ArrowLeft />} تسجيل الدخول
-                </Button>
-              </form>
-            ) : (
-              <form onSubmit={onCodeLogin} className="space-y-4" role="tabpanel">
-                <Field label="كود الدخول" hint="امسح QR بكاميرا هاتفك لفتح هذه الصفحة والكود جاهزاً.">
-                  <Input
-                    className="h-12 bg-background text-center font-mono text-lg uppercase tracking-[0.14em]"
-                    dir="ltr"
-                    autoComplete="one-time-code"
-                    required
-                    maxLength={9}
-                    value={accessCode}
-                    onChange={(e) => setAccessCode(e.target.value)}
-                    placeholder="ABCD-EFGH"
-                  />
-                </Field>
-                {error && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm font-semibold text-destructive">{error}</p>}
-                <Button type="submit" size="lg" className="w-full" disabled={busy}>
-                  {busy ? <Loader2 className="animate-spin" /> : <KeyRound />} دخول بالكود
-                </Button>
-              </form>
-            )}
-
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-sm">
-              <Link to="/signup" className="font-bold text-primary hover:underline">حساب طالب جديد</Link>
-              <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-bold text-success hover:underline">
-                <MessageCircle className="size-4" /> مساعدة من المدرس
-              </a>
-            </div>
+                <t.icon className="size-4" /> {t.label}
+              </button>
+            ))}
           </div>
-        </section>
-      </main>
+
+          {tab === "password" ? (
+            <form onSubmit={onPassword} className="mt-6 space-y-4">
+              <Field label="اسم المستخدم أو كود الطالب">
+                <Input className="h-12 rounded-xl text-base" dir="ltr" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} />
+              </Field>
+              <Field label="كلمة المرور">
+                <Input className="h-12 rounded-xl text-base" dir="ltr" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+              </Field>
+              {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive">{error}</p>}
+              <Button type="submit" size="lg" className="w-full" disabled={busy}>
+                {busy && <Loader2 className="animate-spin" />} تسجيل الدخول
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={onCode} className="mt-6 space-y-4">
+              <Field label="اكتب الكود اللي أخدته من المدرس" hint="الكود 8 حروف وأرقام، مثال: AB12-CD34">
+                <Input className="h-14 rounded-xl text-center text-2xl font-black tracking-[0.3em]" dir="ltr" required maxLength={12} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="XXXX-XXXX" />
+              </Field>
+              {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive">{error}</p>}
+              <Button type="submit" size="lg" className="w-full" disabled={busy}>
+                {busy && <Loader2 className="animate-spin" />} ادخل بالكود
+              </Button>
+            </form>
+          )}
+
+          <div className="mt-6 rounded-2xl bg-surface p-4 text-sm">
+            <p className="font-bold text-navy">نسيت كلمة المرور؟</p>
+            <p className="mt-1 text-muted-foreground">كلّم المدرس وهو هيعملك كلمة سر جديدة أو كود دخول.</p>
+            <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 font-bold text-success">
+              <MessageCircle className="size-4" /> تواصل واتساب
+            </a>
+          </div>
+          <p className="mt-6 text-center text-sm text-muted-foreground"><Link to="/" className="font-bold text-primary">← الرجوع للرئيسية</Link></p>
+        </div>
+      </div>
     </div>
   );
 }

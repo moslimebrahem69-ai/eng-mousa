@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { Button } from "@/components/ui/button";
 import { pageMetadata } from "@/lib/seo";
+import { toast } from "sonner";
+import { openStoredFile } from "@/lib/open-file";
 
 export const Route = createFileRoute("/_authenticated/app/books")({
   head: () => ({ meta: pageMetadata("الكتب والمذكرات | Eng Mousa", "ملفات PDF المخصصة لصفك الدراسي مع معاينة آمنة.", true) }),
@@ -108,10 +110,11 @@ function StudentBooksPage() {
                   size="sm"
                   className="flex-1 rounded-xl font-bold"
                   onClick={async () => {
-                    const { data } = await supabase.storage
-                      .from("resources")
-                      .createSignedUrl(b.file_path, 600, { download: true });
-                    if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
+                    try {
+                      await openStoredFile(b.file_path, { download: true, seconds: 600 });
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : "تعذر فتح الملف");
+                    }
                   }}
                 >
                   <Download className="mr-1.5 size-4" /> تحميل
@@ -163,3 +166,4 @@ function StudentBooksPage() {
     </div>
   );
 }
+

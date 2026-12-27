@@ -25,3 +25,4 @@ export async function authenticateCronRequest(request: Request): Promise<Respons
 
   return null;
 }
+

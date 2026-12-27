@@ -81,15 +81,26 @@ async function assertRole(ctx: { supabase: any; userId: string }, roles: ("admin
 
 /** First-run: create the very first admin. Refuses once any admin exists. */
 export const bootstrapAdmin = createServerFn({ method: "POST" })
-  .inputValidator((d) => accountInput.parse(d))
+  .inputValidator((d) =>
+    accountInput.extend({ setupToken: z.string().min(1).max(200) }).parse(d),
+  )
   .handler(async ({ data }) => {
+    // الصفحة دي مفتوحة على النت، فلازم كود سري من إعدادات البيئة قبل ما نعمل أول أدمن.
+    const expected = process.env["SETUP_TOKEN"];
+    if (!expected) {
+      throw new Error("الإعداد مقفول: حط متغير SETUP_TOKEN في Environment Variables الأول.");
+    }
+    if (data.setupToken.trim() !== expected.trim()) {
+      throw new Error("كود الإعداد غير صحيح.");
+    }
+    const { setupToken: _setupToken, ...account } = data;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { count } = await supabaseAdmin
       .from("user_roles")
       .select("id", { count: "exact", head: true })
       .eq("role", "admin");
     if ((count ?? 0) > 0) throw new Error("تم إعداد حساب المسؤول بالفعل");
-    await createAccount(supabaseAdmin, { ...data, role: "admin" });
+    await createAccount(supabaseAdmin, { ...account, role: "admin" });
     return { ok: true };
   });
 
@@ -269,7 +280,10 @@ export const redeemAccessCode = createServerFn({ method: "POST" })
         redeemed_at: row.redeemed_at ?? new Date().toISOString(),
         last_used_at: new Date().toISOString(),
         use_count: row.use_count + 1,
+        // الكود بيتحرق بعد أول استخدام ناجح، عشان لو حد شافه ميستخدمهوش تاني
+        revoked: true,
       })
       .eq("id", row.id);
     return { tokenHash: link.properties.hashed_token, firstTime: !row.redeemed_at };
   });
+

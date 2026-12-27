@@ -49,3 +49,4 @@ export function useSignOut() {
     navigate({ to: "/login", replace: true });
   };
 }
+

@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { AsmLink } from "@/components/asm-link";
 import { pageMetadata } from "@/lib/seo";
+import { openStoredFile } from "@/lib/open-file";
 
 export const Route = createFileRoute("/_authenticated/app/lesson/$lessonId")({
   head: () => ({ meta: pageMetadata("درس الكمبيوتر | Eng Mousa", "شرح الدرس وملفاته واختباراته على منصة م. موسى بخيت.", true) }),
@@ -72,8 +73,18 @@ function LessonPage() {
     if (!me || me.isStaff || !q.data?.lesson || q.data.status) return;
     supabase
       .from("student_progress")
-      .insert({ student_id: me.id, lesson_id: lessonId, status: "in_progress" })
-      .then(() => {});
+      .upsert(
+        {
+          student_id: me.id,
+          lesson_id: lessonId,
+          status: "in_progress",
+          last_activity_at: new Date().toISOString(),
+        },
+        { onConflict: "student_id,lesson_id", ignoreDuplicates: true },
+      )
+      .then(({ error }) => {
+        if (error) toast.error("تعذر تسجيل فتح الدرس. اعمل تحديث للصفحة وجرب تاني.");
+      });
   }, [me, q.data, lessonId]);
 
   const complete = useMutation({
@@ -99,11 +110,11 @@ function LessonPage() {
   });
 
   const openFile = async (path: string, download: boolean) => {
-    const { data, error } = await supabase.storage
-      .from("resources")
-      .createSignedUrl(path, 600, download ? { download: true } : undefined);
-    if (error || !data) return toast.error("الملف مش متاح حالياً. بلّغ المدرس.");
-    window.open(data.signedUrl, "_blank", "noopener");
+    try {
+      await openStoredFile(path, { download, seconds: 600 });
+    } catch (err) {
+      toast.error(errMsg(err));
+    }
   };
 
   if (q.isLoading) return <Loading />;
@@ -222,3 +233,4 @@ function LessonPage() {
     </div>
   );
 }
+
