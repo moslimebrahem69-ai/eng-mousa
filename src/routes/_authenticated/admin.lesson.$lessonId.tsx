@@ -8,7 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
-import { ErrorState, Loading, PageTitle } from "@/components/brand";
+import { ErrorState, Loading } from "@/components/brand";
+import { AdminHeader } from "@/components/admin/kit";
+import { arabicText } from "@/lib/text";
 import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
@@ -173,25 +175,25 @@ function LessonEditor() {
   };
 
   return (
-    <div className="max-w-3xl">
+    <div className="min-w-0 max-w-3xl space-y-2.5">
       <Link
         to="/admin/curriculum"
-        className="mb-3 inline-flex items-center gap-1 text-sm font-bold text-primary"
+        className="inline-flex items-center gap-1 text-[12.5px] font-bold text-primary"
       >
         <ArrowRight className="size-4" /> المحتوى والدروس
       </Link>
-      <PageTitle
-        title="تعديل الدرس ورفع الملفات"
-        sub={`${String(grades?.["name"] ?? "")} · ${String(academicTerms?.["name"] ?? "")} · ${String(unit?.["title"] ?? "")}`}
-        action={
-          <Button asChild variant="outline">
+      <AdminHeader
+        title="تعديل الدرس"
+        sub={[grades?.["name"], academicTerms?.["name"], arabicText(String(unit?.["title"] ?? ""))].filter(Boolean).join(" · ")}
+        actions={
+          <Button asChild size="sm" variant="outline" className="h-9 rounded-lg text-[12px] font-bold">
             <Link to="/app/lesson/$lessonId" params={{ lessonId }}>
-              <Eye /> معاينة كطالب
+              <Eye className="size-4" /> معاينة كطالب
             </Link>
           </Button>
         }
       />
-      <Card className="space-y-4">
+      <Card className="min-w-0 space-y-4 rounded-xl p-4">
         <Field label="عنوان الدرس">
           <Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
         </Field>
@@ -239,12 +241,12 @@ function LessonEditor() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="نوع الملف التعليمي">
             <NativeSelect value={resourceType} onChange={(e) => setResourceType(e.target.value)}>
-              <option value="كتاب الوزارة">📖 كتاب الوزارة</option>
-              <option value="مذكرة الشرح">📝 مذكرة الشرح</option>
-              <option value="ملخص الدرس">📌 ملخص الدرس</option>
+              <option value="كتاب الوزارة">كتاب الوزارة</option>
+              <option value="مذكرة الشرح">مذكرة الشرح</option>
+              <option value="ملخص الدرس">ملخص الدرس</option>
               <option value="بنك الاسئله والتدريبات">❓ بنك الأسئلة والتدريبات</option>
-              <option value="امتحانات واختبارات سابقة">🏆 امتحانات واختبارات سابقة</option>
-              <option value="مراجعة نهائية">⭐ مراجعة نهائية</option>
+              <option value="امتحانات واختبارات سابقة">امتحانات واختبارات سابقة</option>
+              <option value="مراجعة نهائية">مراجعة نهائية</option>
             </NativeSelect>
           </Field>
           <Field label="عنوان فرعي للملف (اختياري)">
