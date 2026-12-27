@@ -186,7 +186,7 @@ function Assessments() {
                 <option value="">— اختار —</option>
                 {term.units.map((u: any) => (
                   <option key={u.id} value={u.id}>
-                    {u.title}
+                    {arabicText(u.title)}
                   </option>
                 ))}
               </NativeSelect>
@@ -198,7 +198,7 @@ function Assessments() {
                 <option value="">— اختار —</option>
                 {unit.lessons.map((l: any) => (
                   <option key={l.id} value={l.id}>
-                    {l.title}
+                    {arabicText(l.title)}
                   </option>
                 ))}
               </NativeSelect>

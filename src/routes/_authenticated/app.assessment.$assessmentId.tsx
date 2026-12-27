@@ -13,6 +13,7 @@ import { useMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
 import { pageMetadata } from "@/lib/seo";
 import { toArabicDigits } from "@/components/data-viz";
+import { arabicText } from "@/lib/text";
 
 export const Route = createFileRoute("/_authenticated/app/assessment/$assessmentId")({
   head: () => ({ meta: pageMetadata("اختبار تفاعلي | Eng Mousa", "حل اختبارك واحفظ إجاباتك ونتيجتك على منصة م. موسى بخيت.", true) }),
@@ -76,7 +77,7 @@ function AssessmentPage() {
         attemptId={attemptId}
         questions={qs}
         timeLimit={a.time_limit_minutes}
-        title={a.title}
+        title={arabicText(a.title)}
         onDone={() => {
           qc.invalidateQueries();
           navigate({ to: "/app/attempt/$attemptId", params: { attemptId } });
@@ -108,7 +109,7 @@ function AssessmentPage() {
             اختبار
           </span>
           <h1 className="mt-3 text-[24px] font-bold leading-tight text-navy-foreground md:text-[30px]">
-            {a.title}
+            {arabicText(a.title)}
           </h1>
           {a.instructions && (
             <p className="mt-2 whitespace-pre-line text-[13.5px] leading-relaxed text-navy-foreground/70">

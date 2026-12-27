@@ -135,7 +135,7 @@ function LessonPage() {
         params={{ termId: unit.term_id }}
         className="inline-flex items-center gap-1.5 rounded-lg py-1 text-[13px] font-bold text-primary"
       >
-        <ArrowRight className="size-4" /> {unit.title}
+        <ArrowRight className="size-4" /> {arabicText(unit.title)}
       </Link>
 
       {/* lesson hero */}
@@ -151,7 +151,7 @@ function LessonPage() {
             </span>
           </div>
           <h1 className="mt-3 text-[24px] font-bold leading-tight text-navy-foreground md:text-[32px]">
-            {lesson.title}
+            {arabicText(lesson.title)}
           </h1>
           {lesson.description && (
             <p className="mt-2 whitespace-pre-line text-[13.5px] leading-relaxed text-navy-foreground/70">
