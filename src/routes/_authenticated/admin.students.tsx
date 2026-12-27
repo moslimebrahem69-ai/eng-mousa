@@ -14,7 +14,7 @@ import { ErrorState, Loading, StatusPill } from "@/components/brand";
 import { Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
-import { counted } from "@/components/data-viz";
+import { counted, toArabicDigits } from "@/components/data-viz";
 import { shortName } from "@/lib/identity";
 import { createStudent, resetPassword, setAccountStatus } from "@/lib/accounts.functions";
 
@@ -178,9 +178,13 @@ function Students() {
                         </span>
                         <span>{gname(s.grade_id)}</span>
                         {s.group_name && <span>· {s.group_name}</span>}
-                        <span dir="ltr" className="tabular-nums">{s.phone || "—"}</span>
+                        <span dir="ltr" className="tabular-nums">
+                          {s.phone ? toArabicDigits(s.phone) : "—"}
+                        </span>
                         {s.parent_phone && (
-                          <span className="hidden sm:inline" dir="ltr">ولي الأمر: {s.parent_phone}</span>
+                          <span className="hidden sm:inline">
+                            ولي الأمر: <span dir="ltr" className="tabular-nums">{toArabicDigits(s.parent_phone)}</span>
+                          </span>
                         )}
                       </div>
                     </div>

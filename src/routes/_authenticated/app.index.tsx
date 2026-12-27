@@ -14,7 +14,7 @@ import {
   Lock,
 } from "lucide-react";
 import { Empty, ErrorState, Loading } from "@/components/brand";
-import { CountUp, ProgressRing, toArabicDigits } from "@/components/data-viz";
+import { CountUp, ProgressRing, counted, fmtDate, pctLabel, toArabicDigits } from "@/components/data-viz";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { percent, shortName } from "@/lib/identity";
@@ -61,7 +61,7 @@ function Dashboard() {
         supabase
           .from("assessment_attempts")
           .select(
-            "id, score, max_score, status, grading_status, submitted_at, assessments(title, passing_score)",
+            "id, score, max_score, status, grading_status, started_at, submitted_at, assessments(title, passing_score)",
           )
           .eq("student_id", me!.id)
           .order("started_at", { ascending: false })
@@ -125,7 +125,7 @@ function Dashboard() {
         <header className="animate-fade lg:hidden">
           <p className="text-[13px] text-muted-foreground">أهلاً بيك</p>
           <h1 className="mt-0.5 text-[22px] font-bold leading-tight tracking-tight text-navy md:text-[26px]">
-            {shortName(me.full_name)}
+            {me.full_name}
           </h1>
         </header>
         <section className="mt-4 rounded-xl border border-border bg-card p-5">
@@ -144,7 +144,7 @@ function Dashboard() {
       <header className="animate-fade lg:hidden">
         <p className="text-[13px] text-muted-foreground">أهلاً بيك</p>
         <h1 className="mt-0.5 text-[22px] font-bold leading-tight tracking-tight text-navy md:text-[26px]">
-          {shortName(me.full_name)}
+          {me.full_name}
         </h1>
         <span className="chip mt-2 border border-primary/15 bg-primary-soft text-[11px] font-bold text-primary-deep">
           {me.gradeName ?? "لم يتم تحديد الصف"} · الترم الحالي
@@ -174,7 +174,7 @@ function Dashboard() {
             className="shrink-0 md:hidden"
           >
             <span className="text-[22px] font-bold leading-none">
-              <CountUp to={overall} suffix="٪" />
+              {overall === 0 ? "—" : <CountUp to={overall} suffix="٪" />}
             </span>
           </ProgressRing>
           <ProgressRing
@@ -186,14 +186,16 @@ function Dashboard() {
             className="hidden shrink-0 md:grid"
           >
             <span className="text-[28px] font-bold leading-none">
-              <CountUp to={overall} suffix="٪" />
+              {overall === 0 ? "—" : <CountUp to={overall} suffix="٪" />}
             </span>
           </ProgressRing>
 
           <div className="min-w-0">
             <p className="text-[12px] font-semibold text-navy-foreground/60">تقدّمك في المنهج</p>
             <p className="mt-1 text-[17px] font-bold leading-snug md:text-xl">
-              خلّصت {toArabicDigits(doneCount)} من {toArabicDigits(totalLessons)} دروس
+              {doneCount === 0
+                ? `لسه ما بدأتش · ${counted(totalLessons, { one: "درس", two: "درسين", few: "دروس", many: "درس" })}`
+                : `خلّصت ${toArabicDigits(doneCount)} من ${toArabicDigits(totalLessons)} دروس`}
             </p>
             {lastLesson?.lessons && (
               <Link
@@ -278,7 +280,7 @@ function Dashboard() {
                 className="press flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-soft transition-colors hover:border-primary/30"
               >
                 <ProgressRing value={pct} size={48} stroke={5}>
-                  <span className="text-[11px] font-bold text-navy">{toArabicDigits(pct)}٪</span>
+                  <span className="text-[11px] font-bold text-navy">{pctLabel(pct, true)}</span>
                 </ProgressRing>
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-bold text-navy">{t.name}</p>
@@ -339,14 +341,19 @@ function Dashboard() {
                 ? "جاري"
                 : a.grading_status === "needs_review"
                   ? "في انتظار التصحيح"
-                  : `${toArabicDigits(p)}٪`;
+                  : pctLabel(p);
             return (
               <li
                 key={a.id}
                 className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3 last:border-b-0"
               >
-                <span className="min-w-0 truncate text-[12.5px] font-semibold text-navy">
-                  {a.assessments?.title}
+                <span className="min-w-0">
+                  <span className="block truncate text-[12.5px] font-semibold text-navy">
+                    {arabicText(a.assessments?.title) || "اختبار"}
+                  </span>
+                  <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                    {fmtDate(a.submitted_at || a.started_at)}
+                  </span>
                 </span>
                 <span
                   className={`shrink-0 rounded-lg px-2.5 py-1 text-[11.5px] font-bold ${

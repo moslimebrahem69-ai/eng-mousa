@@ -143,6 +143,16 @@ export function pct(value: number | null | undefined): string {
   return `${num(Math.round(Number(value ?? 0)))}٪`;
 }
 
+/**
+ * النسبة في الواجهة: الصفر العربي بيتقري كنقطة، فبنكتبه كلمة.
+ * empty=true يعني الصفر معناه "لسه ما فيش"، فبيتكتب شرطة.
+ */
+export function pctLabel(value: number | null | undefined, empty = false): string {
+  const v = Math.round(Number(value ?? 0));
+  if (v === 0) return empty ? "—" : "صفر٪";
+  return `${num(v)}٪`;
+}
+
 /** Dates always read ٢٧/١٢/٢٠٢٦. */
 export function fmtDate(value?: string | null): string {
   if (!value) return "";
