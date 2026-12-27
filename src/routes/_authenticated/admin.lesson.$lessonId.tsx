@@ -13,6 +13,7 @@ import { Card, Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
 import { openStoredFile } from "@/lib/open-file";
+import { errorMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/admin/lesson/$lessonId")({
   head: () => ({ meta: pageMetadata("إدارة الدرس وملفاته | Eng Mousa", "تحرير تفاصيل الدرس وإدارة ملفات PDF الخاصة به.", true) }),
@@ -142,7 +143,7 @@ function LessonEditor() {
       q.refetch();
     } catch (e: unknown) {
       const err = e as Error;
-      toast.error(`فشل الرفع: ${err.message}`);
+      toast.error(errorMessage(err, "فشل رفع الملف. جرّب تاني."));
     }
   };
 
@@ -158,7 +159,7 @@ function LessonEditor() {
       q.refetch();
     } catch (e: unknown) {
       const err = e as Error;
-      toast.error(`فشل الاستبدال: ${err.message}`);
+      toast.error(errorMessage(err, "فشل استبدال الملف. جرّب تاني."));
     }
     setReplacing(null);
   };

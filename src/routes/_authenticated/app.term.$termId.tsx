@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, CheckCircle2, PlayCircle } from "lucide-react";
 import { ProgressRing, toArabicDigits } from "@/components/data-viz";
+import { arabicText } from "@/lib/text";
 import { Empty, ErrorState, Loading, PageTitle } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
@@ -68,11 +69,12 @@ function TermPage() {
               {(term as any)?.grades?.name}
             </p>
             <h1 className="mt-0.5 text-[22px] font-bold leading-tight text-navy-foreground">
-              {term?.name ?? "الترم"}
+              {arabicText(term?.name) || "الترم"}
             </h1>
             <p className="mt-1 text-[12px] font-semibold text-navy-foreground/70">
-              خلّصت {toArabicDigits(doneCount)} من {toArabicDigits(totalLessons)} درس ·{" "}
-              {toArabicDigits(units.length)} وحدات
+              {totalLessons === 0
+                ? "المحتوى لسه ما اتنشرش للترم ده"
+                : `خلّصت ${toArabicDigits(doneCount)} من ${toArabicDigits(totalLessons)} درس · ${toArabicDigits(units.length)} وحدات`}
             </p>
           </div>
         </div>

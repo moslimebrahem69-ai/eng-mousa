@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { selfSignup } from "@/lib/accounts.functions";
 import { usernameToEmail } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
+import { errorMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -105,7 +106,7 @@ function Signup() {
       toast.success("تم إنشاء الحساب بنجاح! أهلاً بك.");
       navigate({ to: "/app", replace: true });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "حدث خطأ غير متوقع";
+      const message = errorMessage(err, "تعذر إنشاء الحساب. جرّب تاني.");
       setError(message.includes("known to be weak") ? "كلمة المرور ضعيفة؛ اختَر كلمة أقوى." : message);
     } finally {
       setBusy(false);

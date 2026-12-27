@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
 import { num } from "@/components/data-viz";
 import { parseQuestionBlocks } from "@/lib/assessment-import";
+import { errorMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/admin/assessment/$id")({
   head: () => ({ meta: pageMetadata("إعداد الاختبار | Eng Mousa", "تحرير أسئلة الاختبار ومفتاح الإجابة وموعد الإتاحة.", true) }),
@@ -125,7 +126,7 @@ function AssessmentEditor() {
       setFastModeText("");
       q.refetch();
     } catch (err: any) {
-      toast.error(err.message || "حدث خطأ أثناء المعالجة");
+      toast.error(errorMessage(err, "حصلت مشكلة أثناء المعالجة. جرّب تاني."));
     } finally {
       setIsProcessing(false);
     }

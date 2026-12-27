@@ -75,7 +75,7 @@ function Results() {
         ].map((s) => (
           <Card key={s.l} className="p-4 text-center">
             <s.i className="mx-auto size-6 text-primary" />
-            <p className="mt-2 text-2xl font-black text-navy">{s.v}</p>
+            <p className="mt-2 text-[30px] font-bold leading-none text-navy">{s.v}</p>
             <p className="text-xs font-bold text-muted-foreground">{s.l}</p>
           </Card>
         ))}
@@ -117,7 +117,8 @@ function Row({ a }: { a: any }) {
       <div className="min-w-0 flex-1">
         <p className="truncate font-bold text-navy">{a.assessments?.title}</p>
         <p className="text-xs text-muted-foreground">
-          {STATUS[a.status]} · {fmtDate(a.started_at ?? a.submitted_at)}
+          {STATUS[a.status]}
+          {fmtDate(a.started_at ?? a.submitted_at) ? ` · ${fmtDate(a.started_at ?? a.submitted_at)}` : ""}
         </p>
       </div>
       <span className="font-black text-primary">
@@ -125,7 +126,7 @@ function Row({ a }: { a: any }) {
           ? ""
           : a.grading_status === "needs_review"
             ? "قيد التصحيح"
-            : `${percent(a.score, a.max_score)}%`}
+            : pct(percent(a.score, a.max_score))}
       </span>
       <ArrowLeft className="size-4 text-muted-foreground" />
     </>

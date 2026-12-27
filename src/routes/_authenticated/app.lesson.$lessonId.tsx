@@ -12,6 +12,7 @@ import {
   Target,
 } from "lucide-react";
 import { toArabicDigits } from "@/components/data-viz";
+import { arabicText } from "@/lib/text";
 import { Button } from "@/components/ui/button";
 import { Empty, Loading } from "@/components/brand";
 import { Card, errMsg } from "@/components/forms";
@@ -146,7 +147,7 @@ function LessonPage() {
               {unit.academic_terms?.grades?.name}
             </span>
             <span className="chip border border-white/15 bg-white/10 text-[10.5px] font-bold text-white/80">
-              {unit.academic_terms?.name}
+              {arabicText(unit.academic_terms?.name)}
             </span>
           </div>
           <h1 className="mt-3 text-[24px] font-bold leading-tight text-navy-foreground md:text-[32px]">

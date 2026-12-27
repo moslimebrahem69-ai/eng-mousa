@@ -92,7 +92,7 @@ function Overview() {
             <span className={`grid size-9 place-items-center rounded-xl ${s.tone}`}>
               <s.i className="size-[18px]" />
             </span>
-            <p className="mt-2.5 text-[28px] font-bold leading-none text-navy">
+            <p className="mt-2.5 text-[34px] font-bold leading-none tracking-tight text-navy">
               {num(s.v)}
             </p>
             <p className="mt-1.5 text-[11.5px] font-semibold text-muted-foreground">{s.l}</p>

@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { pageMetadata } from "@/lib/seo";
 import { toast } from "sonner";
 import { openStoredFile } from "@/lib/open-file";
+import { errorMessage } from "@/lib/errors";
+import { arabicText } from "@/lib/text";
 
 export const Route = createFileRoute("/_authenticated/app/books")({
   head: () => ({ meta: pageMetadata("الكتب والمذكرات | Eng Mousa", "ملفات PDF المخصصة لصفك الدراسي مع معاينة آمنة.", true) }),
@@ -71,7 +73,7 @@ function StudentBooksPage() {
             مذكرات وكتب الشرح
           </h1>
           <p className="mt-1 text-[12.5px] font-semibold text-navy-foreground/70">
-            {me.gradeName ? `كتب وملفات PDF لـ${me.gradeName}` : "كتب وملفات PDF لصفك"}
+            {me.gradeName ? `كتب وملفات PDF ل${me.gradeName.replace(/^ال/, "ل")}` : "كتب وملفات PDF لصفك"}
           </p>
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11.5px] font-bold text-navy-foreground/80">
             <BookOpen className="size-3.5" /> {toArabicDigits(studentBooks.length)} ملف
@@ -99,7 +101,7 @@ function StudentBooksPage() {
                   </div>
                   <div>
                     <span className="inline-block rounded-md bg-accent px-2 py-0.5 text-[10px] font-semibold text-foreground mb-1">
-                      {b.term}
+                      {arabicText(b.term)}
                     </span>
                     <h3 className="font-black text-foreground line-clamp-2 leading-tight text-base">
                       {b.title}
@@ -119,15 +121,23 @@ function StudentBooksPage() {
                   size="sm"
                   className="flex-1 rounded-xl font-bold"
                   onClick={async () => {
-                    const { data, error } = await supabase.storage
-                      .from("resources")
-                      .createSignedUrl(b.file_path, 600);
-                    if (error || !data?.signedUrl) {
-                      toast.error("الملف مش متاح حالياً. بلّغ المدرس.");
+                    if (!b.file_path) {
+                      toast.error("الملف مش مرفوع صح. كلّم المدرس يرفعه تاني.");
                       return;
                     }
-                    setPreviewUrl(data.signedUrl);
-                    setPreviewTitle(b.title);
+                    try {
+                      const { data, error } = await supabase.storage
+                        .from("resources")
+                        .createSignedUrl(b.file_path, 600);
+                      if (error || !data?.signedUrl) {
+                        toast.error("الملف مش متاح دلوقتي. كلّم المدرس.");
+                        return;
+                      }
+                      setPreviewUrl(data.signedUrl);
+                      setPreviewTitle(b.title);
+                    } catch {
+                      toast.error("الملف مش متاح دلوقتي. كلّم المدرس.");
+                    }
                   }}
                 >
                   <Eye className="mr-1.5 size-4 text-primary" /> معاينة
@@ -136,10 +146,14 @@ function StudentBooksPage() {
                   size="sm"
                   className="flex-1 rounded-xl font-bold"
                   onClick={async () => {
+                    if (!b.file_path) {
+                      toast.error("الملف مش مرفوع صح. كلّم المدرس يرفعه تاني.");
+                      return;
+                    }
                     try {
                       await openStoredFile(b.file_path, { download: true, seconds: 600 });
                     } catch (err) {
-                      toast.error(err instanceof Error ? err.message : "تعذر فتح الملف");
+                      toast.error(errorMessage(err, "تعذر تحميل الملف. جرّب تاني."));
                     }
                   }}
                 >

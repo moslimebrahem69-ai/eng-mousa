@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CONTACT, usernameToEmail } from "@/lib/identity";
 import { redeemAccessCode } from "@/lib/accounts.functions";
 import { cn } from "@/lib/utils";
+import { errorMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/login")({
   // كود الدخول ممكن ييجي من QR: /login?code=ABCD-1234
@@ -69,7 +70,7 @@ function Login() {
       await routeAfterLogin(navigate);
       toast.success("أهلاً بيك!");
     } catch (err: any) {
-      setError(err.message);
+      setError(errorMessage(err, "تعذر تسجيل الدخول. جرّب تاني."));
     } finally {
       setBusy(false);
     }
@@ -86,7 +87,7 @@ function Login() {
       await routeAfterLogin(navigate);
       toast.success("أهلاً بيك! دخلت بالكود بنجاح.");
     } catch (err: any) {
-      setError(err.message);
+      setError(errorMessage(err, "تعذر الدخول بالكود. جرّب تاني."));
     } finally {
       setBusy(false);
     }

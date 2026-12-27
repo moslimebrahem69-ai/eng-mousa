@@ -20,6 +20,7 @@ import { Card, Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
 import { openStoredFile } from "@/lib/open-file";
+import { errorMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/admin/books")({
   head: () => ({
@@ -227,7 +228,7 @@ function AdminBooks() {
                       try {
                         await openStoredFile(book.file_path, { seconds: 600 });
                       } catch (err) {
-                        toast.error(err instanceof Error ? err.message : "تعذر فتح الملف");
+                        toast.error(errorMessage(err, "تعذر فتح الملف. جرّب تاني."));
                       }
                     }}
                   >

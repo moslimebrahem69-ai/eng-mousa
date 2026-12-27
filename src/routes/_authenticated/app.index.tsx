@@ -21,6 +21,7 @@ import { percent, shortName } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
 import { toast } from "sonner";
 import { openStoredFile } from "@/lib/open-file";
+import { errorMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/app/")({
   head: () => ({
@@ -130,7 +131,16 @@ function Dashboard() {
         </span>
       </header>
 
-      {/* hero: progress ring */}
+      {/* hero: progress ring, or a clear empty state when the grade has no content yet */}
+      {totalLessons === 0 ? (
+        <section className="mt-4 rounded-[26px] border border-border bg-card p-5 shadow-soft animate-rise">
+          <h2 className="text-[16px] font-bold text-navy">المنهج لسه ما اتنشرش لصفك</h2>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+            المدرس لسه بيجهّز وحدات ودروس {me.gradeName ?? "صفك"}. أول ما تتنشر هتلاقيها هنا،
+            وهنبلّغك بالإعلانات.
+          </p>
+        </section>
+      ) : (
       <section className="relative mt-4 overflow-hidden rounded-[26px] bg-navy p-5 text-navy-foreground shadow-card animate-rise md:p-7">
         <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.07]" aria-hidden />
         <div className="pointer-events-none absolute -left-10 -top-10 size-52 rounded-full bg-primary/25 blur-3xl" aria-hidden />
@@ -183,6 +193,7 @@ function Dashboard() {
           </div>
         </div>
       </section>
+      )}
 
       {/* stat tiles */}
       <div className="mt-2.5 grid grid-cols-2 gap-2.5">
@@ -275,7 +286,7 @@ function Dashboard() {
                   try {
                     await openStoredFile(b.file_path, { download: true, seconds: 600 });
                   } catch (err) {
-                    toast.error(err instanceof Error ? err.message : "تعذر فتح الملف");
+                    toast.error(errorMessage(err, "تعذر فتح الملف. جرّب تاني."));
                   }
                 }}
                 className="press flex flex-col gap-2 rounded-2xl border border-border bg-card p-3.5 text-start shadow-soft"
