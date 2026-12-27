@@ -9,7 +9,7 @@ import { ErrorState, Loading } from "@/components/brand";
 import { NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { percent, shortName } from "@/lib/identity";
-import { counted, fmtDate, num, pct } from "@/components/data-viz";
+import { counted, fmtDate, num, pct, toArabicDigits } from "@/components/data-viz";
 import { AdminHeader, EmptyRow, Num, Panel, Stat } from "@/components/admin/kit";
 import { CheckCircle2, ClipboardList, TrendingUp } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
@@ -155,6 +155,11 @@ function Results() {
   );
 }
 
+/** أرقام عربية في الخانة، وبنحوّلها للاتيني وقت الحساب. */
+function latinDigits(value: string): string {
+  return value.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+}
+
 function GradeDialog({ attempt, onClose }: { attempt: any; onClose: () => void }) {
   const q = useQuery({
     queryKey: ["grade", attempt.id],
@@ -169,64 +174,113 @@ function GradeDialog({ attempt, onClose }: { attempt: any; onClose: () => void }
       ).data ?? [],
   });
   const [marks, setMarks] = useState<Record<string, string>>({});
+  const answers = [...(q.data ?? [])].sort(
+    (a: any, b: any) => (a.questions?.sort_order ?? 0) - (b.questions?.sort_order ?? 0),
+  );
+  const totalMarks = answers.reduce((n: number, a: any) => n + Number(a.questions?.max_marks ?? 0), 0);
+  const awarded = answers.reduce(
+    (n: number, a: any) => n + Number(marks[a.id] ?? a.awarded_marks ?? 0),
+    0,
+  );
+
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent dir="rtl" className="max-h-[85vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>
-            {shortName(attempt.profiles?.full_name)} · {attempt.assessments?.title}
+      <DialogContent dir="rtl" className="max-h-[88vh] gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <DialogHeader className="border-b border-border px-5 py-4">
+          <DialogTitle className="text-[15px] leading-snug text-navy">
+            {attempt.profiles?.full_name || "طالب"}
           </DialogTitle>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground">
+            <span>{attempt.assessments?.title}</span>
+            <span>·</span>
+            <span>{fmtDate(attempt.submitted_at ?? attempt.started_at)}</span>
+            <span>·</span>
+            <Num className="font-bold text-navy">
+              {num(awarded)} / {num(totalMarks)}
+            </Num>
+          </p>
         </DialogHeader>
-        {q.isLoading ? (
-          <Loading />
-        ) : (
-          <ul className="space-y-3">
-            {[...(q.data ?? [])]
-              .sort((a: any, b: any) => a.questions.sort_order - b.questions.sort_order)
-              .map((a: any) => (
-                <li key={a.id} className="rounded-2xl bg-surface p-3 text-sm">
-                  <p className="font-bold text-navy">{a.questions.question_text}</p>
-                  <p className="mt-1">
-                    إجابة الطالب: <span className="font-bold">{a.response || "—"}</span>
-                  </p>
-                  {a.questions.correct_answer && (
-                    <p className="text-success">الصحيحة: {a.questions.correct_answer}</p>
-                  )}
-                  <div className="mt-2 flex items-center gap-2">
-                    <Input
-                      type="number"
-                      className="h-9 w-24"
-                      min={0}
-                      max={a.questions.max_marks}
-                      step="0.5"
-                      value={marks[a.id] ?? a.awarded_marks ?? ""}
-                      onChange={(e) => setMarks({ ...marks, [a.id]: e.target.value })}
-                    />
-                    <span>/ {a.questions.max_marks}</span>
-                    <Button
-                      size="sm"
-                      onClick={async () => {
-                        const { error } = await supabase.rpc("grade_answer", {
-                          _answer: a.id,
-                          _marks: Number(marks[a.id] ?? a.awarded_marks ?? 0),
-                        });
-                        if (error) toast.error(errMsg(error));
-                        else {
-                          toast.success("تم");
-                          q.refetch();
+
+        <div className="max-h-[calc(88vh-9rem)] overflow-y-auto">
+          {q.isLoading ? (
+            <Loading />
+          ) : answers.length === 0 ? (
+            <p className="px-5 py-6 text-[13px] text-muted-foreground">مفيش إجابات محفوظة للمحاولة دي.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {answers.map((a: any, i: number) => {
+                const max = Number(a.questions?.max_marks ?? 0);
+                const given = marks[a.id] ?? a.awarded_marks ?? "";
+                const correct = a.questions?.correct_answer;
+                const right =
+                  correct != null && String(a.response ?? "").trim() === String(correct).trim();
+                return (
+                  <li key={a.id} className="px-5 py-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="min-w-0 text-[13px] font-bold leading-snug text-navy">
+                        <Num className="me-1.5 text-muted-foreground">{num(i + 1)}.</Num>
+                        {a.questions?.question_text}
+                      </p>
+                      <Num className="shrink-0 text-[11.5px] font-bold text-muted-foreground">
+                        {num(max)} درجة
+                      </Num>
+                    </div>
+
+                    <div className="mt-2 grid gap-1 text-[12.5px] sm:grid-cols-2">
+                      <p className="flex items-baseline gap-1.5">
+                        <span className="text-muted-foreground">إجابة الطالب:</span>
+                        <span className="font-bold text-navy">{a.response || "—"}</span>
+                      </p>
+                      {correct != null && correct !== "" && (
+                        <p className="flex items-baseline gap-1.5">
+                          <span className="text-muted-foreground">الصحيحة:</span>
+                          <span className={right ? "font-bold text-success" : "font-bold text-destructive"}>
+                            {correct}
+                          </span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="mt-2 flex items-center gap-2">
+                      <Input
+                        type="text"
+                        dir="ltr"
+                        inputMode="decimal"
+                        className="h-8 w-20 text-center tabular-nums"
+                        value={toArabicDigits(String(given))}
+                        onChange={(e) =>
+                          setMarks({ ...marks, [a.id]: latinDigits(e.target.value).replace(/[^\d.]/g, "") })
                         }
-                      }}
-                    >
-                      حفظ
-                    </Button>
-                    {a.grading_status === "needs_review" && (
-                      <span className="text-xs font-bold text-warning">بانتظار التصحيح</span>
-                    )}
-                  </div>
-                </li>
-              ))}
-          </ul>
-        )}
+                      />
+                      <Num className="text-[12px] text-muted-foreground">/ {num(max)}</Num>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="h-8 px-3 text-[12px]"
+                        onClick={async () => {
+                          const { error } = await supabase.rpc("grade_answer", {
+                            _answer: a.id,
+                            _marks: Number(latinDigits(String(marks[a.id] ?? a.awarded_marks ?? 0)) || 0),
+                          });
+                          if (error) toast.error(errMsg(error));
+                          else {
+                            toast.success("تم حفظ الدرجة");
+                            q.refetch();
+                          }
+                        }}
+                      >
+                        حفظ
+                      </Button>
+                      {a.grading_status === "needs_review" && (
+                        <span className="text-[11.5px] font-bold text-warning">بانتظار التصحيح</span>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );
