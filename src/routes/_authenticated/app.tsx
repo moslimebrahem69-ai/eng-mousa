@@ -1,9 +1,18 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { BarChart3, BookOpen, Home, LayoutDashboard, LogOut, UserRound } from "lucide-react";
+import {
+  BarChart3,
+  BookOpen,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  MessageCircle,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Logo, Loading } from "@/components/brand";
+import { Logo, Loading, Empty } from "@/components/brand";
 import { useMe, useSignOut } from "@/hooks/use-me";
-import { shortName } from "@/lib/identity";
+import { CONTACT, shortName } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/app")({
@@ -34,6 +43,45 @@ const DESKTOP_TABS = [
 function AppLayout() {
   const me = useMe();
   const signOut = useSignOut();
+
+  // A profile with no role row can sign in but has no permissions. Say so plainly
+  // instead of dropping them into a shell that quietly returns nothing.
+  if (!me.isLoading && me.data && me.data.roles.length === 0) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-background px-4 py-10">
+        <div className="w-full max-w-md">
+          <div className="mb-6 flex justify-center">
+            <Logo />
+          </div>
+          <Empty
+            title="حسابك لسه مش مفتوح"
+            hint="الحساب موجود، بس لسه مفيش له صلاحيات على المنصة. كلّم م. موسى وهو هيفعّلهولك."
+            icon={<ShieldCheck className="size-6" />}
+          >
+            <div className="flex flex-col items-center gap-2">
+              <a
+                href={CONTACT.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-success/10 px-4 py-2.5 text-sm font-bold text-success"
+              >
+                <MessageCircle className="size-4" /> تواصل واتساب
+              </a>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={signOut}
+                className="rounded-lg text-muted-foreground"
+              >
+                <LogOut className="size-4" /> تسجيل الخروج
+              </Button>
+            </div>
+          </Empty>
+        </div>
+      </div>
+    );
+  }
+
   const displayName = shortName(me.data?.full_name) || "حساب الطالب";
   const initials = displayName
     .split(" ")

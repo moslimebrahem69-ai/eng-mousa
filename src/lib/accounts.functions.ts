@@ -1,25 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import {
-  isValidUsername,
-  normalizeAccessCode,
-  normalizeUsername,
-  usernameToEmail,
-} from "./identity";
-
-async function sha256(text: string) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(buf))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-function randomCode(len = 8) {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = crypto.getRandomValues(new Uint8Array(len));
-  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
-}
+import { isValidUsername, normalizeUsername, usernameToEmail } from "./identity";
 
 const accountInput = z.object({
   fullName: z.string().trim().min(2).max(100),
@@ -227,63 +209,46 @@ export const setAccountStatus = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export const generateAccessCode = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
-    z.object({ studentId: z.string().uuid(), days: z.number().int().min(1).max(365) }).parse(d),
-  )
-  .handler(async ({ data, context }) => {
-    await assertCanManage(context, data.studentId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const code = randomCode(8);
-    const { error } = await supabaseAdmin.from("access_codes").insert({
-      student_id: data.studentId,
-      code_hash: await sha256(code),
-      code_hint: code.slice(-3),
-      expires_at: new Date(Date.now() + data.days * 86400000).toISOString(),
-      created_by: context.userId,
-    });
-    if (error) throw new Error(error.message);
-    // Shown once to the teacher; only the hash is stored.
-    return { code: `${code.slice(0, 4)}-${code.slice(4)}` };
-  });
-
-/** Public: exchange a valid access code for a one-time sign-in token. */
-export const redeemAccessCode = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ code: z.string().min(4).max(20) }).parse(d))
+export const resolveLoginEmail = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ identifier: z.string().trim().min(1).max(160) }).parse(d))
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const hash = await sha256(normalizeAccessCode(data.code));
-    const { data: row } = await supabaseAdmin
-      .from("access_codes")
-      .select("*")
-      .eq("code_hash", hash)
-      .maybeSingle();
-    const invalid = new Error("الكود غير صحيح أو انتهت صلاحيته. اطلب كود جديد من المدرس.");
-    if (!row || row.revoked) throw invalid;
-    if (row.expires_at && new Date(row.expires_at) < new Date()) throw invalid;
-    const { data: profile } = await supabaseAdmin
-      .from("profiles")
-      .select("username, status")
-      .eq("id", row.student_id)
-      .single();
-    if (!profile || profile.status !== "active")
-      throw new Error("الحساب موقوف حالياً. تواصل مع المدرس.");
-    const { data: link, error } = await supabaseAdmin.auth.admin.generateLink({
-      type: "magiclink",
-      email: usernameToEmail(profile.username),
-    });
-    if (error || !link.properties?.hashed_token) throw new Error("تعذر تسجيل الدخول بالكود حالياً");
-    await supabaseAdmin
-      .from("access_codes")
-      .update({
-        redeemed_at: row.redeemed_at ?? new Date().toISOString(),
-        last_used_at: new Date().toISOString(),
-        use_count: row.use_count + 1,
-        // الكود بيتحرق بعد أول استخدام ناجح، عشان لو حد شافه ميستخدمهوش تاني
-        revoked: true,
-      })
-      .eq("id", row.id);
-    return { tokenHash: link.properties.hashed_token, firstTime: !row.redeemed_at };
-  });
+    const raw = data.identifier.trim();
+    if (raw.includes("@")) return { email: raw.toLowerCase(), reason: null as null | string };
 
+    const username = normalizeUsername(raw);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const found = new Set<string>();
+
+    // 1) the app's own username index
+    const { data: rows } = await supabaseAdmin
+      .from("profiles")
+      .select("id, username")
+      .ilike("username", username);
+    for (const row of rows ?? []) {
+      const { data: got } = await supabaseAdmin.auth.admin.getUserById(row.id);
+      if (got?.user?.email) found.add(got.user.email.toLowerCase());
+    }
+
+    // 2) accounts whose address local part matches, even without a profile username
+    if (found.size !== 1) {
+      for (let page = 1; page <= 20; page++) {
+        const { data: list, error: listError } = await supabaseAdmin.auth.admin.listUsers({
+          page,
+          perPage: 200,
+        });
+        if (listError) break;
+        for (const u of list.users) {
+          if (u.email && (u.email.split("@")[0] ?? "").toLowerCase() === username) {
+            found.add(u.email.toLowerCase());
+          }
+        }
+        if (list.users.length < 200) break;
+      }
+    }
+
+    const emails = [...found];
+    if (emails.length === 1) return { email: emails[0], reason: null as null | string };
+    if (emails.length > 1) return { email: null as string | null, reason: "ambiguous" };
+    return { email: null as string | null, reason: "not_found" };
+  });
