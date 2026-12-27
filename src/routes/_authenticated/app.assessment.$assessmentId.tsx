@@ -375,7 +375,7 @@ function Runner({
             onClick={() => {
               const msg =
                 answered < questions.length
-                  ? `جاوبت ${answered} من ${questions.length}. متأكد إنك عايز تسلّم؟`
+                  ? `جاوبت ${toArabicDigits(answered)} من ${toArabicDigits(questions.length)}. متأكد إنك عايز تسلّم؟`
                   : "متأكد إنك عايز تسلّم الاختبار؟";
               if (confirm(msg)) submit();
             }}

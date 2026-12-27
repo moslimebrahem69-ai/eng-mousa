@@ -199,7 +199,7 @@ function Dashboard() {
       <div className="mt-2.5 grid grid-cols-2 gap-2.5">
         <div className="rounded-[22px] border border-border bg-card p-4 shadow-soft">
           <div className="text-[34px] font-bold leading-none tracking-tight text-navy md:text-[40px]">
-            <CountUp to={submitted.length} />
+            {submitted.length === 0 ? "—" : <CountUp to={submitted.length} />}
           </div>
           <p className="mt-1.5 text-[11.5px] font-semibold text-muted-foreground">اختبارات اتعملت</p>
         </div>

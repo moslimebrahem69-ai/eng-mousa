@@ -2,9 +2,9 @@
 export function arabicText(value?: string | null): string {
   if (!value) return "";
   return value
-    .replace(/الاول\b/g, "الأول")
-    .replace(/الاولى\b/g, "الأولى")
-    .replace(/الثانى\b/g, "الثاني")
-    .replace(/الاخير\b/g, "الأخير")
-    .replace(/اعدادى\b/g, "إعدادي");
+    .replace(/الاول(?!\p{L})/gu, "الأول")
+    .replace(/الاولى(?!\p{L})/gu, "الأولى")
+    .replace(/الثانى(?!\p{L})/gu, "الثاني")
+    .replace(/الاخير(?!\p{L})/gu, "الأخير")
+    .replace(/اعدادى(?!\p{L})/gu, "إعدادي");
 }
