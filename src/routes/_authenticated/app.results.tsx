@@ -85,7 +85,7 @@ function Results() {
       {att.length === 0 ? (
         <Empty title="لسه مفيش نتايج" hint="ادخل أي اختبار ونتيجتك هتظهر هنا." />
       ) : (
-        <ul className="space-y-2">
+        <ul className="stagger space-y-2">
           {att.map((a: any) => (
             <li key={a.id}>
               {a.status === "in_progress" ? (

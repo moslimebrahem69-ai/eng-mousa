@@ -211,6 +211,35 @@ function Home() {
   };
 
 
+  const [currentSection, setCurrentSection] = useState<string>("");
+  useEffect(() => {
+    const els = NAV.map((n) => document.getElementById(n.href.slice(1))).filter(
+      (el): el is HTMLElement => Boolean(el),
+    );
+    if (!els.length) return;
+    let raf = 0;
+    const compute = () => {
+      raf = 0;
+      const line = window.innerHeight * 0.35;
+      let current = "";
+      for (const el of els) {
+        if (el.getBoundingClientRect().top <= line) current = "#" + el.id;
+      }
+      setCurrentSection(current);
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(compute);
+    };
+    compute();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
   const revealRef = useReveal<HTMLDivElement>();
 
   return (
@@ -226,20 +255,24 @@ function Home() {
         <div className="container-page flex h-16 items-center justify-between gap-4 md:h-[74px]">
           <Logo light={!scrolled && !open} />
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="التنقل الرئيسي">
-            {NAV.map((n) => (
-              <a
-                key={n.href}
-                href={n.href}
-                className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                  scrolled || open
-                    ? "text-foreground/70 hover:bg-surface hover:text-foreground"
-                    : "text-navy-foreground/70 hover:bg-navy-foreground/10 hover:text-navy-foreground"
-                }`}
-              >
-                {n.label}
-              </a>
-            ))}
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="التنقل الرئيسي">
+            {NAV.map((n) => {
+              const isCurrent = currentSection === n.href;
+              return (
+                <a
+                  key={n.href}
+                  href={n.href}
+                  aria-current={isCurrent ? "true" : undefined}
+                  className={`nav-link ${isCurrent ? "is-current" : ""} ${
+                    scrolled || open
+                      ? `text-foreground/70 hover:text-foreground ${isCurrent ? "text-foreground" : ""}`
+                      : `text-navy-foreground/70 hover:text-navy-foreground ${isCurrent ? "text-navy-foreground" : ""}`
+                  }`}
+                >
+                  {n.label}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-1 sm:gap-1.5">
@@ -681,6 +714,73 @@ function YearRail() {
     if (!el) return;
     rail.scrollTo({ left: el.offsetLeft - (rail.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
   };
+
+  // تقدّم تلقائي هادي على الموبايل بس: بيقف عند أول لمسة، وبيقف لو الشاشة مش ظاهرة،
+  // وبيلغي نفسه لو المستخدم طالب حركة أقل.
+  const activeRef = useRef(0);
+  activeRef.current = active;
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const narrow = window.matchMedia("(max-width: 767px)");
+    let stopped = false;
+    let onScreen = false;
+    let timer: number | undefined;
+
+    const clear = () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+    const run = () => {
+      clear();
+      if (stopped || !onScreen || reduced.matches || !narrow.matches) return;
+      timer = window.setInterval(() => {
+        if (stopped || !onScreen || document.hidden) return;
+        const rail2 = railRef.current;
+        if (!rail2) return;
+        const next = (activeRef.current + 1) % GRADES.length;
+        const el = rail2.children[next] as HTMLElement | undefined;
+        if (!el) return;
+        rail2.scrollTo({
+          left: el.offsetLeft - (rail2.clientWidth - el.offsetWidth) / 2,
+          behavior: "smooth",
+        });
+      }, 6000);
+    };
+    const stopForGood = () => {
+      stopped = true;
+      clear();
+    };
+
+    rail.addEventListener("pointerdown", stopForGood, { passive: true });
+    rail.addEventListener("touchstart", stopForGood, { passive: true });
+    rail.addEventListener("wheel", stopForGood, { passive: true });
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        onScreen = entries.some((e) => e.isIntersecting);
+        if (onScreen) run();
+        else clear();
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(rail);
+
+    const onVis = () => (document.hidden ? clear() : run());
+    document.addEventListener("visibilitychange", onVis);
+
+    return () => {
+      clear();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+      rail.removeEventListener("pointerdown", stopForGood);
+      rail.removeEventListener("touchstart", stopForGood);
+      rail.removeEventListener("wheel", stopForGood);
+    };
+  }, []);
 
   return (
     <div className="relative">

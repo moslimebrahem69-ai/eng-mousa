@@ -244,7 +244,7 @@ function Dashboard() {
             </p>
           </article>
           {restAnn.length > 0 && (
-            <ul className="mt-2 overflow-hidden rounded-2xl border border-border bg-card">
+            <ul className="stagger mt-2 overflow-hidden rounded-2xl border border-border bg-card">
               {restAnn.map((a) => (
                 <li
                   key={a.id}
@@ -267,7 +267,7 @@ function Dashboard() {
       {terms.length === 0 ? (
         <Empty title="مفيش ترمات متاحة لصفك لسه" hint="أول ما المدرس ينشر المحتوى هيظهر هنا." />
       ) : (
-        <div className="space-y-2">
+        <div className="stagger space-y-2">
           {terms.map((t: any) => {
             const lessonIds: string[] = t.units.flatMap((u: any) => u.lessons.map((l: any) => l.id));
             const done = lessonIds.filter((id) => completed.has(id)).length;

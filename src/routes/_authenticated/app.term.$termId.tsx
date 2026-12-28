@@ -96,7 +96,7 @@ function TermPage() {
       {units.length === 0 ? (
         <Empty title="المحتوى لسه ما اتنشرش" hint="المدرس هيضيف الوحدات والدروس قريب." />
       ) : (
-        <div className="space-y-3">
+        <div className="stagger space-y-3">
           {units.map((u: any, i: number) => {
             const lessons = [...u.lessons].sort((a: any, b: any) => a.sort_order - b.sort_order);
             const uDone = lessons.filter((l: any) => done.has(l.id)).length;

@@ -88,7 +88,7 @@ function StudentBooksPage() {
           icon={<BookOpen className="size-8" />}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+        <div className="stagger grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           {studentBooks.map((b: any) => (
             <div
               key={b.id}
