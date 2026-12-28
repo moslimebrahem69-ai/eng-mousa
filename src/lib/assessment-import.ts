@@ -72,7 +72,8 @@ export function parseQuestionBlocks(
         question_type: "true_false",
         question_text: questionText,
         options: ["صح", "خطأ"],
-        correct_answer: isTrue ? "صح" : "خطأ",
+        // الخيارات في شاشة الطالب ثابتة "صح" و"غلط"، فلازم الإجابة تتخزن بنفس اللفظ.
+        correct_answer: isTrue ? "صح" : "غلط",
         sort_order: firstSortOrder + questions.length,
         max_marks: marks,
       });
