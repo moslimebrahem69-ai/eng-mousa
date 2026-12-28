@@ -438,7 +438,11 @@ function Home() {
       {/* ---------- how it works ---------- */}
       <section id="how" data-reveal className="reveal section-y scroll-mt-20">
         <div className="container-page">
-          <SectionHead kicker="خطوات بسيطة" title="إزاي تبدأ في ٥ خطوات" />
+          <SectionHead
+            kicker="خطوات بسيطة"
+            title="إزاي تبدأ في ٥ خطوات"
+            sub="من أول ما تفتح الصفحة لحد ما تتابع تقدمك، كله في خطوات قليلة ومجاناً."
+          />
           <ol
             data-stagger
             className="relative mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-3"
