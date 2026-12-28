@@ -1,7 +1,6 @@
 import { TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
-import { toArabicDigits } from "@/components/data-viz";
 
 /** زر الإرسال: بيعرض حالة الشغل بدل ما يسيب المستخدم يدوس تاني ويبعت مرتين. */
 export function SubmitButton({
@@ -73,7 +72,9 @@ export function FormError({
           </button>
         )}
         {code && (
-          <span className="text-[10.5px] font-bold text-muted-foreground">كود: {toArabicDigits(code)}</span>
+          <span className="text-[10.5px] font-bold text-muted-foreground">
+            كود: <span dir="ltr">{code}</span>
+          </span>
         )}
       </div>
     </div>

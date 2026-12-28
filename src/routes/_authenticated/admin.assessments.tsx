@@ -2,6 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
+import { FormError, SubmitButton } from "@/components/form-state";
+import { errorDetail } from "@/lib/errors";
 import { ChevronLeft, ClipboardList, Plus } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdminHeader, EmptyRow, Num, Panel } from "@/components/admin/kit";
@@ -27,6 +29,8 @@ const TYPES: Record<string, string> = {
 };
 
 function Assessments() {
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState<{ title: string; hint: string; code?: string | undefined } | null>(null);
   const navigate = useNavigate();
   const [gradeId, setGradeId] = useState(4);
   const [title, setTitle] = useState("");
@@ -62,23 +66,32 @@ function Assessments() {
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pending) return;
     if (!termId) return toast.error("اختار الترم");
     if ((type === "lesson" || type === "unit") && !unitId) return toast.error("اختار الوحدة");
     if (type === "lesson" && !lessonId) return toast.error("اختار الدرس");
-    const { data, error } = await supabase
-      .from("assessments")
-      .insert({
-        grade_id: gradeId,
-        title,
-        assessment_type: type,
-        term_id: termId,
-        unit_id: type === "lesson" || type === "unit" ? unitId : null,
-        lesson_id: type === "lesson" ? lessonId : null,
-      })
-      .select("id")
-      .single();
-    if (error) return toast.error(error.message);
-    navigate({ to: "/admin/assessment/$id", params: { id: data.id } });
+    setFailure(null);
+    setPending(true);
+    try {
+      const { data, error } = await supabase
+        .from("assessments")
+        .insert({
+          grade_id: gradeId,
+          title,
+          assessment_type: type,
+          term_id: termId,
+          unit_id: type === "lesson" || type === "unit" ? unitId : null,
+          lesson_id: type === "lesson" ? lessonId : null,
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+      navigate({ to: "/admin/assessment/$id", params: { id: data.id } });
+    } catch (err) {
+      setFailure(errorDetail(err));
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
@@ -225,9 +238,12 @@ function Assessments() {
               </NativeSelect>
             </Field>
           )}
-          <Button className="mt-1 h-11 w-full rounded-lg font-bold">
+          {failure && (
+            <FormError title={failure.title} hint={failure.hint} code={failure.code} onRetry={() => setFailure(null)} />
+          )}
+          <SubmitButton pending={pending} pendingLabel="بنعمل الاختبار…" className="mt-1 h-11 rounded-lg">
             <Plus className="size-4" /> إنشاء ومتابعة
-          </Button>
+          </SubmitButton>
         </form>
         </DialogContent>
       </Dialog>

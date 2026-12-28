@@ -5,6 +5,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { FormError, SubmitButton } from "@/components/form-state";
 import { ArrowRight, Plus, Trash2, Eye, Wand2, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
 import { num } from "@/components/data-viz";
 import { parseQuestionBlocks } from "@/lib/assessment-import";
-import { errorMessage } from "@/lib/errors";
+import { errorMessage, errorDetail } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/admin/assessment/$id")({
   head: () => ({ meta: pageMetadata("إعداد الاختبار | Eng Mousa", "تحرير أسئلة الاختبار ومفتاح الإجابة وموعد الإتاحة.", true) }),
@@ -355,24 +356,33 @@ function AssessmentEditor() {
 
 function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () => void }) {
   const [x, setX] = useState({ ...q, options: Array.isArray(q.options) ? q.options : [] });
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState<{ title: string; hint: string; code?: string | undefined } | null>(null);
   const save = async () => {
+    if (pending) return;
     const opts = x.options.map((o: string) => o.trim()).filter(Boolean);
     if (x.question_type === "mcq" && !opts.includes(x.correct_answer))
       return toast.error("اختار الإجابة الصحيحة من الاختيارات المكتوبة بالأسفل");
-    const { error } = await supabase
-      .from("questions")
-      .update({
-        question_text: x.question_text,
-        options: opts,
-        correct_answer: x.correct_answer || null,
-        max_marks: Number(x.max_marks),
-        explanation: x.explanation || null,
-      })
-      .eq("id", q.id);
-    if (error) toast.error(error.message);
-    else {
+    setFailure(null);
+    setPending(true);
+    try {
+      const { error } = await supabase
+        .from("questions")
+        .update({
+          question_text: x.question_text,
+          options: opts,
+          correct_answer: x.correct_answer || null,
+          max_marks: Number(x.max_marks),
+          explanation: x.explanation || null,
+        })
+        .eq("id", q.id);
+      if (error) throw error;
       toast.success(`تم حفظ تعديلات السؤال`);
       onChange();
+    } catch (err) {
+      setFailure(errorDetail(err));
+    } finally {
+      setPending(false);
     }
   };
   return (
@@ -498,14 +508,21 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
         </Field>
       </div>
 
-      <div className="mt-4 flex justify-end">
-        <Button
-          size="sm"
-          onClick={save}
-          className="rounded-xl bg-primary text-primary-foreground font-bold px-6"
-        >
-          حفظ تعديلات السؤال
-        </Button>
+      <div className="mt-4 space-y-2">
+        {failure && (
+          <FormError title={failure.title} hint={failure.hint} code={failure.code} onRetry={() => setFailure(null)} />
+        )}
+        <div className="flex justify-end">
+          <SubmitButton
+            type="button"
+            onClick={save}
+            pending={pending}
+            pendingLabel="بيتحفظ…"
+            className="h-9 w-auto rounded-xl px-6 text-[13px]"
+          >
+            حفظ تعديلات السؤال
+          </SubmitButton>
+        </div>
       </div>
     </Card>
   );
