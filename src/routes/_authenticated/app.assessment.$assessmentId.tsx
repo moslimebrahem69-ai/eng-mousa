@@ -309,7 +309,7 @@ function Runner({
       </div>
       <section key={q.id} className="rounded-[24px] border border-border bg-card p-5 shadow-soft animate-rise">
         <p className="text-[11.5px] font-bold text-primary-deep">
-          سؤال {toArabicDigits(i + 1)} من {toArabicDigits(questions.length)} ·{" "}
+          سؤال {toArabicDigits(i + 1)} من {toArabicDigits(questions.length)}،{" "}
           {num(q.max_marks)} درجة
         </p>
         <h2 className="mt-2 whitespace-pre-line text-[19px] font-bold leading-relaxed text-navy md:text-xl">

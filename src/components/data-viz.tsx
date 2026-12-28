@@ -130,16 +130,11 @@ export function ProgressRing({
   );
 }
 
-/**
- * One number formatter for the whole product: Arabic-Indic digits, always.
- * الصفر العربي في الخط ده نقطة صغيرة، ولو ظهر لوحده بيتقري كنقطة أو شرطة،
- * فالصفر بيتكتب كلمة «صفر». الأصفار اللي جوه رقم (٢٠٢٦) بتفضل رقم.
- */
+/** One number formatter for the whole product: Arabic-Indic digits, always. */
 export function num(value: number | string | null | undefined): string {
-  if (value == null || value === "") return "—";
+  if (value == null || value === "") return "٠";
   const n = Number(value);
-  if (Number.isNaN(n)) return "—";
-  if (n === 0) return "صفر";
+  if (Number.isNaN(n)) return "٠";
   return toArabicDigits(n);
 }
 
