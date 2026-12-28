@@ -20,7 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { AdminHeader, EmptyRow, IconAction, Panel } from "@/components/admin/kit";
 import { counted } from "@/components/data-viz";
 import { Input } from "@/components/ui/input";
-import { Loading } from "@/components/brand";
+import { ErrorState, Loading } from "@/components/brand";
 import { Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
@@ -81,7 +81,7 @@ function AdminBooks() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewTitle, setPreviewTitle] = useState<string>("");
 
-  const { data: books, isLoading } = useQuery({
+  const { data: books, isLoading, isError, refetch } = useQuery({
     queryKey: ["books"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -192,7 +192,15 @@ function AdminBooks() {
         }
       />
 
-        {isLoading ? (
+        {isError ? (
+          <Panel>
+            <ErrorState
+              title="الملفات ما اتحملتش"
+              hint="اتأكد من الاتصال وجرّب تاني. مفيش حاجة اتغيرت في ملفاتك."
+              onRetry={() => void refetch()}
+            />
+          </Panel>
+        ) : isLoading ? (
           <Loading />
         ) : books?.length === 0 ? (
           <Panel>

@@ -46,6 +46,10 @@ function AssessmentEditor() {
         supabase.from("assessments").select("*").eq("id", id).single(),
         supabase.from("questions").select("*").eq("assessment_id", id).order("sort_order"),
       ]);
+      // A failed read used to come back as {a: null}, which left the page on the
+      // loading line forever instead of the error state.
+      if (a.error) throw a.error;
+      if (qs.error) throw qs.error;
       return { a: a.data!, qs: qs.data ?? [] };
     },
   });
@@ -58,13 +62,20 @@ function AssessmentEditor() {
     if (q.data) setS(q.data.a);
   }, [q.data]);
 
-  if (q.isError) return (
-    <ErrorState
-      title="الاختبار مش موجود"
-      hint="ممكن يكون اتحذف أو اللينك قديم. ارجع لصفحة الاختبارات."
-      onRetry={() => q.refetch()}
-    />
-  );
+  if (q.isError) {
+    const gone = (q.error as { code?: string } | null)?.code === "PGRST116";
+    return (
+      <ErrorState
+        title={gone ? "الاختبار مش موجود" : "الاختبار ما اتحملش"}
+        hint={
+          gone
+            ? "ممكن يكون اتحذف أو اللينك قديم. ارجع لصفحة الاختبارات."
+            : "اتأكد من الاتصال وجرّب تاني. مفيش حاجة اتغيرت في الاختبار."
+        }
+        onRetry={() => q.refetch()}
+      />
+    );
+  }
   if (q.isLoading || !q.data || !s) return <Loading />;
 
   const save = async () => {
