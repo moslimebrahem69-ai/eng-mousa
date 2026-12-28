@@ -155,14 +155,18 @@ function AssessmentEditor() {
 
   return (
     <div className="mx-auto min-w-0 max-w-4xl space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2">
+      <div className="min-w-0">
         <Link
           to="/admin/assessments"
-          className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-muted-foreground transition-colors hover:text-primary"
+          className="inline-flex items-center gap-1.5 text-[12px] font-bold text-muted-foreground transition-colors hover:text-primary"
         >
-          <ArrowRight className="size-4" /> الاختبارات
+          <ArrowRight className="size-3.5" /> الاختبارات
         </Link>
-        <div className="flex flex-wrap gap-2">
+        <AdminHeader
+          title="إعداد الاختبار"
+          sub={counted(q.data.qs.length, { one: "سؤال واحد", two: "سؤالان", few: "أسئلة", many: "سؤال", zero: "مفيش أسئلة" })}
+          actions={
+            <>
           <Button
             onClick={save}
             disabled={saving}
@@ -181,10 +185,10 @@ function AssessmentEditor() {
               <Eye className="mr-2 size-4" /> معاينة كطالب
             </Link>
           </Button>
-        </div>
+            </>
+          }
+        />
       </div>
-
-      <AdminHeader title="إعداد الاختبار" sub={counted(q.data.qs.length, { one: "سؤال واحد", two: "سؤالان", few: "أسئلة", many: "سؤال", zero: "مفيش أسئلة" })} />
 
       {saveFailure && (
         <FormError
@@ -251,7 +255,7 @@ function AssessmentEditor() {
           </Field>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/30 p-4 rounded-2xl">
+        <div className="grid grid-cols-1 gap-3 rounded-xl bg-surface-2/60 p-3 md:grid-cols-2">
           <Field label="تاريخ بداية الاختبار (متاح من)">
             <Input
               type="datetime-local"
@@ -296,13 +300,13 @@ function AssessmentEditor() {
         </div>
       </Card>
 
-      <Card className="p-6 rounded-3xl border-2 border-primary/20 bg-primary/5 shadow-soft">
+      <Card className="rounded-xl border border-border bg-card p-4 shadow-soft">
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-primary text-primary-foreground rounded-xl shadow-lg">
-            <Wand2 className="size-6" />
+          <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+            <Wand2 className="size-4.5" />
           </div>
           <div>
-            <h2 className="text-xl font-black text-foreground">
+            <h2 className="text-[15px] font-bold text-navy">
               المُعالج السريع للأسئلة (نسخ ولصق من الوورد مباشرة)
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
@@ -311,9 +315,8 @@ function AssessmentEditor() {
           </div>
         </div>
 
-        <div className="bg-card border border-border p-4 rounded-2xl mb-4 text-sm text-muted-foreground">
-          <strong>مثال التنسيق المدعوم:</strong>
-          <br />
+        <div className="mb-3 rounded-lg border border-dashed border-border bg-transparent p-3 text-[12.5px] leading-relaxed text-muted-foreground">
+          <strong className="block text-[11.5px] font-bold text-navy/70">مثال التنسيق المدعوم</strong>
           .1 أي من التقنيات التالية تسمح للأجهزة بالاتصال؟
           <br />
           أ) AI
@@ -324,9 +327,9 @@ function AssessmentEditor() {
         </div>
 
         <Textarea
-          rows={10}
+          rows={6}
           placeholder="الصق الأسئلة هنا..."
-          className="text-base leading-relaxed bg-card rounded-2xl border-border font-mono"
+          className="rounded-xl border-border bg-background font-mono text-[14px] leading-relaxed"
           value={fastModeText}
           onChange={(e) => setFastModeText(e.target.value)}
         />
@@ -351,14 +354,14 @@ function AssessmentEditor() {
         <h2 className="text-[16px] font-bold text-navy">
           الأسئلة الحالية (<Num>{num(q.data.qs.length)}</Num>)
         </h2>
-        <div className="flex min-w-0 flex-wrap gap-1.5">
+        <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
           {Object.entries(QTYPES).map(([k, v]) => (
             <Button
               key={k}
               variant="outline"
               size="sm"
               onClick={() => addQ(k)}
-              className="h-8 rounded-lg border-border px-2 text-[11.5px] font-bold"
+              className="h-8 justify-start rounded-lg border-border px-2 text-[11.5px] font-bold"
             >
               <Plus className="size-3.5" /> {v}
             </Button>
@@ -407,16 +410,17 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
     }
   };
   return (
-    <Card className="p-5 rounded-2xl border border-border shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
-      <div className="absolute top-0 right-0 w-1.5 h-full bg-primary/40 group-hover:bg-primary transition-colors" />
+    <Card className="group relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-soft transition-colors hover:border-primary/30">
       <div className="flex items-start justify-between mb-4">
-        <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-foreground text-sm font-bold">
-          سؤال {n} · {QTYPES[q.question_type]}
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-2 px-2.5 py-1 text-[12px] font-bold text-navy/75">
+          <span className="text-primary">سؤال {num(n)}</span>
+          <span className="text-border">·</span>
+          <span>{QTYPES[q.question_type]}</span>
         </span>
         <Button
-          size="sm"
-          variant="destructive"
-          className="rounded-lg opacity-80 hover:opacity-100"
+          size="icon"
+          variant="ghost"
+          className="-mr-1 -mt-1 size-8 rounded-lg text-muted-foreground/70 hover:bg-destructive/10 hover:text-destructive"
           onClick={async () => {
             if (confirm("متأكد من حذف هذا السؤال؟")) {
               await supabase.from("questions").delete().eq("id", q.id);
@@ -430,14 +434,14 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
 
       <Textarea
         rows={2}
-        className="font-bold text-lg mb-4 rounded-xl border-border bg-card"
+        className="mb-3 rounded-xl border-border bg-background text-[15px] font-bold leading-relaxed"
         value={x.question_text}
         onChange={(e) => setX({ ...x, question_text: e.target.value })}
         placeholder="اكتب نص السؤال هنا..."
       />
 
       {x.question_type === "mcq" && (
-        <div className="space-y-3 bg-muted/20 p-4 rounded-2xl border border-border/50">
+        <div className="space-y-2.5 rounded-lg border border-border/70 bg-surface-2/40 p-3">
           <p className="text-sm font-bold text-muted-foreground mb-2">
             الاختيارات (علم على الإجابة الصحيحة):
           </p>
@@ -467,7 +471,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
               <Button
                 size="icon"
                 variant="ghost"
-                className="text-destructive hover:bg-destructive/10 rounded-xl"
+                className="size-8 shrink-0 rounded-lg text-muted-foreground/50 hover:bg-destructive/10 hover:text-destructive"
                 onClick={() =>
                   setX({ ...x, options: x.options.filter((_: any, j: number) => j !== k) })
                 }
@@ -479,7 +483,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
           <Button
             size="sm"
             variant="secondary"
-            className="rounded-xl mt-2 font-bold"
+            className="mt-1 rounded-lg bg-surface-2 font-bold text-navy hover:bg-surface-2/70"
             onClick={() => setX({ ...x, options: [...x.options, ""] })}
           >
             <Plus className="mr-1 size-4" /> إضافة اختيار
@@ -508,7 +512,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
         </Field>
       )}
 
-      <div className="grid grid-cols-[100px_1fr] gap-4 mt-4 bg-muted/30 p-4 rounded-2xl border border-border/50">
+      <div className="mt-3 grid grid-cols-[92px_1fr] gap-3 rounded-lg border border-border/70 bg-surface-2/40 p-3">
         <Field label="درجة السؤال">
           <Input
             type="number"
