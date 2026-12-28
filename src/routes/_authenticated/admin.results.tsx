@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -99,14 +99,18 @@ function Results() {
           <EmptyRow title="مفيش نتائج" hint="لما الطلاب يسلّموا، هتظهر محاولاتهم هنا." icon={<ClipboardList className="size-4" />} />
         ) : (
           <ul>
-            {rows.map((a: any) => {
+            {rows.map((a: any, i: number) => {
               const p = percent(a.score, a.max_score);
               const delivered = a.status === "submitted";
               const needsReview = a.grading_status === "needs_review";
               const passed = delivered && p >= (a.assessments?.passing_score ?? 0);
               const statusLabel = STATUS[a.status] ?? "لم يُسلَّم";
               return (
-                <li key={a.id} className="border-b border-border/60 last:border-0">
+                <li
+                  key={a.id}
+                  className="row-enter border-b border-border/60 last:border-0"
+                  style={{ "--i": Math.min(i, 12) } as CSSProperties}
+                >
                   <button
                     type="button"
                     onClick={() => setOpen(a)}

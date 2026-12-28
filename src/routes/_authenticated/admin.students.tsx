@@ -2,7 +2,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { Copy, MoreVertical, Plus, Power, RotateCcw, Search, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -157,10 +157,14 @@ function Students() {
           />
         ) : (
           <ul>
-            {list.map((s: any) => {
+            {list.map((s: any, i: number) => {
               const isRoleless = s.roles.length === 0;
               return (
-                <li key={s.id} className="border-b border-border/60 last:border-0">
+                <li
+                  key={s.id}
+                  className="row-enter border-b border-border/60 last:border-0"
+                  style={{ "--i": Math.min(i, 12) } as CSSProperties}
+                >
                   <div className="flex items-center gap-2.5 px-3.5 py-2.5">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
