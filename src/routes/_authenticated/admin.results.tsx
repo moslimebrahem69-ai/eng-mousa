@@ -226,16 +226,20 @@ function GradeDialog({
     )
       return;
     setDeleting(true);
-    const { error: e1 } = await supabase.from("attempt_answers").delete().eq("attempt_id", attempt.id);
-    if (e1) {
-      setDeleting(false);
-      toast.error(e1.message);
+    // الإجابات بتتحذف لوحدها مع المحاولة (on delete cascade)، فبنحذف المحاولة ونتأكد إنها اتحذفت فعلاً.
+    const { data: removed, error } = await supabase
+      .from("assessment_attempts")
+      .delete()
+      .eq("id", attempt.id)
+      .select("id");
+    setDeleting(false);
+    if (error) {
+      toast.error(error.message);
       return;
     }
-    const { error: e2 } = await supabase.from("assessment_attempts").delete().eq("id", attempt.id);
-    setDeleting(false);
-    if (e2) {
-      toast.error(e2.message);
+    if (!removed || removed.length === 0) {
+      // الصلاحية في قاعدة البيانات بتمنع الحذف من غير ما ترجع خطأ، فلازم نتأكد إن صف اتحذف.
+      toast.error("مقدرتش أحذف المحاولة: صلاحية الحذف لسه مش مفعّلة في قاعدة البيانات.");
       return;
     }
     toast.success("تم حذف المحاولة");
@@ -427,7 +431,7 @@ function GradeDialog({
             <Button
               size="sm"
               variant="ghost"
-              className="h-9 rounded-lg text-[12px] font-bold text-danger-ink"
+              className="h-10 rounded-lg px-2.5 text-[12px] font-bold text-danger-ink"
               disabled={deleting}
               onClick={removeAttempt}
             >
@@ -435,11 +439,11 @@ function GradeDialog({
               حذف المحاولة
             </Button>
             {onNext && (
-              <Button size="sm" variant="outline" className="h-9 rounded-lg text-[12px] font-bold" onClick={onNext}>
+              <Button size="sm" variant="outline" className="h-10 rounded-lg text-[12px] font-bold" onClick={onNext}>
                 المحاولة اللي بعدها
               </Button>
             )}
-            <Button size="sm" className="h-9 rounded-lg text-[12px] font-bold" onClick={onClose}>
+            <Button size="sm" className="h-10 rounded-lg px-4 text-[12px] font-bold" onClick={onClose}>
               تم
             </Button>
           </div>
