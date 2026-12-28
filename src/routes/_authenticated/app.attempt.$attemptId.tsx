@@ -87,7 +87,7 @@ function AttemptReview() {
                 <h1 className="text-[20px] font-bold leading-tight text-navy-foreground">
                   {passed ? "ناجح" : "محتاج مراجعة"}
                 </h1>
-                <p className="mt-1 text-[12.5px] font-semibold text-navy-foreground/70">
+                <p className="mt-1 text-[15px] font-bold text-navy-foreground/90">
                   {num(t.score)} من {num(t.max_score)} درجة
                 </p>
                 <span
@@ -135,7 +135,14 @@ function AttemptReview() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-bold text-muted-foreground">
-                      سؤال {num(i + 1)} · {num(r.awarded_marks ?? 0)} من {num(r.max_marks)}
+                      سؤال {num(i + 1)} ·{" "}
+                      {wait ? (
+                        <>بيتصحح · {num(r.max_marks)} درجة</>
+                      ) : (
+                        <>
+                          {num(r.awarded_marks ?? 0)} من {num(r.max_marks)}
+                        </>
+                      )}
                     </p>
                     <p className="mt-1 whitespace-pre-line text-[14.5px] font-bold leading-relaxed text-navy">
                       {r.question_text}
@@ -144,7 +151,7 @@ function AttemptReview() {
                       إجابتك:{" "}
                       <span className="font-bold text-foreground">{r.response || "لم تجب"}</span>
                     </p>
-                    {r.correct_answer && !ok && (
+                    {r.correct_answer && !ok && r.correct_answer !== "تصحيح يدوي" && (
                       <p className="mt-1 text-[13px] text-success">
                         الإجابة الصحيحة:{" "}
                         <span className="font-bold">{r.correct_answer}</span>
