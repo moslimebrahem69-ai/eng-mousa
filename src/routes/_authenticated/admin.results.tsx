@@ -355,7 +355,7 @@ function GradeDialog({
                     </div>
 
                     <div className="mt-2 flex flex-wrap items-center gap-2">
-                      {correct != null && correct !== "" && (
+                      {correct != null && correct !== "" && !isEssay && (
                         <p className="flex min-w-0 items-baseline gap-1.5 text-[12px]">
                           <span className="text-muted-foreground">الصحيحة:</span>
                           <span className={cn("font-bold", right ? "text-success" : "text-destructive")}>

@@ -135,9 +135,9 @@ function AttemptReview() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-bold text-muted-foreground">
-                      سؤال {num(i + 1)} ·{" "}
+                      سؤال {num(i + 1)}:{" "}
                       {wait ? (
-                        <>بيتصحح · {num(r.max_marks)} درجة</>
+                        <>بيتصحح، {num(r.max_marks)} درجة</>
                       ) : (
                         <>
                           {num(r.awarded_marks ?? 0)} من {num(r.max_marks)}
