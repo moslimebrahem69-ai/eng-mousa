@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -311,7 +310,9 @@ function Home() {
             </Link>
             <Link
               to="/login"
-              className={`nav-plain ${scrolled || open ? "text-foreground" : "text-navy-foreground"}`}
+              className={`nav-plain hidden min-[480px]:inline-flex ${
+                scrolled || open ? "text-foreground" : "text-navy-foreground"
+              }`}
             >
               تسجيل الدخول
             </Link>
@@ -342,6 +343,9 @@ function Home() {
                 </a>
               ))}
               <ThemeToggle className="mb-2 mt-2 h-12 w-full justify-center" />
+              <Button asChild variant="outline" className="mb-2 h-12 rounded-xl">
+                <Link to="/login">تسجيل الدخول</Link>
+              </Button>
               <Button asChild variant="outline" className="mb-3 h-12 rounded-xl">
                 <Link to="/signup">إنشاء حساب طالب</Link>
               </Button>
@@ -429,17 +433,12 @@ function Home() {
           <SectionHead
             kicker="الصفوف الدراسية"
             title="اختار سنتك وابدأ"
-            sub="كل سنة ليها محتواها وملفاتها واختباراتها. اسحب واختار سنتك، وهتلاقي كل حاجة مرتبة."
+            sub="كل سنة ليها محتواها وملفاتها واختباراتها، وهتلاقي كل حاجة مرتبة."
           />
         </div>
 
         <YearRail />
 
-        <div className="container-page mt-6">
-          <p className="flex items-center justify-center gap-2 text-center text-[12px] font-semibold text-muted-foreground md:hidden">
-            <ArrowLeft className="size-3.5" /> اسحب لليسار لتشوف باقي الصفوف
-          </p>
-        </div>
       </section>
 
       {/* ---------- how it works ---------- */}
@@ -589,7 +588,7 @@ function Home() {
       </section>
 
       {/* ---------- contact ---------- */}
-      <section id="contact" data-reveal className="reveal bg-surface-2 pb-16 pt-16 md:pb-24 md:pt-24">
+      <section id="contact" data-reveal className="reveal scroll-mt-20 bg-surface-2 pb-16 pt-16 md:pb-24 md:pt-24">
         <div className="container-page">
           <div className="relative overflow-hidden rounded-3xl border border-border bg-surface/80 p-6 text-center shadow-soft md:p-12">
             <div className="pointer-events-none absolute inset-0 bg-mesh" aria-hidden />
@@ -630,13 +629,18 @@ function Home() {
           deepScroll ? "translate-y-0" : "translate-y-full"
         }`}
       >
-        <div className="flex items-center gap-2 px-3 pt-2">
-          <Button asChild className="h-12 flex-1 rounded-xl text-[15px] shadow-lift">
-            <Link to="/login">
-              ابدأ التعلم الآن <ArrowLeft />
+        <div className="flex w-full min-w-0 items-center gap-2 px-3 pt-2">
+          <Button asChild className="h-12 min-w-0 flex-1 rounded-xl px-3 text-[14px] shadow-lift">
+            <Link to="/login" className="min-w-0">
+              <span className="truncate">ابدأ التعلم الآن</span>
+              <ArrowLeft className="size-4 shrink-0" />
             </Link>
           </Button>
-          <Button asChild variant="outline" className="h-12 rounded-xl border-border px-4 text-[14px]">
+          <Button
+            asChild
+            variant="outline"
+            className="h-12 shrink-0 rounded-xl border-border px-3.5 text-[13px]"
+          >
             <a href="#grades">الصفوف</a>
           </Button>
         </div>
@@ -724,123 +728,17 @@ function Home() {
 }
 
 
-/** Rail of year cards: swipeable on mobile, grid on desktop, with the centred year marked active. */
+/** شبكة كروت الصفوف: كارتِين في الصف على الموبايل، وشبكة أوسع على الديسكتوب. */
 function YearRail() {
-  const railRef = useRef<HTMLDivElement | null>(null);
-  const [active, setActive] = useState(0);
-
-  const onScroll = useCallback(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const centre = rail.scrollLeft + rail.clientWidth / 2;
-    let best = 0;
-    let bestDist = Infinity;
-    Array.from(rail.children).forEach((child, i) => {
-      const el = child as HTMLElement;
-      const childCentre = el.offsetLeft + el.offsetWidth / 2;
-      const dist = Math.abs(childCentre - centre);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = i;
-      }
-    });
-    setActive(best);
-  }, []);
-
-
-  const goTo = (i: number) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const el = rail.children[i] as HTMLElement | undefined;
-    if (!el) return;
-    rail.scrollTo({ left: el.offsetLeft - (rail.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
-  };
-
-  // تقدّم تلقائي هادي على الموبايل بس: بيقف عند أول لمسة، وبيقف لو الشاشة مش ظاهرة،
-  // وبيلغي نفسه لو المستخدم طالب حركة أقل.
-  const activeRef = useRef(0);
-  activeRef.current = active;
-  useEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const narrow = window.matchMedia("(max-width: 767px)");
-    let stopped = false;
-    let onScreen = false;
-    let timer: number | undefined;
-
-    const clear = () => {
-      if (timer !== undefined) {
-        window.clearInterval(timer);
-        timer = undefined;
-      }
-    };
-    const run = () => {
-      clear();
-      if (stopped || !onScreen || reduced.matches || !narrow.matches) return;
-      timer = window.setInterval(() => {
-        if (stopped || !onScreen || document.hidden) return;
-        const rail2 = railRef.current;
-        if (!rail2) return;
-        const next = (activeRef.current + 1) % GRADES.length;
-        const el = rail2.children[next] as HTMLElement | undefined;
-        if (!el) return;
-        rail2.scrollTo({
-          left: el.offsetLeft - (rail2.clientWidth - el.offsetWidth) / 2,
-          behavior: "smooth",
-        });
-      }, 6000);
-    };
-    const stopForGood = () => {
-      stopped = true;
-      clear();
-    };
-
-    rail.addEventListener("pointerdown", stopForGood, { passive: true });
-    rail.addEventListener("touchstart", stopForGood, { passive: true });
-    rail.addEventListener("wheel", stopForGood, { passive: true });
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        onScreen = entries.some((e) => e.isIntersecting);
-        if (onScreen) run();
-        else clear();
-      },
-      { threshold: 0.45 },
-    );
-    io.observe(rail);
-
-    const onVis = () => (document.hidden ? clear() : run());
-    document.addEventListener("visibilitychange", onVis);
-
-    return () => {
-      clear();
-      io.disconnect();
-      document.removeEventListener("visibilitychange", onVis);
-      rail.removeEventListener("pointerdown", stopForGood);
-      rail.removeEventListener("touchstart", stopForGood);
-      rail.removeEventListener("wheel", stopForGood);
-    };
-  }, []);
-
   return (
-    <div className="relative">
-      <div
-        ref={railRef}
-        onScroll={onScroll}
-        className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-[max(1rem,calc((100vw-1180px)/2))] pb-2 pt-1 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-[var(--gutter)] lg:grid-cols-3"
-        style={{ scrollbarWidth: "none" }}
-      >
-        {GRADES.map((g, i) => (
+    <div className="container-page">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 md:gap-4">
+        {GRADES.map((g) => (
           <Link
             key={g.name}
             to="/login"
             style={{ "--tint": (g as any).tint } as CSSProperties}
-            className={`grade-card group relative flex h-[268px] w-[84vw] max-w-[330px] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[26px] p-5 shadow-card transition-[transform,opacity,box-shadow] duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] md:h-[262px] md:w-auto md:max-w-none md:scale-100 md:opacity-100 ${g.bg} ${
-              active === i
-                ? "scale-100 opacity-100 shadow-float md:-translate-y-0.5"
-                : "scale-[0.93] opacity-70 md:scale-100 md:opacity-100"
-            }`}
+            className={`grade-card group relative flex h-[188px] flex-col justify-between overflow-hidden rounded-[20px] p-3 shadow-card transition-[transform,box-shadow] duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] sm:h-[206px] md:h-[262px] md:rounded-[26px] md:p-5 ${g.bg}`}
           >
             <span
               className="pointer-events-none absolute inset-0 grid-lines text-white opacity-[0.16]"
@@ -855,7 +753,7 @@ function YearRail() {
               }}
             />
             <span
-              className="grade-numeral pointer-events-none absolute right-[1%] top-[17%] select-none text-[108px] font-bold leading-[0.78] tracking-tighter md:right-[3%] md:top-[15%] md:text-[124px]"
+              className="grade-numeral pointer-events-none absolute hidden select-none font-bold leading-[0.78] tracking-tighter md:right-[3%] md:top-[15%] md:block md:text-[124px]"
               style={{
                 WebkitTextStroke: "2px color-mix(in oklab, var(--tint), white 55%)",
                 color: "color-mix(in oklab, var(--tint), white 10%)",
@@ -866,13 +764,14 @@ function YearRail() {
             </span>
 
             <span
-              className="pointer-events-none absolute bottom-[9%] left-[2.5%] top-[21%] w-[41%] overflow-hidden rounded-[16px] border border-white/20 md:bottom-[8%] md:left-[3%] md:top-[11%] md:w-[40%]"
+              className="pointer-events-none absolute bottom-[7%] left-[3.5%] top-[33%] w-[42%] overflow-hidden rounded-[11px] border border-white/20 md:bottom-[8%] md:left-[3%] md:top-[11%] md:w-[40%] md:rounded-[16px]"
               aria-hidden
               dir="ltr"
               style={{
                 background:
                   "linear-gradient(180deg, color-mix(in oklab, var(--tint), white 14%) 0%, color-mix(in oklab, var(--tint), white 4%) 100%)",
-                boxShadow: "inset 0 0 0 1px oklch(1 0 0 / 0.08), inset 0 -18px 30px -18px oklch(0 0 0 / 0.35)",
+                boxShadow:
+                  "inset 0 0 0 1px oklch(1 0 0 / 0.08), inset 0 -18px 30px -18px oklch(0 0 0 / 0.35)",
               }}
             >
               <img
@@ -899,41 +798,27 @@ function YearRail() {
               aria-hidden
             />
 
-            <div className="relative z-10 flex items-start justify-between gap-2">
-              <span className="chip border border-white/20 bg-white/10 text-[10px] font-bold text-white/85 backdrop-blur">
+            <div className="relative z-10 flex items-start justify-between gap-1.5">
+              <span className="chip border border-white/20 bg-white/10 text-[9px] font-bold text-white/85 backdrop-blur md:text-[10px]">
                 المستوى {g.numeral}
               </span>
-              <span className="grid size-9 place-items-center rounded-full border border-white/20 bg-white/10 text-white/80 backdrop-blur">
-                <g.icon className="size-4" />
+              <span className="grid size-7 place-items-center rounded-full border border-white/20 bg-white/10 text-white/80 backdrop-blur md:size-9">
+                <g.icon className="size-3.5 md:size-4" />
               </span>
             </div>
 
-            <div className="relative z-10 mt-auto max-w-[52%] md:max-w-[54%]">
-              <h3 className="text-[17px] font-bold text-white md:text-xl">{g.short}</h3>
-              <p className="mt-0.5 line-clamp-2 text-[11px] font-semibold text-white/70 md:text-[12px]">
+            <div className="relative z-10 mt-auto max-w-[56%] md:max-w-[54%]">
+              <h3 className="text-[14px] font-bold leading-[1.25] text-white md:text-xl">
+                {g.short}
+              </h3>
+              <p className="mt-0.5 line-clamp-2 text-[9.5px] font-semibold leading-[1.45] text-white/70 md:text-[12px]">
                 {g.stage} · {g.text.split(":")[0]}
               </p>
-              <span className="grade-cta mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-[12px] font-bold text-ink group-active:scale-95">
-                ادخل الصف <ArrowLeft className="grade-cta-arrow size-3.5" />
+              <span className="grade-cta mt-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-white px-2 py-1.5 text-[10.5px] font-bold text-ink group-active:scale-95 md:mt-2.5 md:gap-1.5 md:rounded-lg md:px-3.5 md:py-2 md:text-[12px]">
+                ادخل الصف <ArrowLeft className="grade-cta-arrow size-3 md:size-3.5" />
               </span>
             </div>
           </Link>
-        ))}
-      </div>
-
-      {/* segmented position indicator */}
-      <div className="container-page mt-4 flex items-center justify-center gap-1.5 md:hidden">
-        {GRADES.map((g, i) => (
-          <button
-            key={g.name}
-            type="button"
-            onClick={() => goTo(i)}
-            aria-label={`اذهب إلى ${g.short}`}
-            aria-current={active === i}
-            className={`h-1.5 rounded-full transition-all duration-500 ${
-              active === i ? "w-7 bg-primary" : "w-1.5 bg-border"
-            }`}
-          />
         ))}
       </div>
     </div>

@@ -301,6 +301,8 @@
 
   html {
     scroll-behavior: smooth;
+    /* كل قفزة لسكشن تنزل تحت الهيدر الثابت، مهما كان ارتفاعه */
+    scroll-padding-top: 5rem;
     overscroll-behavior-y: contain;
     -webkit-text-size-adjust: 100%;
   }
