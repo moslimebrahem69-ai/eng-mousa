@@ -39,6 +39,7 @@ function AssessmentEditor() {
   const navigate = useNavigate();
   const [fastModeText, setFastModeText] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const q = useQuery({
     queryKey: ["admin-asm", id],
@@ -122,6 +123,39 @@ function AssessmentEditor() {
     else q.refetch();
   };
 
+  // حذف الاختبار كله. المحاولات بتتحذف معاه بالـ cascade، فبنمنعه لو فيه محاولات طلاب.
+  const removeAssessment = async () => {
+    const { count, error } = await supabase
+      .from("assessment_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("assessment_id", id);
+    if (error) return toast.error(error.message);
+    if ((count ?? 0) > 0) {
+      toast.error("فيه محاولات طلاب على الاختبار ده، فمينفعش يتحذف. اقفله بدل ما تحذفه.");
+      return;
+    }
+    if (
+      !(await confirmAction("هيتحذف الاختبار بكل أسئلته نهائياً. مفيش رجوع بعد كده.", {
+        confirmLabel: "احذف الاختبار",
+      }))
+    )
+      return;
+    setDeleting(true);
+    const { data: removed, error: delError } = await supabase
+      .from("assessments")
+      .delete()
+      .eq("id", id)
+      .select("id");
+    setDeleting(false);
+    if (delError) return toast.error(delError.message);
+    if (!removed || removed.length === 0) {
+      toast.error("مقدرتش أحذف الاختبار: صلاحية الحذف لسه مش مفعّلة في قاعدة البيانات.");
+      return;
+    }
+    toast.success("تم حذف الاختبار");
+    navigate({ to: "/admin/assessments" });
+  };
+
   const processFastText = async () => {
     if (!fastModeText.trim()) return toast.error("أدخل النص أولاً!");
     setIsProcessing(true);
@@ -196,6 +230,15 @@ function AssessmentEditor() {
             <Link to="/app/assessment/$assessmentId" params={{ assessmentId: id }}>
               <Eye className="mr-2 size-4" /> معاينة كطالب
             </Link>
+          </Button>
+          <Button
+            variant="ghost"
+            className="rounded-xl font-bold text-danger-ink"
+            disabled={deleting}
+            onClick={removeAssessment}
+          >
+            {deleting ? <RefreshCcw className="mr-2 size-4 animate-spin" /> : <Trash2 className="mr-2 size-4" />}
+            حذف الاختبار
           </Button>
             </>
           }
