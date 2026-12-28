@@ -702,7 +702,7 @@ function YearRail() {
               }}
             />
             <span
-              className="grade-numeral pointer-events-none absolute -left-2 bottom-0 select-none text-[128px] font-bold leading-[0.78] tracking-tighter md:-left-3 md:text-[116px]"
+              className="grade-numeral pointer-events-none absolute -right-1 top-[19%] select-none text-[118px] font-bold leading-[0.78] tracking-tighter md:-left-3 md:right-auto md:top-auto md:bottom-0 md:text-[116px]"
               style={{
                 WebkitTextStroke: "2px color-mix(in oklab, var(--tint), white 55%)",
                 color: "color-mix(in oklab, var(--tint), white 10%)",
@@ -713,7 +713,7 @@ function YearRail() {
             </span>
 
             <span
-              className="pointer-events-none absolute inset-x-0 bottom-0 top-[12%] flex items-end justify-center md:justify-start md:pl-[4%]"
+              className="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-end justify-start pl-[1%] md:pl-[4%]"
               aria-hidden
               dir="ltr"
             >
@@ -721,7 +721,7 @@ function YearRail() {
                 src={g.img}
                 alt=""
                 loading="lazy"
-                className="grade-portrait h-full w-auto max-w-none object-contain object-bottom"
+                className="grade-portrait h-[78%] w-auto max-w-[40%] object-contain object-bottom md:h-full md:max-w-none"
                 style={{ filter: "saturate(0.92) contrast(1.03) brightness(0.98)" }}
               />
             </span>
@@ -750,9 +750,9 @@ function YearRail() {
               </span>
             </div>
 
-            <div className="relative z-10 mt-auto md:max-w-[54%]">
+            <div className="relative z-10 mt-auto max-w-[52%] md:max-w-[54%]">
               <h3 className="text-[17px] font-bold text-white md:text-xl">{g.short}</h3>
-              <p className="mt-0.5 line-clamp-1 text-[11px] font-semibold text-white/65 md:line-clamp-2 md:text-[12px]">
+              <p className="mt-0.5 line-clamp-2 text-[11px] font-semibold text-white/70 md:text-[12px]">
                 {g.stage} · {g.text.split(":")[0]}
               </p>
               <span className="grade-cta mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-[12px] font-bold text-navy group-active:scale-95">

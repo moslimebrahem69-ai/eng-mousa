@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { Megaphone, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -59,8 +59,12 @@ function Announcements() {
           />
         ) : (
           <ul>
-            {q.data.a.map((a) => (
-              <li key={a.id} className="border-b border-border/60 last:border-0">
+            {q.data.a.map((a, i: number) => (
+              <li
+                key={a.id}
+                className="row-enter border-b border-border/60 last:border-0"
+                style={{ "--i": Math.min(i, 13) } as CSSProperties}
+              >
                 <div className="flex items-start gap-2.5 px-3.5 py-2.5">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-bold text-navy">{arabicText(a.title)}</p>

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { ChevronLeft, ClipboardList, Plus } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -128,8 +128,12 @@ function Assessments() {
           />
         ) : (
           <ul>
-            {ctx.data.list.map((a) => (
-              <li key={a.id} className="border-b border-border/60 last:border-0">
+            {ctx.data.list.map((a, i: number) => (
+              <li
+                key={a.id}
+                className="row-enter border-b border-border/60 last:border-0"
+                style={{ "--i": Math.min(i, 13) } as CSSProperties}
+              >
                 <Link
                   to="/admin/assessment/$id"
                   params={{ id: a.id }}

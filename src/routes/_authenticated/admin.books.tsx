@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, useRef } from "react";
+import { useState, useRef, type CSSProperties } from "react";
 import { toast } from "sonner";
 import {
   Book as BookIcon,
@@ -236,8 +236,12 @@ function AdminBooks() {
               />
             ) : (
             <ul>
-              {visible.map((book) => (
-                <li key={book.id} className="border-b border-border/60 last:border-0">
+              {visible.map((book, i: number) => (
+                <li
+                  key={book.id}
+                  className="row-enter border-b border-border/60 last:border-0"
+                  style={{ "--i": Math.min(i, 13) } as CSSProperties}
+                >
                   <div className="flex items-center gap-2.5 px-3.5 py-2.5">
                     <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                       <FileText className="size-4" />
