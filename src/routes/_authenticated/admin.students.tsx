@@ -10,10 +10,12 @@ import { AdminHeader, EmptyRow, Panel } from "@/components/admin/kit";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FormError, SubmitButton } from "@/components/form-state";
 import { ErrorState, Loading, StatusPill } from "@/components/brand";
 import { Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
+import { errorDetail } from "@/lib/errors";
 import { counted, toArabicDigits } from "@/components/data-viz";
 import { shortName } from "@/lib/identity";
 import { createStudent, resetPassword, setAccountStatus } from "@/lib/accounts.functions";
@@ -36,6 +38,8 @@ function genPassword() {
 
 function Students() {
   const qc = useQueryClient();
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState<{ title: string; hint: string; code?: string | undefined } | null>(null);
   const [search, setSearch] = useState("");
   const [grade, setGrade] = useState("");
   const [creating, setCreating] = useState(false);
@@ -89,6 +93,9 @@ function Students() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pending) return;
+    setFailure(null);
+    setPending(true);
     try {
       await create({ data: { ...f, gradeId: Number(f.gradeId), groupName: f.groupName || null } });
 
@@ -108,7 +115,9 @@ function Students() {
       qc.invalidateQueries({ queryKey: ["admin-students"] });
       toast.success("تم إضافة الطالب بنجاح!");
     } catch (err) {
-      toast.error(errMsg(err));
+      setFailure(errorDetail(err));
+    } finally {
+      setPending(false);
     }
   };
 
@@ -317,9 +326,17 @@ function Students() {
               </Field>
             </div>
 
-            <Button type="submit" className="w-full h-12 rounded-xl font-bold shadow-lift mt-2">
+            {failure && (
+              <FormError
+                title={failure.title}
+                hint={failure.hint}
+                code={failure.code}
+                onRetry={() => setFailure(null)}
+              />
+            )}
+            <SubmitButton pending={pending} pendingLabel="بنعمل الحساب…" className="mt-2">
               إنشاء حساب الطالب وحفظ البيانات
-            </Button>
+            </SubmitButton>
           </form>
         </DialogContent>
       </Dialog>

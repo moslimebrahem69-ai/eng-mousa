@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useRef, type CSSProperties } from "react";
 import { toast } from "sonner";
+import { FormError, SubmitButton } from "@/components/form-state";
 import {
   Book as BookIcon,
   FileText,
@@ -24,7 +25,7 @@ import { Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
 import { bookSignedUrl, bookStorageRef, openBook } from "@/lib/books";
-import { errorMessage } from "@/lib/errors";
+import { errorMessage, errorDetail } from "@/lib/errors";
 import { arabicText } from "@/lib/text";
 
 export const Route = createFileRoute("/_authenticated/admin/books")({
@@ -71,6 +72,7 @@ function AdminBooks() {
   const [term, setTerm] = useState(TERMS[0]);
   const [file, setFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [failure, setFailure] = useState<{ title: string; hint: string; code?: string | undefined } | null>(null);
   const [composing, setComposing] = useState(false);
   const [search, setSearch] = useState("");
   const [termFilter, setTermFilter] = useState("");
@@ -144,8 +146,7 @@ function AdminBooks() {
 
       queryClient.invalidateQueries({ queryKey: ["books"] });
     } catch (error) {
-      console.error(error);
-      toast.error(errMsg(error) || "حدث خطأ أثناء الرفع");
+      setFailure(errorDetail(error));
     } finally {
       setIsUploading(false);
     }
@@ -358,15 +359,16 @@ function AdminBooks() {
             />
           </Field>
 
-          <Button type="submit" className="mt-1 h-11 w-full rounded-lg font-bold" disabled={isUploading}>
-            {isUploading ? (
-              <>جاري الرفع... الرجاء الانتظار</>
-            ) : (
-              <>
-                <UploadCloud className="mr-2 size-5" /> رفع وحفظ الملف
-              </>
-            )}
-          </Button>
+          {failure && (
+            <FormError title={failure.title} hint={failure.hint} code={failure.code} onRetry={() => setFailure(null)} />
+          )}
+          <SubmitButton
+            pending={isUploading}
+            pendingLabel="بنرفع الملف… استنى شوية"
+            className="mt-1 h-11 rounded-lg"
+          >
+            <UploadCloud className="size-5" /> رفع وحفظ الملف
+          </SubmitButton>
           </form>
         </DialogContent>
       </Dialog>
