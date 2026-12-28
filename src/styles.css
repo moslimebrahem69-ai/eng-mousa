@@ -623,6 +623,8 @@
 }
 
 .grade-card .grade-cta {
+  /* الحبة دايمًا بيضا، فالنص دايمًا غامق حتى في الوضع الليلي */
+  color: oklch(0.225 0.028 246);
   transition:
     translate var(--dur-2) var(--ease-out),
     box-shadow var(--dur-2) var(--ease-out),
