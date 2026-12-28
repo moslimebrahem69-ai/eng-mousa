@@ -204,25 +204,12 @@ function Home() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const [navV, setNavV] = useState(0);
-  const [segHover, setSegHover] = useState(0);
-  useEffect(() => {
-    const v = Number(new URLSearchParams(window.location.search).get("nav"));
-    if (v >= 1 && v <= 3) setNavV(v);
-  }, []);
   const spotMove = (e: ReactMouseEvent<HTMLAnchorElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
     e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
 
-  const magnetMove = (e: ReactMouseEvent<HTMLAnchorElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const dx = (e.clientX - (r.left + r.width / 2)) * 0.2;
-    const dy = (e.clientY - (r.top + r.height / 2)) * 0.25;
-    e.currentTarget.style.setProperty("--dx", `${dx.toFixed(2)}px`);
-    e.currentTarget.style.setProperty("--dy", `${dy.toFixed(2)}px`);
-  };
 
   const revealRef = useReveal<HTMLDivElement>();
 
@@ -256,81 +243,19 @@ function Home() {
           </nav>
 
           <div className="flex items-center gap-1 sm:gap-1.5">
-            {navV === 1 && (
-              <>
-                <Link to="/signup" onMouseMove={spotMove} className="nav-spot cta-enter">
-                  <span className="nav-spot-inner">
-                    <span className="nav-spot-glow" aria-hidden />
-                    <span className="relative z-[1] flex items-center gap-1.5">
-                      حساب جديد
-                      <ArrowLeft className="cta-arrow size-3.5 opacity-90" aria-hidden />
-                    </span>
-                  </span>
-                </Link>
-                <Link
-                  to="/login"
-                  className={`nav-thin ${scrolled || open ? "text-foreground" : "text-navy-foreground"}`}
-                >
-                  تسجيل الدخول
-                </Link>
-              </>
-            )}
-            {navV === 2 && (
-              <div className="nav-seg" onMouseLeave={() => setSegHover(0)}>
-                <span className="nav-seg-hi" style={{ "--i": segHover } as CSSProperties} aria-hidden />
-                <Link
-                  to="/signup"
-                  className="nav-mag"
-                  onMouseMove={magnetMove}
-                  onMouseEnter={() => setSegHover(0)}
-                >
-                  <span>حساب جديد</span>
-                  <ArrowLeft className="cta-arrow size-3.5" aria-hidden />
-                </Link>
-                <Link
-                  to="/login"
-                  className="nav-mag"
-                  onMouseMove={magnetMove}
-                  onMouseEnter={() => setSegHover(1)}
-                >
-                  <span>تسجيل الدخول</span>
-                </Link>
-              </div>
-            )}
-            {navV === 3 && (
-              <>
-                <Link to="/signup" className="nav-solid cta-enter">
-                  حساب جديد
-                  <ArrowLeft className="cta-arrow size-3.5" aria-hidden />
-                </Link>
-                <Link
-                  to="/login"
-                  className={`nav-plain ${scrolled || open ? "text-foreground" : "text-navy-foreground"}`}
-                >
-                  تسجيل الدخول
-                </Link>
-              </>
-            )}
-            {navV === 0 && (
-            <>
-            <Link to="/signup" className="cta-primary cta-enter">
-              <span className="relative z-[2] flex items-center gap-1.5">
+            <Link to="/signup" onMouseMove={spotMove} className="nav-solid cta-enter">
+              <span className="nav-solid-glow" aria-hidden />
+              <span className="relative z-[1] flex items-center gap-1.5">
                 حساب جديد
-                <ArrowLeft className="cta-arrow size-3.5 opacity-90" aria-hidden />
+                <ArrowLeft className="cta-arrow size-3.5" aria-hidden />
               </span>
             </Link>
             <Link
               to="/login"
-              className={`cta-ghost cta-enter-late ${
-                scrolled || open
-                  ? "text-foreground/75 hover:bg-surface hover:text-primary"
-                  : "text-navy-foreground/85 hover:bg-navy-foreground/10 hover:text-navy-foreground"
-              }`}
+              className={`nav-plain ${scrolled || open ? "text-foreground" : "text-navy-foreground"}`}
             >
               تسجيل الدخول
             </Link>
-            </>
-            )}
             <Button
               variant={scrolled || open ? "outline" : "glass"}
               size="icon"
@@ -800,16 +725,21 @@ function YearRail() {
             </span>
 
             <span
-              className="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-end justify-start pl-[1%] md:pl-[4%]"
+              className="pointer-events-none absolute bottom-[9%] left-[2.5%] top-[21%] w-[41%] overflow-hidden rounded-[16px] border border-white/20 md:bottom-[8%] md:left-[3%] md:top-[11%] md:w-[40%]"
               aria-hidden
               dir="ltr"
+              style={{
+                background:
+                  "linear-gradient(180deg, color-mix(in oklab, var(--tint), white 14%) 0%, color-mix(in oklab, var(--tint), white 4%) 100%)",
+                boxShadow: "inset 0 0 0 1px oklch(1 0 0 / 0.08), inset 0 -18px 30px -18px oklch(0 0 0 / 0.35)",
+              }}
             >
               <img
                 src={g.img}
                 alt=""
                 loading="lazy"
-                className="grade-portrait h-[78%] w-auto max-w-[40%] object-contain object-bottom md:h-full md:max-w-none"
-                style={{ filter: "saturate(0.92) contrast(1.03) brightness(0.98)" }}
+                className="grade-portrait h-full w-full object-contain object-bottom"
+                style={{ filter: "saturate(0.96) contrast(1.02)" }}
               />
             </span>
 

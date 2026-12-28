@@ -761,115 +761,12 @@
   }
 }
 
-/* ---------- nav option 1: cursor-tracking primary ---------- */
-.nav-spot {
-  position: relative;
-  display: inline-flex;
-  border-radius: 9999px;
-  padding: 1px;
-  background: linear-gradient(
-    120deg,
-    oklch(0.62 0.09 195) 0%,
-    oklch(0.4 0.072 208) 42%,
-    oklch(0.72 0.11 90) 100%
-  );
-  background-size: 220% 220%;
-  background-position: 0% 50%;
-  transition: background-position 700ms var(--ease-out);
-}
-.nav-spot:hover {
-  background-position: 100% 50%;
-}
-.nav-spot-inner {
-  position: relative;
-  display: inline-flex;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: oklch(0.26 0.03 230);
-  padding: 0.5rem 0.9rem;
-  font-size: 13px;
-  font-weight: 700;
-  color: #fff;
-}
-.nav-spot-glow {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  background: radial-gradient(
-    64px 64px at var(--mx, 50%) var(--my, 50%),
-    oklch(1 0 0 / 0.34) 0%,
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 220ms var(--ease-out);
-  pointer-events: none;
-}
-.nav-spot:hover .nav-spot-glow {
-  opacity: 1;
-}
-.nav-thin {
-  border: 1px solid currentColor;
-  border-radius: 9999px;
-  padding: 0.45rem 0.8rem;
-  font-size: 12.5px;
-  font-weight: 700;
-  opacity: 0.75;
-  transition: opacity 200ms var(--ease-out), border-color 200ms var(--ease-out);
-}
-.nav-thin:hover {
-  opacity: 1;
-}
-
-/* ---------- nav option 2: magnetic pair in a segmented container ---------- */
-.nav-seg {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 9999px;
-  border: 1px solid oklch(1 0 0 / 0.18);
-  background: oklch(0.26 0.03 230 / 0.85);
-  backdrop-filter: blur(10px);
-}
-.nav-seg-hi {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  width: calc(50% - 4px);
-  inset-inline-start: calc(var(--i, 0) * 50% + 2px);
-  border-radius: 9999px;
-  background: oklch(1 0 0 / 0.14);
-  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.16);
-  transition: inset-inline-start 320ms var(--ease-out);
-  pointer-events: none;
-}
-.nav-mag {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  border-radius: 9999px;
-  padding: 0.45rem 0.85rem;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #fff;
-  translate: var(--dx, 0px) var(--dy, 0px);
-  transition: translate 200ms var(--ease-out);
-}
-.nav-mag svg {
-  transition: translate 240ms var(--ease-out);
-}
-.nav-mag:hover svg {
-  translate: -4px 0;
-}
-
-/* ---------- nav option 3: one solid primary, plain text second ---------- */
+/* ---------- header CTAs: one strong primary, plain text second ---------- */
 .nav-solid {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  overflow: hidden;
   border-radius: 11px;
   background: oklch(0.4 0.072 208);
   padding: 0.55rem 1rem;
@@ -879,13 +776,35 @@
   box-shadow: 0 5px 0 -1px oklch(0.28 0.055 208);
   transition: translate 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
 }
+.nav-solid-glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    72px 72px at var(--mx, 50%) var(--my, 50%),
+    oklch(1 0 0 / 0.3) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+  pointer-events: none;
+}
 .nav-solid:hover {
   translate: 0 -1px;
   box-shadow: 0 6px 0 -1px oklch(0.28 0.055 208);
 }
+.nav-solid:hover .nav-solid-glow {
+  opacity: 1;
+}
 .nav-solid:active {
   translate: 0 2px;
   box-shadow: 0 2px 0 -1px oklch(0.28 0.055 208);
+}
+.nav-solid svg {
+  transition: translate 240ms var(--ease-out);
+}
+.nav-solid:hover svg {
+  translate: -4px 0;
 }
 .nav-plain {
   position: relative;
@@ -906,4 +825,13 @@
 }
 .nav-plain:hover::after {
   transform: scaleX(1);
+}
+@media (max-width: 400px) {
+  .nav-solid {
+    padding: 0.45rem 0.7rem;
+    font-size: 12.5px;
+  }
+  .nav-plain {
+    font-size: 12.5px;
+  }
 }
