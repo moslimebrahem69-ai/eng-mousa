@@ -183,7 +183,7 @@ export function StatusPill({
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold",
-        on ? "bg-success/12 text-success" : "bg-muted text-muted-foreground",
+        on ? "bg-success/12 text-success-ink" : "bg-muted text-muted-foreground",
       )}
     >
       <span
