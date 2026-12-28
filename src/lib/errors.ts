@@ -140,11 +140,66 @@ export const copyStudentForm: FormErrorCopy = {
   },
 };
 
-/** فورم الإعلان: نفس الكلام اللي كان عليه. */
-export const copyAnnouncementForm: FormErrorCopy = copyStudentForm;
+/** فورم الإعلان: كلامه بيخص الإعلان. */
+export const copyAnnouncementForm: FormErrorCopy = {
+  neutral: {
+    title: "الإعلان ما اتنشرش",
+    hint: "الإعلان زي ما كتبته لسه في الديالوج، مفيش حاجة اتنشرت. اضغط «نشر» تاني، ولو اتكرر ابعت كود الخطأ ده للمطور.",
+  },
+  causes: {
+    duplicate: {
+      title: "العنوان ده مستخدم قبل كده",
+      hint: "فيه إعلان تاني بنفس العنوان. غيّر عنوان الإعلان وجرّب تاني.",
+    },
+    related: {
+      title: "الصف اللي اخترته مش موجود",
+      hint: "ارجع اختار الصف تاني، أو سيب الإعلان لكل الطلاب.",
+    },
+    required: {
+      title: "فيه حقل مطلوب فاضي",
+      hint: "عنوان الإعلان ونصه مطلوبين. كمّلهم وبعدين انشر.",
+    },
+    session: SESSION,
+    permission: PERMISSION,
+    network: NETWORK,
+    tooLarge: {
+      title: "نص الإعلان أطول من المسموح",
+      hint: "قصّر النص شوية أو قسّمه على إعلانين، وبعدين انشر.",
+    },
+  },
+};
 
-/** فورم الكتاب: نفس الكلام اللي كان عليه. */
-export const copyBookForm: FormErrorCopy = copyStudentForm;
+/** فورم الكتاب: كلامه بيخص الكتاب والملف. */
+export const copyBookForm: FormErrorCopy = {
+  neutral: {
+    title: "الكتاب ما اترفعش",
+    hint: "الملف اللي اخترته لسه في الديالوج، مفيش حاجة اترفعت. اضغط «رفع وحفظ الملف» تاني، ولو اتكرر ابعت كود الخطأ ده للمطور.",
+  },
+  causes: {
+    duplicate: {
+      title: "العنوان ده مستخدم قبل كده",
+      hint: "فيه كتاب تاني بنفس العنوان. غيّر عنوان الكتاب وجرّب تاني.",
+    },
+    related: {
+      title: "الصف أو الترم مش موجودين",
+      hint: "ارجع اختار الصف والترم تاني، وبعدين ارفع الملف.",
+    },
+    required: {
+      title: "فيه حقل مطلوب فاضي",
+      hint: "العنوان والملف مطلوبين. اختار الملف واكتب العنوان، وبعدين ارفع.",
+    },
+    session: SESSION,
+    permission: PERMISSION,
+    network: {
+      title: "الاتصال بالإنترنت اتقطع",
+      hint: "الرفع وقف في النص. اتأكد إنك متصل، وبعدين اضغط «رفع وحفظ الملف» تاني.",
+    },
+    tooLarge: {
+      title: "الملف أكبر من المسموح",
+      hint: "اضغط الملف أو قسّمه لجزئين، وبعدين ارفعه تاني.",
+    },
+  },
+};
 
 /** ديالوج «اختبار جديد»: الكلام بيخص الاختبار، مش الطالب. */
 export const copyAssessmentCreate: FormErrorCopy = {
