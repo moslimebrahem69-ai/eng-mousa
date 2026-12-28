@@ -60,7 +60,7 @@ export function FormError({
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>{title}</span>
       </p>
-      {hint && <p className="mt-1 ps-6 text-[12px] font-semibold leading-relaxed text-navy/75">{hint}</p>}
+      {hint && <p className="mt-1 ps-6 text-[12px] font-semibold leading-relaxed text-ink/75">{hint}</p>}
       <div className="mt-2 flex items-center gap-3 ps-6">
         {onRetry && (
           <button

@@ -71,7 +71,7 @@ function Announcements() {
               >
                 <div className="flex items-start gap-2.5 px-3.5 py-2.5">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-bold text-navy">{arabicText(a.title)}</p>
+                    <p className="truncate text-[13px] font-bold text-ink">{arabicText(a.title)}</p>
                     <p className="mt-0.5 text-[10.5px] font-bold text-primary">
                       {a.grade_id ? q.data.g.find((g) => g.id === a.grade_id)?.name : "كل الطلاب"}
                     </p>
@@ -112,7 +112,7 @@ function Announcements() {
       <Dialog open={composing} onOpenChange={setComposing}>
         <DialogContent dir="rtl" className="rounded-xl border border-border bg-card p-5">
           <DialogHeader>
-            <DialogTitle className="text-[17px] font-bold text-navy">إعلان جديد</DialogTitle>
+            <DialogTitle className="text-[17px] font-bold text-ink">إعلان جديد</DialogTitle>
           </DialogHeader>
         <form
           className="space-y-3"

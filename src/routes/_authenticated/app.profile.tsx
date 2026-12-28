@@ -69,29 +69,29 @@ function Profile() {
         <dl className="grid gap-3 sm:grid-cols-2">
           <div>
             <dt className="text-xs font-bold text-muted-foreground">الاسم</dt>
-            <dd className="font-bold text-navy">{me.full_name}</dd>
+            <dd className="font-bold text-ink">{me.full_name}</dd>
           </div>
           <div>
             <dt className="text-xs font-bold text-muted-foreground">اسم المستخدم</dt>
-            <dd className="font-bold text-navy" dir="ltr">
+            <dd className="font-bold text-ink" dir="ltr">
               {me.username}
             </dd>
           </div>
           <div>
             <dt className="text-xs font-bold text-muted-foreground">الصف</dt>
-            <dd className="font-bold text-navy">{me.gradeName ?? "—"}</dd>
+            <dd className="font-bold text-ink">{me.gradeName ?? "—"}</dd>
           </div>
           {me.group_name && (
             <div>
               <dt className="text-xs font-bold text-muted-foreground">المجموعة</dt>
-              <dd className="font-bold text-navy">{me.group_name}</dd>
+              <dd className="font-bold text-ink">{me.group_name}</dd>
             </div>
           )}
         </dl>
         <p className="mt-4 text-xs text-muted-foreground">لتعديل الاسم أو الصف كلّم المدرس.</p>
       </Card>
       <Card>
-        <h2 className="mb-1 font-black text-navy">تغيير كلمة السر</h2>
+        <h2 className="mb-1 font-black text-ink">تغيير كلمة السر</h2>
         <p className="mb-4 text-sm text-muted-foreground">
           اختر كلمة سر جديدة قوية، وهتدخل بيها بعد كده مع اسم المستخدم بتاعك.
         </p>

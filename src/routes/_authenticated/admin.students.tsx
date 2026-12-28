@@ -189,7 +189,7 @@ function Students() {
                   <div className="flex items-center gap-2.5 px-3.5 py-2.5">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="truncate text-[13px] font-bold text-navy" title={s.full_name}>{s.full_name}</span>
+                        <span className="truncate text-[13px] font-bold text-ink" title={s.full_name}>{s.full_name}</span>
                         {isRoleless ? (
                           <span className="shrink-0 rounded bg-destructive/10 px-1.5 py-0.5 text-[10px] font-bold text-destructive">
                             بدون صلاحيات
@@ -199,7 +199,7 @@ function Students() {
                         )}
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
-                        <span dir="ltr" className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-navy">
+                        <span dir="ltr" className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-ink">
                           {s.username}
                         </span>
                         <span>{gname(s.grade_id)}</span>
@@ -220,7 +220,7 @@ function Students() {
                           <button
                             type="button"
                             aria-label={`إجراءات ${s.full_name}`}
-                            className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <MoreVertical className="size-4" />
                           </button>
@@ -387,13 +387,13 @@ function Students() {
       <Dialog open={!!shown} onOpenChange={() => setShown(null)}>
         <DialogContent dir="rtl" className="rounded-3xl border border-border bg-card p-6">
           <DialogHeader>
-            <DialogTitle className="text-[17px] font-black leading-snug text-navy">{shown?.title}</DialogTitle>
+            <DialogTitle className="text-[17px] font-black leading-snug text-ink">{shown?.title}</DialogTitle>
           </DialogHeader>
 
           <div className="mt-1 space-y-2">
             <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-2">
               <span className="text-[11.5px] font-semibold text-muted-foreground">اسم المستخدم</span>
-              <span dir="ltr" className="font-mono text-[13px] font-bold text-navy">{shown?.username}</span>
+              <span dir="ltr" className="font-mono text-[13px] font-bold text-ink">{shown?.username}</span>
             </div>
 
             <div className="rounded-xl border border-primary/25 bg-primary-soft/50 px-3 py-3">
@@ -412,7 +412,7 @@ function Students() {
               </div>
               <p
                 dir="ltr"
-                className="mt-1.5 select-all break-all text-center font-mono text-[24px] font-black leading-tight tracking-wider text-navy"
+                className="mt-1.5 select-all break-all text-center font-mono text-[24px] font-black leading-tight tracking-wider text-ink"
               >
                 {shown?.password}
               </p>

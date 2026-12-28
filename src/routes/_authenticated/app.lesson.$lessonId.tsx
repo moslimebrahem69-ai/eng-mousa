@@ -192,7 +192,7 @@ function LessonPage() {
 
       <section>
         <div className="mb-2.5 flex items-baseline justify-between">
-          <h2 className="text-[15px] font-bold text-navy">ملفات الدرس</h2>
+          <h2 className="text-[15px] font-bold text-ink">ملفات الدرس</h2>
           {res.length > 0 && (
             <span className="text-[11.5px] font-semibold text-muted-foreground">
               {num(res.length)} ملف
@@ -212,7 +212,7 @@ function LessonPage() {
                   <FileText className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-bold text-navy">{r.title}</p>
+                  <p className="truncate text-[14px] font-bold text-ink">{r.title}</p>
                   <p className="text-[11.5px] font-semibold text-muted-foreground">
                     PDF · {(r.file_size / 1024 / 1024).toFixed(1)} MB
                   </p>
@@ -235,7 +235,7 @@ function LessonPage() {
 
       {asm.length > 0 && (
         <section className="space-y-2">
-          <h2 className="mb-1 text-[15px] font-bold text-navy">اختبر نفسك</h2>
+          <h2 className="mb-1 text-[15px] font-bold text-ink">اختبر نفسك</h2>
           {asm.map((a) => (
             <AsmLink key={a.id} id={a.id} title={a.title} />
           ))}

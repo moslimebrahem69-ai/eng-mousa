@@ -178,11 +178,11 @@ function UnitCard({
   return (
     <Card className="overflow-hidden rounded-xl border-border p-0">
       <div className="flex items-center gap-2 border-b border-border/70 px-3 py-2">
-        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-surface-2 text-[11px] font-bold text-navy">
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-surface-2 text-[11px] font-bold text-ink">
           <Num>{num(i + 1)}</Num>
         </span>
         <Input
-          className="min-w-0 flex-1 border-0 bg-transparent px-0 text-[13.5px] font-bold text-navy shadow-none focus-visible:ring-0"
+          className="min-w-0 flex-1 border-0 bg-transparent px-0 text-[13.5px] font-bold text-ink shadow-none focus-visible:ring-0"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           onBlur={() =>
@@ -220,7 +220,7 @@ function UnitCard({
       <ul className="divide-y divide-border/60">
         {lessons.map((l: any, k: number) => (
           <li key={l.id} className="flex items-center gap-1.5 px-3 py-1.5">
-            <span className="flex-1 truncate text-[12.5px] font-semibold text-navy">{arabicText(l.title)}</span>
+            <span className="flex-1 truncate text-[12.5px] font-semibold text-ink">{arabicText(l.title)}</span>
             <StatusPill on={l.is_published} />
             <Button
               size="icon"

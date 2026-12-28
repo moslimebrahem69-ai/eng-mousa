@@ -200,7 +200,7 @@ function Signup() {
             </p>
           </div>
 
-          <h2 className="mt-6 hidden text-[1.7rem] font-bold tracking-tight text-navy md:text-[2rem] lg:block">
+          <h2 className="mt-6 hidden text-[1.7rem] font-bold tracking-tight text-ink md:text-[2rem] lg:block">
             حساب طالب جديد
           </h2>
           <p className="hidden text-[15px] text-muted-foreground lg:block">

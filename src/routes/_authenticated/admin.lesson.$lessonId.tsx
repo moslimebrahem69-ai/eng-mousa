@@ -236,7 +236,7 @@ function LessonEditor() {
         </div>
       </Card>
 
-      <h2 className="mb-3 mt-8 text-xl font-black text-navy">إدارة ملفات الكتب ومذكرات الـ PDF</h2>
+      <h2 className="mb-3 mt-8 text-xl font-black text-ink">إدارة ملفات الكتب ومذكرات الـ PDF</h2>
       <Card className="space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="نوع الملف التعليمي">
@@ -302,7 +302,7 @@ function LessonEditor() {
           >
             <FileText className="text-destructive size-6 shrink-0" />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-bold text-navy">{r.title}</p>
+              <p className="truncate font-bold text-ink">{r.title}</p>
               <p className="text-xs text-muted-foreground">
                 {(r.file_size / 1024 / 1024).toFixed(2)} MB
               </p>

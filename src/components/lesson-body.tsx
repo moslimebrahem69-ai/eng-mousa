@@ -107,7 +107,7 @@ export function LessonBody({ text, className }: { text: string; className?: stri
         ) : (
           <p
             key={i}
-            className="whitespace-pre-line text-[15px] leading-[2] text-navy/90"
+            className="whitespace-pre-line text-[15px] leading-[2] text-ink/90"
           >
             {b.lines.join("\n")}
           </p>

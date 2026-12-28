@@ -16,7 +16,7 @@ export function Field({
 }) {
   return (
     <label className="block space-y-1.5">
-      <span className="flex items-center gap-1.5 text-sm font-bold text-navy">
+      <span className="flex items-center gap-1.5 text-sm font-bold text-ink">
         {label}
         {required && (
           <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
@@ -57,8 +57,8 @@ export function PasswordInput({
           "transition-[background-color,color,transform] duration-150 ease-out",
           "active:scale-[0.9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           shown
-            ? "bg-sun/30 text-navy shadow-[inset_0_0_0_1px_rgba(11,26,34,0.06)]"
-            : "bg-surface-2/70 text-muted-foreground hover:bg-surface-2 hover:text-navy",
+            ? "bg-sun/30 text-ink shadow-[inset_0_0_0_1px_rgba(11,26,34,0.06)]"
+            : "bg-surface-2/70 text-muted-foreground hover:bg-surface-2 hover:text-ink",
         )}
       >
         <span className="relative block size-[18px]">

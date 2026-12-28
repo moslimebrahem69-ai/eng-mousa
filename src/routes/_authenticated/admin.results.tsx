@@ -119,7 +119,7 @@ function Results() {
                     className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-start transition-colors hover:bg-surface-2/60"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-bold text-navy" title={a.profiles?.full_name ?? ""}>
+                      <span className="block truncate text-[13px] font-bold text-ink" title={a.profiles?.full_name ?? ""}>
                         {a.profiles?.full_name || (
                           <span className="text-muted-foreground">{a.profiles?.username ? `@${a.profiles.username}` : "حساب محذوف"}</span>
                         )}
@@ -127,7 +127,7 @@ function Results() {
                       <span className="block truncate text-[11px] text-muted-foreground">{a.assessments?.title}</span>
                     </span>
                     <span className="shrink-0 text-end">
-                      <span className="block text-[12.5px] font-bold text-navy">
+                      <span className="block text-[12.5px] font-bold text-ink">
                         {delivered && !needsReview ? <Num>{`${num(a.score)}/${num(a.max_score)}`}</Num> : "—"}
                       </span>
                       <span className="block text-[10.5px] font-semibold text-muted-foreground">
@@ -149,7 +149,7 @@ function Results() {
                               ? "bg-primary-soft text-primary-deep"
                               : "bg-muted text-muted-foreground"
                           : needsReview
-                            ? "bg-sun/25 text-sun-foreground"
+                            ? "bg-sun/25 text-ink"
                             : passed
                               ? "bg-success/12 text-success"
                               : "bg-destructive/10 text-destructive"
@@ -256,7 +256,7 @@ function GradeDialog({
         <div className="shrink-0 border-b border-border bg-card px-4 py-3 sm:px-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <DialogTitle className="truncate text-[15px] font-bold leading-snug text-navy">
+              <DialogTitle className="truncate text-[15px] font-bold leading-snug text-ink">
                 {attempt.profiles?.full_name || "طالب"}
               </DialogTitle>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] font-semibold text-muted-foreground">
@@ -266,7 +266,7 @@ function GradeDialog({
               </p>
             </div>
             <div className="shrink-0 text-end">
-              <p className="text-[19px] font-bold leading-none text-navy">
+              <p className="text-[19px] font-bold leading-none text-ink">
                 <Num>{num(awarded)}</Num>
                 <span className="text-[12px] font-semibold text-muted-foreground"> / {num(totalMarks)}</span>
               </p>
@@ -308,7 +308,7 @@ function GradeDialog({
                     )}
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <p className="min-w-0 text-[13.5px] font-bold leading-relaxed text-navy">
+                      <p className="min-w-0 text-[13.5px] font-bold leading-relaxed text-ink">
                         <Num className="me-1.5 text-muted-foreground">{num(i + 1)}.</Num>
                         {a.questions?.question_text}
                       </p>
@@ -343,7 +343,7 @@ function GradeDialog({
                       {response ? (
                         <p
                           className={cn(
-                            "whitespace-pre-wrap break-words text-navy",
+                            "whitespace-pre-wrap break-words text-ink",
                             isEssay ? "text-[13.5px] leading-[1.9]" : "text-[13px] font-bold leading-relaxed",
                           )}
                         >
@@ -391,7 +391,7 @@ function GradeDialog({
         {/* شريط سفلي ثابت: الإجمالي والانتقال */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-card px-4 py-2.5 sm:px-5">
           <p className="text-[12px] font-semibold text-muted-foreground">
-            الإجمالي <Num className="text-[14px] font-bold text-navy">{num(awarded)}</Num> من{" "}
+            الإجمالي <Num className="text-[14px] font-bold text-ink">{num(awarded)}</Num> من{" "}
             <Num>{num(totalMarks)}</Num>
           </p>
           <div className="flex items-center gap-2">

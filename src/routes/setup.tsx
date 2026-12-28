@@ -61,13 +61,13 @@ function Setup() {
         {exists.isLoading ? <Loading /> : exists.data ? (
           <Card className="text-center">
             <ShieldCheck className="mx-auto size-10 text-success" />
-            <h1 className="mt-3 text-xl font-black text-navy">المنصة متجهزة بالفعل</h1>
+            <h1 className="mt-3 text-xl font-black text-ink">المنصة متجهزة بالفعل</h1>
             <p className="mt-1 text-muted-foreground">تم إنشاء حساب المسؤول. سجّل دخولك من صفحة الدخول.</p>
             <Button asChild className="mt-5"><Link to="/login">تسجيل الدخول</Link></Button>
           </Card>
         ) : (
           <Card>
-            <h1 className="text-2xl font-black text-navy">إعداد حساب المسؤول</h1>
+            <h1 className="text-2xl font-black text-ink">إعداد حساب المسؤول</h1>
             <p className="mt-1 text-sm text-muted-foreground">الخطوة دي بتتعمل مرة واحدة بس. بعدها الصفحة دي هتتقفل.</p>
             <form onSubmit={submit} className="mt-5 space-y-4">
               <Field label="الاسم الكامل"><Input required value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} /></Field>

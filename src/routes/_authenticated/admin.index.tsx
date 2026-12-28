@@ -101,7 +101,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
         <Stat label="طلاب نشطين" value={d.students} icon={<Users className="size-4" />} />
         <Stat label="دروس منشورة" value={d.lessons} icon={<BookOpen className="size-4" />} tone="bg-sun/25 text-sun-foreground" />
         <Stat label="كتب ومذكرات" value={d.resources} icon={<FileText className="size-4" />} tone="bg-destructive/10 text-destructive" />
-        <Stat label="اختبارات منشورة" value={d.asm} icon={<ClipboardList className="size-4" />} tone="bg-surface-2 text-navy" />
+        <Stat label="اختبارات منشورة" value={d.asm} icon={<ClipboardList className="size-4" />} tone="bg-surface-2 text-ink" />
       </div>
 
       <div className="grid gap-2.5 lg:grid-cols-2">
@@ -115,7 +115,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
                 return (
                   <li key={g.id} className="border-b border-border/60 px-3.5 py-2.5 last:border-0">
                     <div className="mb-1.5 flex items-baseline justify-between gap-2">
-                      <span className="truncate text-[12.5px] font-bold text-navy">{g.name}</span>
+                      <span className="truncate text-[12.5px] font-bold text-ink">{g.name}</span>
                       <span className="shrink-0 text-[11.5px] font-semibold text-muted-foreground">
                         <Num>{n === 0 ? "—" : num(n)}</Num> من <Num>{num(totalStudents)}</Num>
                       </span>
@@ -142,7 +142,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
               {d.recent.map((r) => (
                 <Row key={r.id}>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] font-bold text-navy">{r.profiles?.full_name || "—"}</span>
+                    <span className="block truncate text-[12.5px] font-bold text-ink">{r.profiles?.full_name || "—"}</span>
                     <span className="block truncate text-[11px] text-muted-foreground">{r.assessments?.title}</span>
                   </span>
                   <span
@@ -172,7 +172,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
               {d.review.map((r) => (
                 <Row key={r.id}>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] font-bold text-navy">{r.profiles?.full_name || "—"}</span>
+                    <span className="block truncate text-[12.5px] font-bold text-ink">{r.profiles?.full_name || "—"}</span>
                     <span className="block truncate text-[11px] text-muted-foreground">{r.assessments?.title}</span>
                   </span>
                   <span className="shrink-0 text-[10.5px] font-semibold text-muted-foreground">
@@ -192,7 +192,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
               {d.anns.map((a) => (
                 <Row key={a.id}>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] font-bold text-navy">{arabicText(a.title)}</span>
+                    <span className="block truncate text-[12.5px] font-bold text-ink">{arabicText(a.title)}</span>
                     <span className="block truncate text-[11px] text-muted-foreground">{arabicText(a.body)}</span>
                   </span>
                   <span className="shrink-0 text-[10.5px] font-semibold text-muted-foreground">

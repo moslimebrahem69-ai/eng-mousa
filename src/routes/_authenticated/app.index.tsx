@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/app/")({
 
 function SectionTitle({ children, icon }: { children: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <h2 className="mb-2.5 mt-6 flex items-center gap-2 text-[15px] font-bold text-navy">
+    <h2 className="mb-2.5 mt-6 flex items-center gap-2 text-[15px] font-bold text-ink">
       {icon}
       {children}
     </h2>
@@ -124,12 +124,12 @@ function Dashboard() {
       <div className="pb-2">
         <header className="animate-fade lg:hidden">
           <p className="text-[13px] text-muted-foreground">أهلاً بيك</p>
-          <h1 className="mt-0.5 text-[22px] font-bold leading-tight tracking-tight text-navy md:text-[26px]">
+          <h1 className="mt-0.5 text-[22px] font-bold leading-tight tracking-tight text-ink md:text-[26px]">
             {me.full_name}
           </h1>
         </header>
         <section className="mt-4 rounded-xl border border-border bg-card p-5">
-          <h2 className="text-[16px] font-bold text-navy">حسابك لسه مش مرتبط بصف</h2>
+          <h2 className="text-[16px] font-bold text-ink">حسابك لسه مش مرتبط بصف</h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
             كلّم م. موسى وهو هيحدد صفك، وبعدها هتلاقي منهجك ودروسك ونتايجك هنا.
           </p>
@@ -143,7 +143,7 @@ function Dashboard() {
       {/* greeting */}
       <header className="animate-fade lg:hidden">
         <p className="text-[13px] text-muted-foreground">أهلاً بيك</p>
-        <h1 className="mt-0.5 text-[22px] font-bold leading-tight tracking-tight text-navy md:text-[26px]">
+        <h1 className="mt-0.5 text-[22px] font-bold leading-tight tracking-tight text-ink md:text-[26px]">
           {me.full_name}
         </h1>
         <span className="chip mt-2 border border-primary/15 bg-primary-soft text-[11px] font-bold text-primary-deep">
@@ -154,7 +154,7 @@ function Dashboard() {
       {/* hero: progress ring, or a clear empty state when the grade has no content yet */}
       {totalLessons === 0 ? (
         <section className="mt-4 rounded-[26px] border border-border bg-card p-5 shadow-soft animate-rise">
-          <h2 className="text-[16px] font-bold text-navy">المنهج لسه ما اتنشرش لصفك</h2>
+          <h2 className="text-[16px] font-bold text-ink">المنهج لسه ما اتنشرش لصفك</h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
             المدرس لسه بيجهّز وحدات ودروس {me.gradeName ?? "صفك"}. أول ما تتنشر هتلاقيها هنا،
             وهنبلّغك بالإعلانات.
@@ -220,7 +220,7 @@ function Dashboard() {
       {/* stat tiles */}
       <div className="mt-2 grid grid-cols-2 gap-2">
         <div className="rounded-xl border border-border bg-card p-3.5">
-          <div className="flex items-baseline gap-1.5 text-[34px] font-bold leading-none tracking-tight text-navy md:text-[40px]">
+          <div className="flex items-baseline gap-1.5 text-[34px] font-bold leading-none tracking-tight text-ink md:text-[40px]">
             <CountUp to={submitted?.length ?? 0} />
             {/* A lone ٠ is a dot; the unit makes the count read as a number. */}
             <span className="text-[13px] font-semibold text-muted-foreground">
@@ -242,7 +242,7 @@ function Dashboard() {
         <>
           <SectionTitle icon={<Megaphone className="size-4 text-sun" />}>إعلانات</SectionTitle>
           <article className="rounded-2xl border border-border bg-card p-4 shadow-soft border-s-[3px] border-s-sun">
-            <p className="text-[13.5px] font-bold text-navy">{topAnn.title}</p>
+            <p className="text-[13.5px] font-bold text-ink">{topAnn.title}</p>
             <p className="mt-1 line-clamp-3 whitespace-pre-line text-[12.5px] leading-relaxed text-muted-foreground">
               {topAnn.body}
             </p>
@@ -256,7 +256,7 @@ function Dashboard() {
                 >
                   <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-muted-foreground/50" aria-hidden />
                   <div className="min-w-0">
-                    <p className="text-[12.5px] font-bold text-navy">{a.title}</p>
+                    <p className="text-[12.5px] font-bold text-ink">{a.title}</p>
                     <p className="mt-0.5 line-clamp-1 text-[11.5px] text-muted-foreground">{a.body}</p>
                   </div>
                 </li>
@@ -284,10 +284,10 @@ function Dashboard() {
                 className="press flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-soft transition-colors hover:border-primary/30"
               >
                 <ProgressRing value={pct} size={48} stroke={5}>
-                  <span className="text-[11px] font-bold text-navy">{pctLabel(pct)}</span>
+                  <span className="text-[11px] font-bold text-ink">{pctLabel(pct)}</span>
                 </ProgressRing>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[14px] font-bold text-navy">{t.name}</p>
+                  <p className="text-[14px] font-bold text-ink">{t.name}</p>
                   <p className="text-[11.5px] text-muted-foreground">
                     {toArabicDigits(t.units.length)} وحدة · {toArabicDigits(lessonIds.length)} درس
                   </p>
@@ -320,7 +320,7 @@ function Dashboard() {
                 <span className="grid size-9 place-items-center rounded-xl bg-destructive/8 text-destructive">
                   <FileText className="size-4" />
                 </span>
-                <span className="line-clamp-2 text-[12.5px] font-bold leading-snug text-navy">{arabicText(b.title)}</span>
+                <span className="line-clamp-2 text-[12.5px] font-bold leading-snug text-ink">{arabicText(b.title)}</span>
                 <span className="mt-auto flex items-center gap-1 text-[11px] font-bold text-primary">
                   <Download className="size-3.5" /> تحميل
                 </span>
@@ -352,7 +352,7 @@ function Dashboard() {
                 className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3 last:border-b-0"
               >
                 <span className="min-w-0">
-                  <span className="block truncate text-[12.5px] font-semibold text-navy">
+                  <span className="block truncate text-[12.5px] font-semibold text-ink">
                     {arabicText(a.assessments?.title) || "اختبار"}
                   </span>
                   <span className="mt-0.5 block text-[11px] text-muted-foreground">

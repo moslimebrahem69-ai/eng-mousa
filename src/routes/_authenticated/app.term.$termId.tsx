@@ -84,7 +84,7 @@ function TermPage() {
 
       {asm.filter((a) => !a.unit_id).length > 0 && (
         <div className="space-y-2">
-          <h2 className="text-[15px] font-bold text-navy">اختبارات الترم</h2>
+          <h2 className="text-[15px] font-bold text-ink">اختبارات الترم</h2>
           {asm
             .filter((a) => !a.unit_id)
             .map((a) => (
@@ -111,7 +111,7 @@ function TermPage() {
                     {toArabicDigits(i + 1)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-[15px] font-bold leading-snug text-navy">{arabicText(u.title)}</h2>
+                    <h2 className="text-[15px] font-bold leading-snug text-ink">{arabicText(u.title)}</h2>
                     {u.description && (
                       <p className="mt-0.5 text-[12px] leading-relaxed text-muted-foreground">
                         {u.description}

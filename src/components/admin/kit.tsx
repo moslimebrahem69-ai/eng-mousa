@@ -28,7 +28,7 @@ export function AdminHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pb-3">
       <div className="min-w-0">
-        <h1 className="text-[19px] font-bold leading-tight text-navy">{title}</h1>
+        <h1 className="text-[19px] font-bold leading-tight text-ink">{title}</h1>
         {sub && <p className="mt-0.5 text-[12px] font-semibold text-muted-foreground">{sub}</p>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
@@ -57,7 +57,7 @@ export function Stat({
         <p
           className={cn(
             "leading-none font-extrabold",
-            empty ? "text-[24px] text-muted-foreground/50" : "text-[30px] text-navy",
+            empty ? "text-[24px] text-muted-foreground" : "text-[30px] text-ink",
           )}
         >
           <Num>{stat(value)}</Num>
@@ -86,7 +86,7 @@ export function Panel({
     <section className={cn("overflow-hidden rounded-xl border border-border bg-card", className)}>
       {title && (
         <header className="flex items-center justify-between gap-2 border-b border-border/70 px-3.5 py-2.5">
-          <h2 className="text-[13px] font-bold text-navy">{title}</h2>
+          <h2 className="text-[13px] font-bold text-ink">{title}</h2>
           {action}
         </header>
       )}
@@ -134,7 +134,7 @@ export function IconAction({
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         tone === "danger"
           ? "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-          : "text-muted-foreground hover:bg-surface-2 hover:text-navy",
+          : "text-muted-foreground hover:bg-surface-2 hover:text-ink",
       )}
     >
       {children}
@@ -156,7 +156,7 @@ export function EmptyRow({
       <span className="grid size-9 place-items-center rounded-xl bg-surface-2 text-muted-foreground">
         {icon}
       </span>
-      <p className="text-[12.5px] font-bold text-navy">{title}</p>
+      <p className="text-[12.5px] font-bold text-ink">{title}</p>
       {hint && <p className="max-w-[34ch] text-[11.5px] leading-relaxed text-muted-foreground">{hint}</p>}
     </div>
   );

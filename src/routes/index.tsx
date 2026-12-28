@@ -37,6 +37,7 @@ import { Button } from "@/components/ui/button";
 import { CountUp, toArabicDigits } from "@/components/data-viz";
 import { useReveal } from "@/hooks/use-reveal";
 import { Logo } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { CONTACT } from "@/lib/identity";
 
 export const Route = createFileRoute("/")({
@@ -296,6 +297,11 @@ function Home() {
           </nav>
 
           <div className="flex items-center gap-1 sm:gap-1.5">
+            <ThemeToggle
+              tone={scrolled || open ? "plain" : "onDark"}
+              label={false}
+              className="mr-1"
+            />
             <Link to="/signup" onMouseMove={spotMove} className="nav-solid cta-enter">
               <span className="nav-solid-glow" aria-hidden />
               <span className="relative z-[1] flex items-center gap-1.5">
@@ -335,7 +341,8 @@ function Home() {
                   {n.label}
                 </a>
               ))}
-              <Button asChild variant="outline" className="mb-3 mt-2 h-12 rounded-xl">
+              <ThemeToggle className="mb-2 mt-2 h-12 w-full justify-center" />
+              <Button asChild variant="outline" className="mb-3 h-12 rounded-xl">
                 <Link to="/signup">إنشاء حساب طالب</Link>
               </Button>
             </nav>
@@ -465,7 +472,7 @@ function Home() {
                   </span>
                 </div>
                 <div className="mt-4">
-                  <p className="text-[15px] font-bold text-navy">{s.t}</p>
+                  <p className="text-[15px] font-bold text-ink">{s.t}</p>
                   <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{s.d}</p>
                 </div>
               </li>
@@ -546,7 +553,7 @@ function Home() {
               </div>
 
               <div className="p-6 md:p-10 lg:p-12">
-                <h2 className="display-2 text-navy">م. موسى بخيت</h2>
+                <h2 className="display-2 text-ink">م. موسى بخيت</h2>
                 <p className="mt-2 text-[15px] font-semibold text-primary md:text-base">
                   مدرس الكمبيوتر وتكنولوجيا المعلومات · المرحلة الابتدائية والإعدادية
                 </p>
@@ -571,7 +578,7 @@ function Home() {
 
                 <figure className="mt-7 rounded-2xl border border-border bg-surface/70 p-4">
                   <Quote className="size-5 text-sun" />
-                  <blockquote className="mt-2 text-[15px] font-semibold leading-relaxed text-navy">
+                  <blockquote className="mt-2 text-[15px] font-semibold leading-relaxed text-ink">
                     «هدفي إن كل طالب يحس إن الكمبيوتر أداة في إيده، مش مادة بيحفظها.»
                   </blockquote>
                 </figure>
@@ -587,7 +594,7 @@ function Home() {
           <div className="relative overflow-hidden rounded-3xl border border-border bg-surface/80 p-6 text-center shadow-soft md:p-12">
             <div className="pointer-events-none absolute inset-0 bg-mesh" aria-hidden />
             <div className="relative">
-              <h2 className="display-2 text-navy">محتاج مساعدة؟</h2>
+              <h2 className="display-2 text-ink">محتاج مساعدة؟</h2>
               <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground md:text-base">
                 لو عندك سؤال في الدرس، أو نسيت كلمة المرور، أو حسابك محتاج تفعيل — كلّمنا مباشرة.
               </p>
@@ -906,7 +913,7 @@ function YearRail() {
               <p className="mt-0.5 line-clamp-2 text-[11px] font-semibold text-white/70 md:text-[12px]">
                 {g.stage} · {g.text.split(":")[0]}
               </p>
-              <span className="grade-cta mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-[12px] font-bold text-navy group-active:scale-95">
+              <span className="grade-cta mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-[12px] font-bold text-ink group-active:scale-95">
                 ادخل الصف <ArrowLeft className="grade-cta-arrow size-3.5" />
               </span>
             </div>
@@ -945,7 +952,7 @@ function SectionHead({
   return (
     <div className="mb-9 max-w-2xl md:mb-12">
       <p className="text-[12.5px] font-bold text-primary">{kicker}</p>
-      <h2 className="display-2 mt-2 text-navy">{title}</h2>
+      <h2 className="display-2 mt-2 text-ink">{title}</h2>
       {sub && <p className="lead mt-3">{sub}</p>}
     </div>
   );

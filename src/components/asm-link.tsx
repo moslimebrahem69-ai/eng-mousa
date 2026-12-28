@@ -6,7 +6,7 @@ export function AsmLink({ id, title }: { id: string; title: string }) {
     <Link
       to="/app/assessment/$assessmentId"
       params={{ assessmentId: id }}
-      className="flex min-h-12 items-center gap-3 rounded-2xl border-2 border-dashed border-sun bg-sun/10 px-4 py-3 font-bold text-navy"
+      className="flex min-h-12 items-center gap-3 rounded-2xl border-2 border-dashed border-sun bg-sun/10 px-4 py-3 font-bold text-ink"
     >
       <ClipboardList className="size-5" /> {title}
     </Link>

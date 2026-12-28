@@ -317,7 +317,7 @@ function AssessmentEditor() {
             <Wand2 className="size-4.5" />
           </div>
           <div>
-            <h2 className="text-[15px] font-bold text-navy">
+            <h2 className="text-[15px] font-bold text-ink">
               المُعالج السريع للأسئلة (نسخ ولصق من الوورد مباشرة)
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
@@ -327,7 +327,7 @@ function AssessmentEditor() {
         </div>
 
         <div className="mb-3 rounded-lg border border-dashed border-border bg-transparent p-3 text-[12.5px] leading-relaxed text-muted-foreground">
-          <strong className="block text-[11.5px] font-bold text-navy/70">مثال التنسيق المدعوم</strong>
+          <strong className="block text-[11.5px] font-bold text-ink/70">مثال التنسيق المدعوم</strong>
           .1 أي من التقنيات التالية تسمح للأجهزة بالاتصال؟
           <br />
           أ) AI
@@ -362,7 +362,7 @@ function AssessmentEditor() {
       </Card>
 
       <div className="mb-2 mt-6 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[16px] font-bold text-navy">
+        <h2 className="text-[16px] font-bold text-ink">
           الأسئلة الحالية (<Num>{num(q.data.qs.length)}</Num>)
         </h2>
         <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
@@ -423,7 +423,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
   return (
     <Card className="group relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-soft transition-colors hover:border-primary/30">
       <div className="flex items-start justify-between mb-4">
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-2 px-2.5 py-1 text-[12px] font-bold text-navy/75">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-2 px-2.5 py-1 text-[12px] font-bold text-ink/75">
           <span className="text-primary">سؤال {num(n)}</span>
           <span className="text-border">·</span>
           <span>{QTYPES[q.question_type]}</span>
@@ -494,7 +494,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
           <Button
             size="sm"
             variant="secondary"
-            className="mt-1 rounded-lg bg-surface-2 font-bold text-navy hover:bg-surface-2/70"
+            className="mt-1 rounded-lg bg-surface-2 font-bold text-ink hover:bg-surface-2/70"
             onClick={() => setX({ ...x, options: [...x.options, ""] })}
           >
             <Plus className="mr-1 size-4" /> إضافة اختيار

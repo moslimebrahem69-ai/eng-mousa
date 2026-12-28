@@ -51,7 +51,7 @@ export function Logo({ light = false, className }: { light?: boolean; className?
         <span
           className={cn(
             "logo-word block text-[15px] font-bold tracking-tight md:text-base",
-            light ? "text-navy-foreground" : "text-navy",
+            light ? "text-navy-foreground" : "text-ink",
           )}
           dir="ltr"
         >
@@ -106,7 +106,7 @@ export function ErrorState({
       <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-destructive/10 text-destructive">
         <TriangleAlert className="size-6" />
       </div>
-      <h3 className="text-lg font-bold text-navy">{title}</h3>
+      <h3 className="text-lg font-bold text-ink">{title}</h3>
       {hint && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{hint}</p>}
       {onRetry && (
         <Button variant="outline" className="mt-5 rounded-xl" onClick={onRetry}>
@@ -134,7 +134,7 @@ export function Empty({
       <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary">
         {icon ?? <Inbox className="size-6" />}
       </div>
-      <h3 className="text-lg font-bold text-navy">{title}</h3>
+      <h3 className="text-lg font-bold text-ink">{title}</h3>
       {hint && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{hint}</p>}
       {children && <div className="mt-5">{children}</div>}
     </div>

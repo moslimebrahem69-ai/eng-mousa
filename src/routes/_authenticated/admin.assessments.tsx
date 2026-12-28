@@ -153,7 +153,7 @@ function Assessments() {
                   className="flex items-center gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-surface-2/60"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-bold text-navy">{arabicText(a.title)}</span>
+                    <span className="block truncate text-[13px] font-bold text-ink">{arabicText(a.title)}</span>
                     <span className="block text-[11px] text-muted-foreground sm:hidden">{TYPES[a.assessment_type]}</span>
                   </span>
                   <span className="hidden w-24 shrink-0 text-center text-[11.5px] font-semibold text-muted-foreground sm:block">
@@ -176,7 +176,7 @@ function Assessments() {
       <Dialog open={composing} onOpenChange={setComposing}>
         <DialogContent dir="rtl" className="rounded-xl border border-border bg-card p-5">
           <DialogHeader>
-            <DialogTitle className="text-[17px] font-bold text-navy">اختبار جديد</DialogTitle>
+            <DialogTitle className="text-[17px] font-bold text-ink">اختبار جديد</DialogTitle>
           </DialogHeader>
         <form className="mt-2 space-y-3" onSubmit={create}>
           <Field label="العنوان">

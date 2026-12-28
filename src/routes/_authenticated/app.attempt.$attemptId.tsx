@@ -144,7 +144,7 @@ function AttemptReview() {
                         </>
                       )}
                     </p>
-                    <p className="mt-1 whitespace-pre-line text-[14.5px] font-bold leading-relaxed text-navy">
+                    <p className="mt-1 whitespace-pre-line text-[14.5px] font-bold leading-relaxed text-ink">
                       {r.question_text}
                     </p>
                     <p className="mt-2 text-[13px]">

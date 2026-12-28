@@ -115,8 +115,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
+        {/* Theme before first paint: no flash of the wrong theme, and the system
+            preference is the default until the visitor chooses one. Keep in step
+            with src/lib/theme.ts. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var k="engmousa-theme",s=localStorage.getItem(k),d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches,r=document.documentElement;if(d)r.classList.add("dark");r.style.colorScheme=d?"dark":"light";r.setAttribute("data-theme",d?"dark":"light")}catch(e){}})()`,
+          }}
+        />
         <HeadContent />
       </head>
       <body>

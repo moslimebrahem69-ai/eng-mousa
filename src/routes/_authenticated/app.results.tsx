@@ -75,7 +75,7 @@ function Results() {
         ].map((s) => (
           <Card key={s.l} className="p-4 text-center">
             <s.i className="mx-auto size-6 text-primary" />
-            <p className="mt-2 text-[30px] font-bold leading-none text-navy">
+            <p className="mt-2 text-[30px] font-bold leading-none text-ink">
               {typeof s.v === "number" ? num(s.v) : s.v}
             </p>
             <p className="text-xs font-bold text-muted-foreground">{s.l}</p>
@@ -117,7 +117,7 @@ function Row({ a }: { a: any }) {
   return (
     <>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-bold text-navy">{a.assessments?.title}</p>
+        <p className="truncate font-bold text-ink">{a.assessments?.title}</p>
         <p className="text-xs text-muted-foreground">
           {STATUS[a.status]}
           {fmtDate(a.started_at ?? a.submitted_at) ? ` · ${fmtDate(a.started_at ?? a.submitted_at)}` : ""}

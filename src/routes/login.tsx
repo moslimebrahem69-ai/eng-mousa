@@ -161,7 +161,7 @@ function Login() {
         </div>
 
         <div className="mx-auto my-auto w-full max-w-[420px] py-8 animate-rise">
-          <h1 className="text-[1.7rem] font-bold tracking-tight text-navy md:text-[2rem]">
+          <h1 className="text-[1.7rem] font-bold tracking-tight text-ink md:text-[2rem]">
             تسجيل الدخول
           </h1>
           <p className="mt-2 text-[15px] text-muted-foreground">
@@ -206,7 +206,7 @@ function Login() {
           </form>
 
           <div className="mt-6 rounded-2xl border border-border bg-surface/70 p-4">
-            <p className="text-sm font-bold text-navy">نسيت كلمة المرور؟</p>
+            <p className="text-sm font-bold text-ink">نسيت كلمة المرور؟</p>
             <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
               كلّم المدرس وهو هيعملك كلمة سر جديدة.
             </p>

@@ -128,7 +128,7 @@ function AssessmentPage() {
       <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {stats.map(([k, v]) => (
           <div key={k} className="rounded-[18px] border border-border bg-card p-3 text-center shadow-soft">
-            <dd className="text-[19px] font-bold leading-none text-navy">{v}</dd>
+            <dd className="text-[19px] font-bold leading-none text-ink">{v}</dd>
             <dt className="mt-1.5 text-[10.5px] font-semibold text-muted-foreground">{k}</dt>
           </div>
         ))}
@@ -153,14 +153,14 @@ function AssessmentPage() {
           {starting && <Loader2 className="animate-spin" />} ابدأ الاختبار
         </Button>
       ) : (
-        <p className="rounded-[18px] bg-warning/15 p-4 text-center text-[13.5px] font-bold text-navy">
+        <p className="rounded-[18px] bg-warning/15 p-4 text-center text-[13.5px] font-bold text-ink">
           خلّصت كل المحاولات المسموحة.
         </p>
       )}
 
       {done.length > 0 && (
         <section>
-          <h2 className="mb-2 text-[15px] font-bold text-navy">محاولاتك السابقة</h2>
+          <h2 className="mb-2 text-[15px] font-bold text-ink">محاولاتك السابقة</h2>
           <ul className="divide-y divide-border/70 overflow-hidden rounded-[20px] border border-border bg-card shadow-soft">
             {done.map((t, i) => (
               <li key={t.id}>
@@ -281,7 +281,7 @@ function Runner({
       <div className="sticky top-[56px] z-20 -mx-4 border-b border-border bg-background/95 px-4 pb-2 pt-2 backdrop-blur lg:top-[64px]">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-[12.5px] font-bold text-navy">{title}</p>
+            <p className="truncate text-[12.5px] font-bold text-ink">{title}</p>
             <p className="mt-0.5 text-[11px] font-semibold text-muted-foreground">
               جاوبت {num(answered)} من {num(questions.length)}
             </p>
@@ -337,7 +337,7 @@ function Runner({
           </span>
           <span className="text-[11px] font-bold text-muted-foreground">{num(q.max_marks)} درجة</span>
         </div>
-        <h2 className="mt-3 whitespace-pre-line break-words text-[18px] font-bold leading-[1.9] text-navy sm:text-[20px]">
+        <h2 className="mt-3 whitespace-pre-line break-words text-[18px] font-bold leading-[1.9] text-ink sm:text-[20px]">
           {q.question_text}
         </h2>
         <div className="mt-4 space-y-2">
@@ -367,7 +367,7 @@ function Runner({
                   <span
                     className={cn(
                       "min-w-0 flex-1 whitespace-normal break-words text-[15px] leading-relaxed",
-                      sel ? "font-bold text-primary-deep" : "font-semibold text-navy",
+                      sel ? "font-bold text-primary-deep" : "font-semibold text-ink",
                     )}
                   >
                     {o}

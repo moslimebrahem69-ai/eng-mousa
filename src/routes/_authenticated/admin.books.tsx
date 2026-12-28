@@ -256,13 +256,13 @@ function AdminBooks() {
                       <FileText className="size-4" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-bold text-navy">{arabicText(book.title)}</p>
+                      <p className="truncate text-[13px] font-bold text-ink">{arabicText(book.title)}</p>
                       {book.subtitle && arabicText(book.subtitle).trim() !== arabicText(book.term).trim() && (
                         <p className="truncate text-[11px] text-muted-foreground">{arabicText(book.subtitle)}</p>
                       )}
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                        <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-bold text-navy">{book.grade}</span>
-                        <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-bold text-navy">{arabicText(book.term)}</span>
+                        <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-bold text-ink">{book.grade}</span>
+                        <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-bold text-ink">{arabicText(book.term)}</span>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
@@ -314,7 +314,7 @@ function AdminBooks() {
       <Dialog open={composing} onOpenChange={setComposing}>
         <DialogContent dir="rtl" className="rounded-xl border border-border bg-card p-5">
           <DialogHeader>
-            <DialogTitle className="text-[17px] font-bold text-navy">إضافة ملف جديد</DialogTitle>
+            <DialogTitle className="text-[17px] font-bold text-ink">إضافة ملف جديد</DialogTitle>
           </DialogHeader>
           <form className="mt-2 space-y-3" onSubmit={handleUpload}>
           <Field label="عنوان الملف">

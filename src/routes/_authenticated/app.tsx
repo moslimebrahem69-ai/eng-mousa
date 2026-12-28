@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo, Loading, Empty } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useMe, useSignOut } from "@/hooks/use-me";
 import { CONTACT } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
@@ -94,7 +95,7 @@ function AppLayout() {
       {/* desktop rail */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-l border-sidebar-border bg-sidebar px-3.5 py-6 text-sidebar-foreground lg:flex">
         <Logo light className="mb-7 px-2" />
-        <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-sidebar-foreground/45">
+        <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-sidebar-foreground/65">
           مساحة التعلم
         </p>
         <nav className="flex flex-col gap-0.5" aria-label="القائمة الرئيسية للطالب">
@@ -130,10 +131,11 @@ function AppLayout() {
               </p>
             </div>
           </div>
+          <ThemeToggle tone="onDark" className="mt-3 w-full justify-center" />
           <Button
             variant="glass"
             size="sm"
-            className="mt-3 w-full justify-center rounded-lg"
+            className="mt-2 w-full justify-center rounded-lg"
             onClick={signOut}
           >
             <LogOut /> تسجيل الخروج
@@ -150,7 +152,7 @@ function AppLayout() {
             </div>
             <div className="hidden min-w-0 lg:block">
               <p className="text-[11px] font-semibold text-muted-foreground">أهلاً بيك</p>
-              <p className="truncate text-[15px] font-bold text-navy">
+              <p className="truncate text-[15px] font-bold text-ink">
                 {displayName}
               </p>
             </div>
@@ -168,6 +170,7 @@ function AppLayout() {
                   </Link>
                 </Button>
               )}
+              <ThemeToggle label={false} className="lg:hidden" />
               <Button
                 variant="ghost"
                 size="icon"
