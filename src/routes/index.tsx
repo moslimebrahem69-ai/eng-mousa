@@ -789,7 +789,7 @@ function YearRail() {
               }}
             />
             <span
-              className="grade-numeral pointer-events-none absolute -right-2 top-[16%] select-none text-[112px] font-bold leading-[0.78] tracking-tighter md:-right-3 md:top-[15%] md:text-[132px]"
+              className="grade-numeral pointer-events-none absolute right-[1%] top-[17%] select-none text-[108px] font-bold leading-[0.78] tracking-tighter md:right-[3%] md:top-[15%] md:text-[124px]"
               style={{
                 WebkitTextStroke: "2px color-mix(in oklab, var(--tint), white 55%)",
                 color: "color-mix(in oklab, var(--tint), white 10%)",
