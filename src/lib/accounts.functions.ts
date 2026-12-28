@@ -49,7 +49,25 @@ async function createAccount(
     await admin.auth.admin.deleteUser(id);
     throw new Error(pErr.message);
   }
-  await admin.from("user_roles").insert({ user_id: id, role: input.role });
+  const rollback = async () => {
+    await admin.from("profiles").delete().eq("id", id);
+    await admin.auth.admin.deleteUser(id);
+  };
+  const { error: rErr } = await admin.from("user_roles").insert({ user_id: id, role: input.role });
+  if (rErr) {
+    await rollback();
+    throw new Error("تعذر تجهيز صلاحية الحساب، فما اتعملش الحساب. جرّب تاني.");
+  }
+  // A blocked insert can come back without an error, so confirm the row is really there.
+  const { count: roleCount } = await admin
+    .from("user_roles")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", id)
+    .eq("role", input.role);
+  if ((roleCount ?? 0) === 0) {
+    await rollback();
+    throw new Error("تعذر تجهيز صلاحية الحساب، فما اتعملش الحساب. جرّب تاني.");
+  }
   return id;
 }
 
@@ -140,13 +158,30 @@ export const createStudent = createServerFn({ method: "POST" })
       .extend({
         gradeId: z.number().int().min(4).max(9),
         groupName: z.string().max(60).optional().nullable(),
+        phone: z
+          .string()
+          .trim()
+          .regex(/^01[0125][0-9]{8}$/, "رقم الهاتف غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 01.")
+          .optional()
+          .or(z.literal("")),
+        parentPhone: z
+          .string()
+          .trim()
+          .regex(/^01[0125][0-9]{8}$/, "رقم ولي الأمر غير صحيح. يجب أن يتكون من 11 رقماً.")
+          .optional()
+          .or(z.literal("")),
       })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
     await assertRole(context, ["admin", "teacher"]);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const id = await createAccount(supabaseAdmin, { ...data, role: "student" });
+    const id = await createAccount(supabaseAdmin, {
+      ...data,
+      role: "student",
+      phone: data.phone || null,
+      parentPhone: data.parentPhone || null,
+    });
     return { id };
   });
 

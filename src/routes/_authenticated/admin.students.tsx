@@ -80,6 +80,8 @@ function Students() {
     password: genPassword(),
     gradeId: "4",
     groupName: "",
+    phone: "",
+    parentPhone: "",
   });
 
   if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
@@ -97,7 +99,15 @@ function Students() {
     setFailure(null);
     setPending(true);
     try {
-      await create({ data: { ...f, gradeId: Number(f.gradeId), groupName: f.groupName || null } });
+      await create({
+        data: {
+          ...f,
+          gradeId: Number(f.gradeId),
+          groupName: f.groupName || null,
+          phone: f.phone.trim() || null,
+          parentPhone: f.parentPhone.trim() || null,
+        },
+      });
 
       setCreating(false);
       setShown({
@@ -111,6 +121,8 @@ function Students() {
         password: genPassword(),
         gradeId: f.gradeId,
         groupName: f.groupName,
+        phone: "",
+        parentPhone: "",
       });
       qc.invalidateQueries({ queryKey: ["admin-students"] });
       toast.success("تم إضافة الطالب بنجاح!");
@@ -301,6 +313,34 @@ function Students() {
                 onChange={(e) => setF({ ...f, password: e.target.value })}
               />
             </Field>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="رقم هاتف الطالب">
+                <Input
+                  dir="ltr"
+                  required
+                  inputMode="numeric"
+                  maxLength={11}
+                  pattern="01[0125][0-9]{8}"
+                  className="h-12 rounded-xl bg-background text-start"
+                  placeholder="01xxxxxxxxx"
+                  value={f.phone}
+                  onChange={(e) => setF({ ...f, phone: e.target.value })}
+                />
+              </Field>
+              <Field label="رقم ولي الأمر (اختياري)">
+                <Input
+                  dir="ltr"
+                  inputMode="numeric"
+                  maxLength={11}
+                  pattern="01[0125][0-9]{8}"
+                  className="h-12 rounded-xl bg-background text-start"
+                  placeholder="01xxxxxxxxx"
+                  value={f.parentPhone}
+                  onChange={(e) => setF({ ...f, parentPhone: e.target.value })}
+                />
+              </Field>
+            </div>
 
             <div className="grid grid-cols-2 gap-3">
               <Field label="الصف الدراسي">
