@@ -1,17 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type CSSProperties } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ErrorState, Loading } from "@/components/brand";
-import { NativeSelect, errMsg } from "@/components/forms";
+import { NativeSelect } from "@/components/forms";
+import { FormError } from "@/components/form-state";
 import { supabase } from "@/integrations/supabase/client";
-import { percent, shortName } from "@/lib/identity";
+import { percent } from "@/lib/identity";
 import { counted, fmtDate, num, pct, toArabicDigits } from "@/components/data-viz";
 import { AdminHeader, EmptyRow, Num, Panel, Stat } from "@/components/admin/kit";
-import { CheckCircle2, ClipboardList, TrendingUp } from "lucide-react";
+import { copyGradeForm, errorDetail } from "@/lib/errors";
+import { cn } from "@/lib/utils";
+import { CheckCircle2, ClipboardList, RefreshCcw, TrendingUp } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin/results")({
@@ -170,6 +172,14 @@ function Results() {
             setOpen(null);
             q.refetch();
           }}
+          onNext={() => {
+            const i = rows.findIndex((r: any) => r.id === open.id);
+            const around = [...rows.slice(i + 1), ...rows.slice(0, i)];
+            const next =
+              around.find((r: any) => r.status === "submitted" && r.grading_status === "needs_review") ??
+              around[0];
+            if (next) setOpen(next);
+          }}
         />
       )}
     </div>
@@ -181,7 +191,15 @@ function latinDigits(value: string): string {
   return value.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 }
 
-function GradeDialog({ attempt, onClose }: { attempt: any; onClose: () => void }) {
+function GradeDialog({
+  attempt,
+  onClose,
+  onNext,
+}: {
+  attempt: any;
+  onClose: () => void;
+  onNext?: (() => void) | undefined;
+}) {
   const q = useQuery({
     queryKey: ["grade", attempt.id],
     queryFn: async () =>
@@ -195,6 +213,10 @@ function GradeDialog({ attempt, onClose }: { attempt: any; onClose: () => void }
       ).data ?? [],
   });
   const [marks, setMarks] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState<string | null>(null);
+  const [saved, setSaved] = useState<Record<string, boolean>>({});
+  const [failure, setFailure] = useState<{ title: string; hint: string; code?: string | undefined } | null>(null);
+
   const answers = [...(q.data ?? [])].sort(
     (a: any, b: any) => (a.questions?.sort_order ?? 0) - (b.questions?.sort_order ?? 0),
   );
@@ -203,98 +225,161 @@ function GradeDialog({ attempt, onClose }: { attempt: any; onClose: () => void }
     (n: number, a: any) => n + Number(marks[a.id] ?? a.awarded_marks ?? 0),
     0,
   );
+  const pendingCount = answers.filter(
+    (a: any) => a.grading_status === "needs_review" && marks[a.id] == null && !saved[a.id],
+  ).length;
+
+  const saveMark = async (a: any) => {
+    if (saving) return;
+    setFailure(null);
+    setSaving(a.id);
+    const value = Number(latinDigits(String(marks[a.id] ?? a.awarded_marks ?? 0)) || 0);
+    try {
+      const { error } = await supabase.rpc("grade_answer", { _answer: a.id, _marks: value });
+      if (error) throw error;
+      setSaved((s) => ({ ...s, [a.id]: true }));
+      q.refetch();
+    } catch (err) {
+      setFailure(errorDetail(err, copyGradeForm));
+    } finally {
+      setSaving(null);
+    }
+  };
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent dir="rtl" className="max-h-[88vh] gap-0 overflow-hidden p-0 sm:max-w-2xl">
-        <DialogHeader className="border-b border-border px-5 py-4">
-          <DialogTitle className="text-[15px] leading-snug text-navy">
-            {attempt.profiles?.full_name || "طالب"}
-          </DialogTitle>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground">
-            <span>{attempt.assessments?.title}</span>
-            <span>·</span>
-            <span>{fmtDate(attempt.submitted_at ?? attempt.started_at)}</span>
-            <span>·</span>
-            <Num className="font-bold text-navy">
-              {num(awarded)} / {num(totalMarks)}
-            </Num>
-          </p>
-        </DialogHeader>
+      <DialogContent
+        dir="rtl"
+        className="flex h-[100dvh] max-h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 p-0 sm:h-[92vh] sm:max-w-4xl sm:rounded-2xl sm:border"
+      >
+        {/* رأس ثابت: الطالب والدرجة قدامه طول الوقت */}
+        <div className="shrink-0 border-b border-border bg-card px-4 py-3 sm:px-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <DialogTitle className="truncate text-[15px] font-bold leading-snug text-navy">
+                {attempt.profiles?.full_name || "طالب"}
+              </DialogTitle>
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] font-semibold text-muted-foreground">
+                <span className="truncate">{attempt.assessments?.title}</span>
+                <span>·</span>
+                <Num>{fmtDate(attempt.submitted_at ?? attempt.started_at)}</Num>
+              </p>
+            </div>
+            <div className="shrink-0 text-end">
+              <p className="text-[19px] font-bold leading-none text-navy">
+                <Num>{num(awarded)}</Num>
+                <span className="text-[12px] font-semibold text-muted-foreground"> / {num(totalMarks)}</span>
+              </p>
+              <p className="mt-1 text-[10.5px] font-bold text-muted-foreground">
+                {pendingCount > 0 ? `${num(pendingCount)} محتاج تصحيح` : "كل الأسئلة اتصححت"}
+              </p>
+            </div>
+          </div>
+          {failure && (
+            <div className="mt-2.5">
+              <FormError title={failure.title} hint={failure.hint} code={failure.code} onRetry={() => setFailure(null)} />
+            </div>
+          )}
+        </div>
 
-        <div className="max-h-[calc(88vh-9rem)] overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-surface-2/40 px-3 py-3 sm:px-5">
           {q.isLoading ? (
             <Loading />
           ) : answers.length === 0 ? (
-            <p className="px-5 py-6 text-[13px] text-muted-foreground">مفيش إجابات محفوظة للمحاولة دي.</p>
+            <p className="px-2 py-6 text-[13px] text-muted-foreground">مفيش إجابات محفوظة للمحاولة دي.</p>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="space-y-2.5">
               {answers.map((a: any, i: number) => {
                 const max = Number(a.questions?.max_marks ?? 0);
-                const given = marks[a.id] ?? a.awarded_marks ?? "";
+                const given = marks[a.id] ?? a.awarded_marks ?? 0;
                 const correct = a.questions?.correct_answer;
-                const right =
-                  correct != null && String(a.response ?? "").trim() === String(correct).trim();
+                const response = String(a.response ?? "").trim();
+                const isEssay =
+                  a.questions?.question_type === "essay" ||
+                  (a.questions?.question_type !== "mcq" && a.questions?.question_type !== "true_false" && response.length > 24);
+                const right = correct != null && correct !== "" && response === String(correct).trim();
+                const needsReview = a.grading_status === "needs_review" && marks[a.id] == null && !saved[a.id];
                 return (
-                  <li key={a.id} className="px-5 py-3">
+                  <li
+                    key={a.id}
+                    className={cn(
+                      "rounded-xl border bg-card p-3.5 shadow-soft sm:p-4",
+                      needsReview ? "border-sun/60" : "border-border",
+                    )}
+                  >
                     <div className="flex items-start justify-between gap-3">
-                      <p className="min-w-0 text-[13px] font-bold leading-snug text-navy">
+                      <p className="min-w-0 text-[13.5px] font-bold leading-relaxed text-navy">
                         <Num className="me-1.5 text-muted-foreground">{num(i + 1)}.</Num>
                         {a.questions?.question_text}
                       </p>
-                      <Num className="shrink-0 text-[11.5px] font-bold text-muted-foreground">
-                        {num(max)} درجة
-                      </Num>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <Input
+                          type="text"
+                          dir="ltr"
+                          inputMode="decimal"
+                          aria-label="درجة السؤال"
+                          className="h-10 w-16 rounded-lg border-border bg-background text-center text-[14px] font-bold tabular-nums"
+                          value={toArabicDigits(String(given))}
+                          onChange={(e) =>
+                            setMarks({ ...marks, [a.id]: latinDigits(e.target.value).replace(/[^\d.]/g, "") })
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") void saveMark(a);
+                          }}
+                        />
+                        <span className="text-[12px] font-semibold text-muted-foreground">
+                          / {num(max)}
+                        </span>
+                      </div>
                     </div>
 
-                    <div className="mt-2 grid gap-1 text-[12.5px] sm:grid-cols-2">
-                      <p className="flex items-baseline gap-1.5">
-                        <span className="text-muted-foreground">إجابة الطالب:</span>
-                        <span className="font-bold text-navy">{a.response || "—"}</span>
-                      </p>
+                    <div
+                      className={cn(
+                        "mt-2.5 rounded-lg border px-3 py-2.5",
+                        isEssay ? "border-border bg-surface-2/50" : "border-border/70 bg-surface-2/30",
+                      )}
+                    >
+                      <p className="mb-1 text-[10.5px] font-bold text-muted-foreground">إجابة الطالب</p>
+                      {response ? (
+                        <p
+                          className={cn(
+                            "whitespace-pre-wrap break-words text-navy",
+                            isEssay ? "text-[13.5px] leading-[1.9]" : "text-[13px] font-bold leading-relaxed",
+                          )}
+                        >
+                          {response}
+                        </p>
+                      ) : (
+                        <p className="text-[13px] text-muted-foreground">ساب السؤال فاضي</p>
+                      )}
+                    </div>
+
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                       {correct != null && correct !== "" && (
-                        <p className="flex items-baseline gap-1.5">
+                        <p className="flex min-w-0 items-baseline gap-1.5 text-[12px]">
                           <span className="text-muted-foreground">الصحيحة:</span>
-                          <span className={right ? "font-bold text-success" : "font-bold text-destructive"}>
+                          <span className={cn("font-bold", right ? "text-success" : "text-destructive")}>
                             {correct}
                           </span>
                         </p>
                       )}
-                    </div>
-
-                    <div className="mt-2 flex items-center gap-2">
-                      <Input
-                        type="text"
-                        dir="ltr"
-                        inputMode="decimal"
-                        className="h-8 w-20 text-center tabular-nums"
-                        value={toArabicDigits(String(given))}
-                        onChange={(e) =>
-                          setMarks({ ...marks, [a.id]: latinDigits(e.target.value).replace(/[^\d.]/g, "") })
-                        }
-                      />
-                      <Num className="text-[12px] text-muted-foreground">/ {num(max)}</Num>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="h-8 px-3 text-[12px]"
-                        onClick={async () => {
-                          const { error } = await supabase.rpc("grade_answer", {
-                            _answer: a.id,
-                            _marks: Number(latinDigits(String(marks[a.id] ?? a.awarded_marks ?? 0)) || 0),
-                          });
-                          if (error) toast.error(errMsg(error));
-                          else {
-                            toast.success("تم حفظ الدرجة");
-                            q.refetch();
-                          }
-                        }}
-                      >
-                        حفظ
-                      </Button>
-                      {a.grading_status === "needs_review" && (
-                        <span className="text-[11.5px] font-bold text-warning">بانتظار التصحيح</span>
-                      )}
+                      <div className="ms-auto flex items-center gap-2">
+                        {saved[a.id] && !needsReview && (
+                          <span className="text-[11px] font-bold text-success">اتحفظت</span>
+                        )}
+                        {needsReview && <span className="text-[11px] font-bold text-warning">محتاج تصحيح</span>}
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={saving === a.id}
+                          aria-busy={saving === a.id || undefined}
+                          className="h-9 rounded-lg px-3.5 text-[12px] font-bold"
+                          onClick={() => void saveMark(a)}
+                        >
+                          {saving === a.id && <RefreshCcw className="me-1 size-3.5 animate-spin" />}
+                          حفظ الدرجة
+                        </Button>
+                      </div>
                     </div>
                   </li>
                 );
@@ -302,8 +387,25 @@ function GradeDialog({ attempt, onClose }: { attempt: any; onClose: () => void }
             </ul>
           )}
         </div>
+
+        {/* شريط سفلي ثابت: الإجمالي والانتقال */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-card px-4 py-2.5 sm:px-5">
+          <p className="text-[12px] font-semibold text-muted-foreground">
+            الإجمالي <Num className="text-[14px] font-bold text-navy">{num(awarded)}</Num> من{" "}
+            <Num>{num(totalMarks)}</Num>
+          </p>
+          <div className="flex items-center gap-2">
+            {onNext && (
+              <Button size="sm" variant="outline" className="h-9 rounded-lg text-[12px] font-bold" onClick={onNext}>
+                المحاولة اللي بعدها
+              </Button>
+            )}
+            <Button size="sm" className="h-9 rounded-lg text-[12px] font-bold" onClick={onClose}>
+              تم
+            </Button>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );
 }
-

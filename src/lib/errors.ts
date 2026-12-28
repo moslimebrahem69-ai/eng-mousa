@@ -271,3 +271,24 @@ export const copyQuestionEditor: FormErrorCopy = {
     network: NETWORK,
   },
 };
+
+/** شاشة التصحيح: الخطأ بيخص درجة سؤال، والكلام بيطمنه إن اللي كتبه لسه مكانه. */
+export const copyGradeForm: FormErrorCopy = {
+  neutral: {
+    title: "الدرجة ما اتحفظتش",
+    hint: "الدرجة اللي كتبتها لسه في الخانة. اضغط «حفظ» تاني، ولو اتكرر ابعت كود الخطأ ده للمطور.",
+  },
+  causes: {
+    related: {
+      title: "الإجابة دي مش موجودة",
+      hint: "ممكن المحاولة اتغيرت في تاب تاني. اقفل الشاشة وافتح المحاولة من القايمة تاني.",
+    },
+    required: {
+      title: "الدرجة مش مظبوطة",
+      hint: "اكتب رقم من صفر لحد الدرجة الكاملة للسؤال.",
+    },
+    session: SESSION,
+    permission: PERMISSION,
+    network: NETWORK,
+  },
+};
