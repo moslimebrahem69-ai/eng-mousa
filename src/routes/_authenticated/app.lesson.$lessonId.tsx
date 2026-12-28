@@ -11,7 +11,7 @@ import {
   FileText,
   Target,
 } from "lucide-react";
-import { toArabicDigits } from "@/components/data-viz";
+import { num, toArabicDigits } from "@/components/data-viz";
 import { arabicText } from "@/lib/text";
 import { Button } from "@/components/ui/button";
 import { Empty, Loading } from "@/components/brand";
@@ -189,7 +189,7 @@ function LessonPage() {
           <h2 className="text-[15px] font-bold text-navy">ملفات الدرس</h2>
           {res.length > 0 && (
             <span className="text-[11.5px] font-semibold text-muted-foreground">
-              {toArabicDigits(res.length)} ملف
+              {num(res.length)} ملف
             </span>
           )}
         </div>

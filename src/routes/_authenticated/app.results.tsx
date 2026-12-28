@@ -63,12 +63,12 @@ function Results() {
         {[
           {
             l: "دروس خلصتها",
-            v: prog.filter((p) => p.status === "completed").length || "—",
+            v: prog.filter((p) => p.status === "completed").length,
             i: BookCheck,
           },
           {
             l: "اختبارات",
-            v: att.filter((a) => a.status !== "in_progress").length || "—",
+            v: att.filter((a) => a.status !== "in_progress").length,
             i: ClipboardCheck,
           },
           { l: "متوسط درجاتك", v: graded.length ? pctLabel(avg) : "—", i: Percent },

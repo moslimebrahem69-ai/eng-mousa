@@ -59,7 +59,7 @@ export function CountUp({
 
   return (
     <span ref={ref} className={cn("tabular-nums", className)}>
-      {arabicDigits ? toArabicDigits(value) : value}
+      {arabicDigits ? num(value) : value}
       {suffix}
     </span>
   );
@@ -130,27 +130,32 @@ export function ProgressRing({
   );
 }
 
-/** One number formatter for the whole product: Arabic-Indic digits, always. */
+/**
+ * One number formatter for the whole product: Arabic-Indic digits, always.
+ * الصفر العربي في الخط ده نقطة صغيرة، ولو ظهر لوحده بيتقري كنقطة أو شرطة،
+ * فالصفر بيتكتب كلمة «صفر». الأصفار اللي جوه رقم (٢٠٢٦) بتفضل رقم.
+ */
 export function num(value: number | string | null | undefined): string {
-  if (value == null || value === "") return "٠";
+  if (value == null || value === "") return "—";
   const n = Number(value);
-  if (Number.isNaN(n)) return "٠";
+  if (Number.isNaN(n)) return "—";
+  if (n === 0) return "صفر";
   return toArabicDigits(n);
 }
 
-/** Percentages always read ٢٩٪. */
+/** خانتين بالأرقام العربية للعدادات والساعات: ٠٥:٣٢ */
+export function digits2(value: number): string {
+  return toArabicDigits(String(Math.max(0, Math.floor(value))).padStart(2, "0"));
+}
+
+/** Percentages always read ٢٩٪، والصفر منها «صفر٪». */
 export function pct(value: number | null | undefined): string {
   return `${num(Math.round(Number(value ?? 0)))}٪`;
 }
 
-/**
- * النسبة في الواجهة: الصفر العربي بيتقري كنقطة، فبنكتبه كلمة.
- * empty=true يعني الصفر معناه "لسه ما فيش"، فبيتكتب شرطة.
- */
-export function pctLabel(value: number | null | undefined, empty = false): string {
-  const v = Math.round(Number(value ?? 0));
-  if (v === 0) return empty ? "—" : "صفر٪";
-  return `${num(v)}٪`;
+/** نفس النسبة في مكان أضيق: بتقرا ٢٩٪ أو صفر٪، ومفيش شرطة مكان رقم. */
+export function pctLabel(value: number | null | undefined): string {
+  return `${num(Math.round(Number(value ?? 0)))}٪`;
 }
 
 /** Dates always read ٢٧/١٢/٢٠٢٦. */
@@ -179,7 +184,7 @@ export function arPlural(
 export function stat(value: number | string | null | undefined): string {
   if (value == null || value === "") return "—";
   const n = Number(value);
-  if (!Number.isFinite(n) || n === 0) return "—";
+  if (!Number.isFinite(n)) return "—";
   return num(n);
 }
 

@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
 import { pageMetadata } from "@/lib/seo";
-import { toArabicDigits } from "@/components/data-viz";
+import { digits2, num, toArabicDigits } from "@/components/data-viz";
 import { arabicText } from "@/lib/text";
 
 export const Route = createFileRoute("/_authenticated/app/assessment/$assessmentId")({
@@ -87,10 +87,10 @@ function AssessmentPage() {
   }
 
   const stats: [string, string | number][] = [
-    ["الأسئلة", toArabicDigits(qs.length)],
-    ["الدرجة الكلية", toArabicDigits(total)],
-    ["الوقت", a.time_limit_minutes ? `${toArabicDigits(a.time_limit_minutes)} دقيقة` : "مفتوح"],
-    ["المحاولات المتبقية", toArabicDigits(Math.max(left, 0) + (inProgress ? 1 : 0))],
+    ["الأسئلة", num(qs.length)],
+    ["الدرجة الكلية", num(total)],
+    ["الوقت", a.time_limit_minutes ? `${num(a.time_limit_minutes)} دقيقة` : "مفتوح"],
+    ["المحاولات المتبقية", num(Math.max(left, 0) + (inProgress ? 1 : 0))],
   ];
 
   return (
@@ -117,7 +117,7 @@ function AssessmentPage() {
             </p>
           )}
           <p className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11.5px] font-bold text-navy-foreground/80">
-            درجة النجاح {toArabicDigits(a.passing_score)}٪
+            درجة النجاح {num(a.passing_score)}٪
           </p>
         </div>
       </section>
@@ -284,8 +284,7 @@ function Runner({
             )}
             dir="ltr"
           >
-            <Clock className="size-4" /> {String(Math.floor(remaining / 60)).padStart(2, "0")}:
-            {String(remaining % 60).padStart(2, "0")}
+            <Clock className="size-4" /> {digits2(remaining / 60)}:{digits2(remaining % 60)}
           </span>
         )}
       </div>
@@ -311,7 +310,7 @@ function Runner({
       <section key={q.id} className="rounded-[24px] border border-border bg-card p-5 shadow-soft animate-rise">
         <p className="text-[11.5px] font-bold text-primary-deep">
           سؤال {toArabicDigits(i + 1)} من {toArabicDigits(questions.length)} ·{" "}
-          {toArabicDigits(q.max_marks)} درجة
+          {num(q.max_marks)} درجة
         </p>
         <h2 className="mt-2 whitespace-pre-line text-[19px] font-bold leading-relaxed text-navy md:text-xl">
           {q.question_text}
@@ -376,7 +375,7 @@ function Runner({
             onClick={() => {
               const msg =
                 answered < questions.length
-                  ? `جاوبت ${toArabicDigits(answered)} من ${toArabicDigits(questions.length)}. متأكد إنك عايز تسلّم؟`
+                  ? `جاوبت ${num(answered)} من ${num(questions.length)}. متأكد إنك عايز تسلّم؟`
                   : "متأكد إنك عايز تسلّم الاختبار؟";
               if (confirm(msg)) submit();
             }}

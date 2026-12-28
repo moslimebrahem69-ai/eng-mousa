@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, CheckCircle2, PlayCircle } from "lucide-react";
-import { ProgressRing, pct, toArabicDigits } from "@/components/data-viz";
+import { ProgressRing, num, pct, toArabicDigits } from "@/components/data-viz";
 import { arabicText } from "@/lib/text";
 import { Empty, ErrorState, Loading, PageTitle } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
@@ -61,7 +61,7 @@ function TermPage() {
         <div className="relative flex items-center gap-4">
           <ProgressRing value={overall} size={104} stroke={9} track="rgba(255,255,255,0.14)">
             <span className="text-[19px] font-bold text-navy-foreground">
-              {overall === 0 ? "—" : pct(overall)}
+              {pct(overall)}
             </span>
           </ProgressRing>
           <div className="min-w-0">
@@ -119,7 +119,7 @@ function TermPage() {
                     )}
                   </div>
                   <span className="shrink-0 self-center text-[11px] font-bold text-muted-foreground">
-                    <span className="whitespace-nowrap">{uDone === 0 ? "—" : toArabicDigits(uDone)} من {toArabicDigits(lessons.length)}</span>
+                    <span className="whitespace-nowrap">{num(uDone)} من {num(lessons.length)}</span>
                   </span>
                 </div>
 

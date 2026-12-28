@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { BookOpen, FileText, Download, Eye, ExternalLink, X } from "lucide-react";
-import { toArabicDigits } from "@/components/data-viz";
+import { num, toArabicDigits } from "@/components/data-viz";
 import { ErrorState, Loading, Empty } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
@@ -76,7 +76,7 @@ function StudentBooksPage() {
             {me.gradeName ? `كتب وملفات PDF ل${me.gradeName.replace(/^ال/, "ل")}` : "كتب وملفات PDF لصفك"}
           </p>
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11.5px] font-bold text-navy-foreground/80">
-            <BookOpen className="size-3.5" /> {toArabicDigits(studentBooks.length)} ملف
+            <BookOpen className="size-3.5" /> {num(studentBooks.length)} ملف
           </span>
         </div>
       </section>
