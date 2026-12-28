@@ -1,5 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -197,6 +204,26 @@ function Home() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const [navV, setNavV] = useState(0);
+  const [segHover, setSegHover] = useState(0);
+  useEffect(() => {
+    const v = Number(new URLSearchParams(window.location.search).get("nav"));
+    if (v >= 1 && v <= 3) setNavV(v);
+  }, []);
+  const spotMove = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+
+  const magnetMove = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width / 2)) * 0.2;
+    const dy = (e.clientY - (r.top + r.height / 2)) * 0.25;
+    e.currentTarget.style.setProperty("--dx", `${dx.toFixed(2)}px`);
+    e.currentTarget.style.setProperty("--dy", `${dy.toFixed(2)}px`);
+  };
+
   const revealRef = useReveal<HTMLDivElement>();
 
   return (
@@ -229,6 +256,63 @@ function Home() {
           </nav>
 
           <div className="flex items-center gap-1 sm:gap-1.5">
+            {navV === 1 && (
+              <>
+                <Link to="/signup" onMouseMove={spotMove} className="nav-spot cta-enter">
+                  <span className="nav-spot-inner">
+                    <span className="nav-spot-glow" aria-hidden />
+                    <span className="relative z-[1] flex items-center gap-1.5">
+                      حساب جديد
+                      <ArrowLeft className="cta-arrow size-3.5 opacity-90" aria-hidden />
+                    </span>
+                  </span>
+                </Link>
+                <Link
+                  to="/login"
+                  className={`nav-thin ${scrolled || open ? "text-foreground" : "text-navy-foreground"}`}
+                >
+                  تسجيل الدخول
+                </Link>
+              </>
+            )}
+            {navV === 2 && (
+              <div className="nav-seg" onMouseLeave={() => setSegHover(0)}>
+                <span className="nav-seg-hi" style={{ "--i": segHover } as CSSProperties} aria-hidden />
+                <Link
+                  to="/signup"
+                  className="nav-mag"
+                  onMouseMove={magnetMove}
+                  onMouseEnter={() => setSegHover(0)}
+                >
+                  <span>حساب جديد</span>
+                  <ArrowLeft className="cta-arrow size-3.5" aria-hidden />
+                </Link>
+                <Link
+                  to="/login"
+                  className="nav-mag"
+                  onMouseMove={magnetMove}
+                  onMouseEnter={() => setSegHover(1)}
+                >
+                  <span>تسجيل الدخول</span>
+                </Link>
+              </div>
+            )}
+            {navV === 3 && (
+              <>
+                <Link to="/signup" className="nav-solid cta-enter">
+                  حساب جديد
+                  <ArrowLeft className="cta-arrow size-3.5" aria-hidden />
+                </Link>
+                <Link
+                  to="/login"
+                  className={`nav-plain ${scrolled || open ? "text-foreground" : "text-navy-foreground"}`}
+                >
+                  تسجيل الدخول
+                </Link>
+              </>
+            )}
+            {navV === 0 && (
+            <>
             <Link to="/signup" className="cta-primary cta-enter">
               <span className="relative z-[2] flex items-center gap-1.5">
                 حساب جديد
@@ -245,6 +329,8 @@ function Home() {
             >
               تسجيل الدخول
             </Link>
+            </>
+            )}
             <Button
               variant={scrolled || open ? "outline" : "glass"}
               size="icon"
@@ -662,6 +748,7 @@ function YearRail() {
     setActive(best);
   }, []);
 
+
   const goTo = (i: number) => {
     const rail = railRef.current;
     if (!rail) return;
@@ -702,7 +789,7 @@ function YearRail() {
               }}
             />
             <span
-              className="grade-numeral pointer-events-none absolute -right-1 top-[19%] select-none text-[118px] font-bold leading-[0.78] tracking-tighter md:-left-3 md:right-auto md:top-auto md:bottom-0 md:text-[116px]"
+              className="grade-numeral pointer-events-none absolute -right-2 top-[16%] select-none text-[112px] font-bold leading-[0.78] tracking-tighter md:-right-3 md:top-[15%] md:text-[132px]"
               style={{
                 WebkitTextStroke: "2px color-mix(in oklab, var(--tint), white 55%)",
                 color: "color-mix(in oklab, var(--tint), white 10%)",
