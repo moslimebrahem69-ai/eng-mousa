@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { confirmAction } from "@/components/confirm";
 import { ErrorState, Loading } from "@/components/brand";
 import { NativeSelect } from "@/components/forms";
 import { FormError } from "@/components/form-state";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { percent } from "@/lib/identity";
 import { counted, fmtDate, num, pct, toArabicDigits } from "@/components/data-viz";
@@ -213,6 +215,33 @@ function GradeDialog({
       ).data ?? [],
   });
   const [marks, setMarks] = useState<Record<string, string>>({});
+  const qc = useQueryClient();
+  const [deleting, setDeleting] = useState(false);
+  const removeAttempt = async () => {
+    const name = attempt?.profiles?.full_name ?? "الطالب";
+    if (
+      !(await confirmAction(`هتتحذف محاولة ${name} نهائياً، وده هيرجّعله فرصة يعيد الاختبار من الأول.`, {
+        confirmLabel: "احذف المحاولة",
+      }))
+    )
+      return;
+    setDeleting(true);
+    const { error: e1 } = await supabase.from("attempt_answers").delete().eq("attempt_id", attempt.id);
+    if (e1) {
+      setDeleting(false);
+      toast.error(e1.message);
+      return;
+    }
+    const { error: e2 } = await supabase.from("assessment_attempts").delete().eq("id", attempt.id);
+    setDeleting(false);
+    if (e2) {
+      toast.error(e2.message);
+      return;
+    }
+    toast.success("تم حذف المحاولة");
+    qc.invalidateQueries({ queryKey: ["admin-results"] });
+    onClose();
+  };
   const [saving, setSaving] = useState<string | null>(null);
   const [saved, setSaved] = useState<Record<string, boolean>>({});
   const [failure, setFailure] = useState<{ title: string; hint: string; code?: string | undefined } | null>(null);
@@ -395,6 +424,16 @@ function GradeDialog({
             <Num>{num(totalMarks)}</Num>
           </p>
           <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-9 rounded-lg text-[12px] font-bold text-danger-ink"
+              disabled={deleting}
+              onClick={removeAttempt}
+            >
+              {deleting ? <RefreshCcw className="me-1 size-3.5 animate-spin" /> : null}
+              حذف المحاولة
+            </Button>
             {onNext && (
               <Button size="sm" variant="outline" className="h-9 rounded-lg text-[12px] font-bold" onClick={onNext}>
                 المحاولة اللي بعدها
