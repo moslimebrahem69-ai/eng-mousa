@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Logo, Loading, Empty } from "@/components/brand";
 import { useMe, useSignOut } from "@/hooks/use-me";
-import { CONTACT, shortName } from "@/lib/identity";
+import { CONTACT } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/app")({
@@ -82,7 +82,7 @@ function AppLayout() {
     );
   }
 
-  const displayName = shortName(me.data?.full_name) || "حساب الطالب";
+  const displayName = me.data?.full_name || "حساب الطالب";
   const initials = displayName
     .split(" ")
     .slice(0, 2)

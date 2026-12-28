@@ -1,5 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -28,6 +35,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toArabicDigits } from "@/components/data-viz";
+import { useReveal } from "@/hooks/use-reveal";
 import { Logo } from "@/components/brand";
 import { CONTACT } from "@/lib/identity";
 
@@ -62,6 +70,7 @@ const GRADES = [
     icon: Monitor,
     text: "أول خطوة في عالم الكمبيوتر: المكونات، والاستخدام الآمن، وأساسيات التشغيل.",
     img: "/portraits/g4.webp",
+    tint: "oklch(0.40 0.072 208)",
     h: 92,
     bg: "bg-[oklch(0.40_0.072_208)]",
   },
@@ -73,6 +82,7 @@ const GRADES = [
     icon: Keyboard,
     text: "نكمّل رحلة الاكتشاف ونتعرّف على أدوات جديدة في الكمبيوتر والإنترنت.",
     img: "/portraits/g5.webp",
+    tint: "oklch(0.36 0.045 255)",
     h: 95,
     bg: "bg-[oklch(0.36_0.045_255)]",
   },
@@ -84,6 +94,7 @@ const GRADES = [
     icon: Laptop,
     text: "نجهّز نفسنا للمرحلة الجديدة بمهارات أقوى في البرمجة والتفكير.",
     img: "/portraits/g6.webp",
+    tint: "oklch(0.40 0.048 155)",
     h: 90,
     bg: "bg-[oklch(0.40_0.048_155)]",
   },
@@ -95,6 +106,7 @@ const GRADES = [
     icon: Wifi,
     text: "بداية الإعدادي بفهم أعمق للتكنولوجيا والشبكات والبرمجة.",
     img: "/portraits/g7.webp",
+    tint: "oklch(0.26 0.022 246)",
     h: 94,
     bg: "bg-[oklch(0.26_0.022_246)]",
   },
@@ -106,6 +118,7 @@ const GRADES = [
     icon: Code2,
     text: "نطوّر مهاراتنا ونطبّق اللي اتعلمناه على مشاريع عملية.",
     img: "/portraits/g8.webp",
+    tint: "oklch(0.34 0.055 18)",
     h: 92,
     bg: "bg-[oklch(0.34_0.055_18)]",
   },
@@ -117,6 +130,7 @@ const GRADES = [
     icon: Rocket,
     text: "نراجع ونتقن ونستعد لمرحلة الثانوي بثقة.",
     img: "/portraits/g9.webp",
+    tint: "oklch(0.33 0.038 300)",
     h: 91,
     bg: "bg-[oklch(0.33_0.038_300)]",
   },
@@ -190,8 +204,46 @@ function Home() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const spotMove = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+
+
+  const [currentSection, setCurrentSection] = useState<string>("");
+  useEffect(() => {
+    const els = NAV.map((n) => document.getElementById(n.href.slice(1))).filter(
+      (el): el is HTMLElement => Boolean(el),
+    );
+    if (!els.length) return;
+    let raf = 0;
+    const compute = () => {
+      raf = 0;
+      const line = window.innerHeight * 0.35;
+      let current = "";
+      for (const el of els) {
+        if (el.getBoundingClientRect().top <= line) current = "#" + el.id;
+      }
+      setCurrentSection(current);
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(compute);
+    };
+    compute();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const revealRef = useReveal<HTMLDivElement>();
+
   return (
-    <div className="min-h-dvh bg-background">
+    <div ref={revealRef} className="min-h-dvh bg-background">
       {/* ---------- header ---------- */}
       <header
         className={`sticky inset-x-0 top-0 z-50 transition-colors duration-300 ${
@@ -203,37 +255,37 @@ function Home() {
         <div className="container-page flex h-16 items-center justify-between gap-4 md:h-[74px]">
           <Logo light={!scrolled && !open} />
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="التنقل الرئيسي">
-            {NAV.map((n) => (
-              <a
-                key={n.href}
-                href={n.href}
-                className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                  scrolled || open
-                    ? "text-foreground/70 hover:bg-surface hover:text-foreground"
-                    : "text-navy-foreground/70 hover:bg-navy-foreground/10 hover:text-navy-foreground"
-                }`}
-              >
-                {n.label}
-              </a>
-            ))}
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="التنقل الرئيسي">
+            {NAV.map((n) => {
+              const isCurrent = currentSection === n.href;
+              return (
+                <a
+                  key={n.href}
+                  href={n.href}
+                  aria-current={isCurrent ? "true" : undefined}
+                  className={`nav-link ${isCurrent ? "is-current" : ""} ${
+                    scrolled || open
+                      ? `text-foreground/70 hover:text-foreground ${isCurrent ? "text-foreground" : ""}`
+                      : `text-navy-foreground/70 hover:text-navy-foreground ${isCurrent ? "text-navy-foreground" : ""}`
+                  }`}
+                >
+                  {n.label}
+                </a>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <Button
-              asChild
-              variant={scrolled || open ? "ghost" : "glass"}
-              className="hidden rounded-xl sm:inline-flex"
-            >
-              <Link to="/signup">حساب جديد</Link>
-            </Button>
+          <div className="flex items-center gap-1 sm:gap-1.5">
+            <Link to="/signup" onMouseMove={spotMove} className="nav-solid cta-enter">
+              <span className="nav-solid-glow" aria-hidden />
+              <span className="relative z-[1] flex items-center gap-1.5">
+                حساب جديد
+                <ArrowLeft className="cta-arrow size-3.5" aria-hidden />
+              </span>
+            </Link>
             <Link
               to="/login"
-              className={`inline-flex h-10 items-center rounded-lg px-2.5 text-[13.5px] font-bold transition-colors ${
-                scrolled || open
-                  ? "text-primary hover:bg-primary-soft"
-                  : "text-navy-foreground/85 hover:bg-navy-foreground/10"
-              }`}
+              className={`nav-plain ${scrolled || open ? "text-foreground" : "text-navy-foreground"}`}
             >
               تسجيل الدخول
             </Link>
@@ -343,7 +395,7 @@ function Home() {
       </section>
 
       {/* ---------- grades: year rail ---------- */}
-      <section id="grades" className="scroll-mt-20 bg-surface/60 pb-14 pt-7 md:pb-20 md:pt-10">
+      <section id="grades" data-reveal className="reveal scroll-mt-20 bg-surface-2 pb-14 pt-8 md:pb-20 md:pt-12">
         <div className="container-page">
           <SectionHead
             kicker="الصفوف الدراسية"
@@ -362,7 +414,7 @@ function Home() {
       </section>
 
       {/* ---------- how it works ---------- */}
-      <section id="how" className="section-y scroll-mt-20">
+      <section id="how" data-reveal className="reveal section-y scroll-mt-20">
         <div className="container-page">
           <SectionHead kicker="خطوات بسيطة" title="إزاي تبدأ في ٥ خطوات" />
           <ol className="relative mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-3">
@@ -392,7 +444,7 @@ function Home() {
       </section>
 
       {/* ---------- features ---------- */}
-      <section id="features" className="section-y scroll-mt-20 bg-navy text-navy-foreground">
+      <section id="features" data-reveal className="reveal section-y scroll-mt-20 bg-navy text-navy-foreground">
         <div className="container-page">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="display-2 text-navy-foreground">بيئة تعليمية متكاملة</h2>
@@ -443,7 +495,7 @@ function Home() {
       </section>
 
       {/* ---------- about the teacher ---------- */}
-      <section id="about" className="section-y scroll-mt-20">
+      <section id="about" data-reveal className="reveal section-y scroll-mt-20">
         <div className="container-page">
           <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-card">
             <div className="grid items-center gap-0 md:grid-cols-[0.85fr_1.15fr]">
@@ -496,7 +548,7 @@ function Home() {
       </section>
 
       {/* ---------- contact ---------- */}
-      <section id="contact" className="pb-16 md:pb-24">
+      <section id="contact" data-reveal className="reveal bg-surface-2 pb-16 pt-16 md:pb-24 md:pt-24">
         <div className="container-page">
           <div className="relative overflow-hidden rounded-3xl border border-border bg-surface/80 p-6 text-center shadow-soft md:p-12">
             <div className="pointer-events-none absolute inset-0 bg-mesh" aria-hidden />
@@ -550,46 +602,46 @@ function Home() {
       </div>
 
       {/* ---------- footer ---------- */}
-      <footer className="border-t border-border bg-surface/50 pb-20 md:pb-0">
-        <div className="container-page grid gap-10 py-12 md:grid-cols-4 md:gap-8 md:py-16">
+      <footer className="bg-navy pb-20 text-navy-foreground md:pb-0">
+        <div className="container-page mx-auto grid max-w-4xl gap-8 py-10 sm:grid-cols-2 md:grid-cols-4 md:gap-6 md:py-12">
           <div>
-            <Logo />
-            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-muted-foreground">
+            <Logo light />
+            <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-navy-foreground/65">
               منصة تعليمية مجانية للكمبيوتر وتكنولوجيا المعلومات، مصممة للموبايل أولاً وللطلاب في
               كل مكان.
             </p>
           </div>
           <div>
-            <p className="mb-3 text-sm font-bold text-navy">المنصة</p>
-            <ul className="space-y-2.5 text-[13px] font-semibold text-muted-foreground">
+            <p className="mb-3 text-sm font-bold text-navy-foreground">المنصة</p>
+            <ul className="space-y-2.5 text-[13px] font-semibold text-navy-foreground/70">
               <li>
-                <a href="#grades" className="transition-colors hover:text-primary">
+                <a href="#grades" className="transition-colors hover:text-sun">
                   الصفوف الدراسية
                 </a>
               </li>
               <li>
-                <a href="#features" className="transition-colors hover:text-primary">
+                <a href="#features" className="transition-colors hover:text-sun">
                   المميزات
                 </a>
               </li>
               <li>
-                <a href="#about" className="transition-colors hover:text-primary">
+                <a href="#about" className="transition-colors hover:text-sun">
                   عن المدرس
                 </a>
               </li>
               <li>
-                <Link to="/login" className="transition-colors hover:text-primary">
+                <Link to="/login" className="transition-colors hover:text-sun">
                   تسجيل الدخول
                 </Link>
               </li>
             </ul>
           </div>
           <div>
-            <p className="mb-3 text-sm font-bold text-navy">المراحل الدراسية</p>
-            <ul className="space-y-2.5 text-[13px] font-semibold text-muted-foreground">
+            <p className="mb-3 text-sm font-bold text-navy-foreground">المراحل الدراسية</p>
+            <ul className="space-y-2.5 text-[13px] font-semibold text-navy-foreground/70">
               {GRADES.map((g) => (
                 <li key={g.name}>
-                  <Link to="/login" className="transition-colors hover:text-primary">
+                  <Link to="/login" className="transition-colors hover:text-sun">
                     {g.short}
                   </Link>
                 </li>
@@ -597,28 +649,28 @@ function Home() {
             </ul>
           </div>
           <div>
-            <p className="mb-3 text-sm font-bold text-navy">التواصل</p>
-            <ul className="space-y-2.5 text-[13px] font-semibold text-muted-foreground">
+            <p className="mb-3 text-sm font-bold text-navy-foreground">التواصل</p>
+            <ul className="space-y-2.5 text-[13px] font-semibold text-navy-foreground/70">
               <li>
                 <a
                   href={CONTACT.whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition-colors hover:text-success"
+                  className="transition-colors hover:text-sun"
                 >
                   واتساب الدعم
                 </a>
               </li>
               <li>
-                <a href={CONTACT.tel} className="ltr inline-block transition-colors hover:text-primary">
+                <a href={CONTACT.tel} className="ltr inline-block transition-colors hover:text-sun">
                   {CONTACT.phoneDisplay}
                 </a>
               </li>
             </ul>
           </div>
         </div>
-        <div className="border-t border-border/70">
-          <div className="container-page flex flex-col items-center justify-between gap-2 py-5 text-center text-xs font-semibold text-muted-foreground sm:flex-row sm:text-start">
+        <div className="border-t border-white/10">
+          <div className="container-page flex flex-col items-center justify-between gap-2 py-4 text-center text-xs font-semibold text-navy-foreground/55 sm:flex-row sm:text-start">
             <p>© {new Date().getFullYear()} Eng Mousa — منصة م. موسى بخيت. جميع الحقوق محفوظة.</p>
             <p className="flex items-center gap-1.5">
               <ShieldCheck className="size-3.5" /> محتوى تعليمي مجاني لكل الطلاب
@@ -654,6 +706,7 @@ function YearRail() {
     setActive(best);
   }, []);
 
+
   const goTo = (i: number) => {
     const rail = railRef.current;
     if (!rail) return;
@@ -661,6 +714,73 @@ function YearRail() {
     if (!el) return;
     rail.scrollTo({ left: el.offsetLeft - (rail.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
   };
+
+  // تقدّم تلقائي هادي على الموبايل بس: بيقف عند أول لمسة، وبيقف لو الشاشة مش ظاهرة،
+  // وبيلغي نفسه لو المستخدم طالب حركة أقل.
+  const activeRef = useRef(0);
+  activeRef.current = active;
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const narrow = window.matchMedia("(max-width: 767px)");
+    let stopped = false;
+    let onScreen = false;
+    let timer: number | undefined;
+
+    const clear = () => {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+    const run = () => {
+      clear();
+      if (stopped || !onScreen || reduced.matches || !narrow.matches) return;
+      timer = window.setInterval(() => {
+        if (stopped || !onScreen || document.hidden) return;
+        const rail2 = railRef.current;
+        if (!rail2) return;
+        const next = (activeRef.current + 1) % GRADES.length;
+        const el = rail2.children[next] as HTMLElement | undefined;
+        if (!el) return;
+        rail2.scrollTo({
+          left: el.offsetLeft - (rail2.clientWidth - el.offsetWidth) / 2,
+          behavior: "smooth",
+        });
+      }, 6000);
+    };
+    const stopForGood = () => {
+      stopped = true;
+      clear();
+    };
+
+    rail.addEventListener("pointerdown", stopForGood, { passive: true });
+    rail.addEventListener("touchstart", stopForGood, { passive: true });
+    rail.addEventListener("wheel", stopForGood, { passive: true });
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        onScreen = entries.some((e) => e.isIntersecting);
+        if (onScreen) run();
+        else clear();
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(rail);
+
+    const onVis = () => (document.hidden ? clear() : run());
+    document.addEventListener("visibilitychange", onVis);
+
+    return () => {
+      clear();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+      rail.removeEventListener("pointerdown", stopForGood);
+      rail.removeEventListener("touchstart", stopForGood);
+      rail.removeEventListener("wheel", stopForGood);
+    };
+  }, []);
 
   return (
     <div className="relative">
@@ -674,22 +794,67 @@ function YearRail() {
           <Link
             key={g.name}
             to="/login"
-            className={`group relative flex h-[268px] w-[84vw] max-w-[330px] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[26px] p-5 shadow-card transition-[transform,opacity,box-shadow] duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] md:h-[262px] md:w-auto md:max-w-none md:scale-100 md:opacity-100 ${g.bg} ${
+            style={{ "--tint": (g as any).tint } as CSSProperties}
+            className={`grade-card group relative flex h-[268px] w-[84vw] max-w-[330px] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[26px] p-5 shadow-card transition-[transform,opacity,box-shadow] duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] md:h-[262px] md:w-auto md:max-w-none md:scale-100 md:opacity-100 ${g.bg} ${
               active === i
                 ? "scale-100 opacity-100 shadow-float md:-translate-y-0.5"
                 : "scale-[0.93] opacity-70 md:scale-100 md:opacity-100"
             }`}
           >
-            <span className="pointer-events-none absolute inset-0 grid-lines text-white opacity-[0.08]" aria-hidden />
             <span
-              className="pointer-events-none absolute -left-4 top-1/2 -translate-y-1/2 select-none text-[150px] font-bold leading-none tracking-tighter md:text-[128px]"
-              style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.42)", color: "rgba(255,255,255,0.13)" }}
+              className="pointer-events-none absolute inset-0 grid-lines text-white opacity-[0.16]"
+              aria-hidden
+            />
+            <span
+              className="pointer-events-none absolute inset-0"
+              aria-hidden
+              style={{
+                background:
+                  "radial-gradient(56% 50% at 32% 84%, color-mix(in oklab, var(--tint), white 30%) 0%, transparent 72%)",
+              }}
+            />
+            <span
+              className="grade-numeral pointer-events-none absolute right-[1%] top-[17%] select-none text-[108px] font-bold leading-[0.78] tracking-tighter md:right-[3%] md:top-[15%] md:text-[124px]"
+              style={{
+                WebkitTextStroke: "2px color-mix(in oklab, var(--tint), white 55%)",
+                color: "color-mix(in oklab, var(--tint), white 10%)",
+              }}
               aria-hidden
             >
               {g.numeral}
             </span>
+
             <span
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/35 via-black/10 to-transparent"
+              className="pointer-events-none absolute bottom-[9%] left-[2.5%] top-[21%] w-[41%] overflow-hidden rounded-[16px] border border-white/20 md:bottom-[8%] md:left-[3%] md:top-[11%] md:w-[40%]"
+              aria-hidden
+              dir="ltr"
+              style={{
+                background:
+                  "linear-gradient(180deg, color-mix(in oklab, var(--tint), white 14%) 0%, color-mix(in oklab, var(--tint), white 4%) 100%)",
+                boxShadow: "inset 0 0 0 1px oklch(1 0 0 / 0.08), inset 0 -18px 30px -18px oklch(0 0 0 / 0.35)",
+              }}
+            >
+              <img
+                src={g.img}
+                alt=""
+                loading="lazy"
+                className="grade-portrait h-full w-full object-contain object-bottom"
+                style={{ filter: "saturate(0.96) contrast(1.02)" }}
+              />
+            </span>
+
+            {/* تدرّج بلون الكارت فوق جسم الشخص، عشان يبان جوه اللون مش ملزوق عليه */}
+            <span
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%]"
+              aria-hidden
+              style={{
+                background:
+                  "linear-gradient(to top, color-mix(in oklab, var(--tint), black 12%) 0%, color-mix(in oklab, var(--tint), transparent 72%) 46%, transparent 100%)",
+                mixBlendMode: "soft-light",
+              }}
+            />
+            <span
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/30 via-black/8 to-transparent"
               aria-hidden
             />
 
@@ -702,23 +867,13 @@ function YearRail() {
               </span>
             </div>
 
-            <img
-              src={g.img}
-              alt=""
-              loading="lazy"
-              style={{ height: `${g.h}%`, maxHeight: "calc(100% - 8px)" }}
-              className={`pointer-events-none absolute bottom-0 left-1/2 w-auto max-w-none -translate-x-1/2 object-contain object-bottom transition-transform duration-700 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] md:left-6 md:translate-x-0 ${
-                active === i ? "-translate-y-1" : "translate-y-1"
-              }`}
-            />
-
-            <div className="relative z-10 mt-auto md:max-w-[54%]">
+            <div className="relative z-10 mt-auto max-w-[52%] md:max-w-[54%]">
               <h3 className="text-[17px] font-bold text-white md:text-xl">{g.short}</h3>
-              <p className="mt-0.5 line-clamp-1 text-[11px] font-semibold text-white/65 md:line-clamp-2 md:text-[12px]">
+              <p className="mt-0.5 line-clamp-2 text-[11px] font-semibold text-white/70 md:text-[12px]">
                 {g.stage} · {g.text.split(":")[0]}
               </p>
-              <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-[12px] font-bold text-navy transition-transform duration-300 group-hover:-translate-x-0.5 group-active:scale-95">
-                ادخل الصف <ArrowLeft className="size-3.5" />
+              <span className="grade-cta mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-[12px] font-bold text-navy group-active:scale-95">
+                ادخل الصف <ArrowLeft className="grade-cta-arrow size-3.5" />
               </span>
             </div>
           </Link>

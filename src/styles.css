@@ -290,7 +290,7 @@
 }
 
 @utility section-y {
-  padding-block: clamp(3.25rem, 7vw, 6.5rem);
+  padding-block: clamp(2.75rem, 5.5vw, 5rem);
 }
 
 @utility hairline {
@@ -430,6 +430,300 @@
   animation: shimmer 1.4s linear infinite;
 }
 
+/* ---------- نظام الحركة ----------
+   مدة واحدة، منحنى واحد، مسافة واحدة. أي حركة في المنصة بتستخدم الـ tokens دي
+   عشان الإحساس يبقى واحد من غير ما كل شاشة تخترع سرعتها. */
+:root {
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-slow: 320ms;
+  --motion-enter: 420ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --rise: 8px;
+}
+
+/* دخول الصفحة: بيفسّر إن المحتوى جه من برّه */
+@utility route-enter {
+  animation: route-enter var(--motion-enter) var(--ease-enter) both;
+}
+
+@keyframes route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* صفوف القوايم والجداول: بتظهر واحدة ورا التانية، وبس أول كام صف */
+@utility row-enter {
+  animation: row-enter var(--motion-base) var(--ease-enter) both;
+  animation-delay: calc(var(--i, 0) * 26ms);
+}
+
+@keyframes row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* الأقسام في الصفحة الرئيسية: بتظهر مرة واحدة، ومش بتتردد مع السكرول */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(var(--rise));
+    transition:
+      opacity var(--motion-enter) var(--ease-enter),
+      transform var(--motion-enter) var(--ease-enter);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+}
+
+.reveal-in {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* كروت الصفوف في الصفحة الرئيسية ---------- */
+.grade-card {
+  transition:
+    translate var(--dur-3) var(--ease-out),
+    scale var(--dur-3) var(--ease-out),
+    box-shadow var(--dur-3) var(--ease-out),
+    filter var(--dur-3) var(--ease-out);
+}
+
+.grade-card .grade-portrait {
+  transition: scale 700ms var(--ease-out);
+  transform-origin: bottom center;
+}
+
+.grade-card .grade-numeral {
+  transition: opacity var(--dur-3) var(--ease-out);
+  opacity: 0.9;
+}
+
+.grade-card .grade-cta {
+  transition:
+    translate var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out);
+}
+
+.grade-card .grade-cta-arrow {
+  transition: translate var(--dur-2) var(--ease-out);
+}
+
+/* هالة بتفتح من تحت الكارت مع الهوفر */
+.grade-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 90% at 50% 120%,
+    oklch(1 0 0 / 0.16) 0%,
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+
+/* الحركة بس على الأجهزة اللي عندها مؤشر، عشان الموبايل ما يعلقش في حالة هوفر */
+@media (hover: hover) and (pointer: fine) {
+  .grade-card:hover {
+    translate: 0 -6px;
+    scale: 1.012;
+    filter: saturate(1.04);
+    box-shadow:
+      inset 0 0 0 1px oklch(1 0 0 / 0.16),
+      0 30px 60px -34px oklch(0.2 0.03 250 / 0.6);
+  }
+
+  .grade-card:hover::after {
+    opacity: 1;
+  }
+
+  .grade-card:hover .grade-portrait {
+    scale: 1.045;
+  }
+
+  .grade-card:hover .grade-numeral {
+    opacity: 1;
+  }
+
+  .grade-card:hover .grade-cta {
+    translate: -2px 0;
+    box-shadow: 0 10px 20px -12px oklch(0.2 0.03 250 / 0.55);
+  }
+
+  .grade-card:hover .grade-cta-arrow {
+    translate: -3px 0;
+  }
+}
+
+/* ---------- شريط الهيدر: زوج أزرار الدخول ---------- */
+.cta-primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 13px;
+  padding-inline: 0.95rem;
+  height: 2.35rem;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--color-primary-foreground);
+  background-image: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-deep) 100%);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.22),
+    inset 0 0 0 1px oklch(1 0 0 / 0.08),
+    0 10px 22px -14px color-mix(in oklab, var(--color-primary-deep) 85%, transparent);
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    filter var(--dur-2) var(--ease-out);
+}
+
+/* لمعة واحدة بتعدّي على الزر مع الحركة، مش شغالة على التكرار */
+.cta-primary::before {
+  content: "";
+  position: absolute;
+  inset: -60% -30%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    oklch(1 0 0 / 0.32) 50%,
+    transparent 62%
+  );
+  transform: translateX(-130%) skewX(-14deg);
+  transition: transform 700ms var(--ease-out);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cta-primary:hover {
+  transform: translateY(-1px);
+  filter: saturate(1.06);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.26),
+    inset 0 0 0 1px oklch(1 0 0 / 0.1),
+    0 16px 30px -16px color-mix(in oklab, var(--color-primary-deep) 95%, transparent);
+}
+
+.cta-primary:hover::before,
+.cta-primary:focus-visible::before {
+  transform: translateX(130%) skewX(-14deg);
+}
+
+.cta-primary:active {
+  transform: translateY(0) scale(0.985);
+  transition-duration: var(--dur-1);
+}
+
+.cta-primary:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.26),
+    0 0 0 3px color-mix(in oklab, var(--color-primary) 35%, transparent),
+    0 16px 30px -16px color-mix(in oklab, var(--color-primary-deep) 95%, transparent);
+}
+
+.cta-primary .cta-arrow {
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.cta-primary:hover .cta-arrow {
+  transform: translateX(-3px);
+}
+
+/* الزر التاني: نص بخط سفلي بينمو، وخلفية خفيفة بتظهر بهدوء */
+.cta-ghost {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2.35rem;
+  border-radius: 12px;
+  padding-inline: 0.6rem;
+  font-size: 13px;
+  font-weight: 700;
+  transition:
+    color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out);
+}
+
+.cta-ghost::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.6rem;
+  bottom: 0.42rem;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.55;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out);
+}
+
+.cta-ghost:hover::after,
+.cta-ghost:focus-visible::after {
+  transform: scaleX(1);
+  opacity: 0.9;
+}
+
+.cta-ghost:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 28%, transparent);
+}
+
+/* دخول الأزرار بهدوء، واحد بعد التاني */
+.cta-enter {
+  animation: cta-enter var(--dur-3) var(--ease-out) both;
+}
+
+.cta-enter-late {
+  animation: cta-enter var(--dur-3) var(--ease-out) 90ms both;
+}
+
+@keyframes cta-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .cta-primary {
+    height: 2.15rem;
+    padding-inline: 0.75rem;
+    font-size: 12.5px;
+    border-radius: 12px;
+  }
+  .cta-ghost {
+    height: 2.15rem;
+    padding-inline: 0.45rem;
+    font-size: 12px;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -465,4 +759,151 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- header CTAs: one strong primary, plain text second ---------- */
+.nav-solid {
+  position: relative;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 11px;
+  background: oklch(0.4 0.072 208);
+  padding: 0.55rem 1rem;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 5px 0 -1px oklch(0.28 0.055 208);
+  transition: translate 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.nav-solid-glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    72px 72px at var(--mx, 50%) var(--my, 50%),
+    oklch(1 0 0 / 0.3) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+  pointer-events: none;
+}
+.nav-solid:hover {
+  translate: 0 -1px;
+  box-shadow: 0 6px 0 -1px oklch(0.28 0.055 208);
+}
+.nav-solid:hover .nav-solid-glow {
+  opacity: 1;
+}
+.nav-solid:active {
+  translate: 0 2px;
+  box-shadow: 0 2px 0 -1px oklch(0.28 0.055 208);
+}
+.nav-solid svg {
+  transition: translate 240ms var(--ease-out);
+}
+.nav-solid:hover svg {
+  translate: -4px 0;
+}
+.nav-plain {
+  position: relative;
+  white-space: nowrap;
+  padding: 0.5rem 0.35rem;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.nav-plain::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.35rem;
+  bottom: 0.2rem;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 280ms var(--ease-out);
+}
+.nav-plain:hover::after {
+  transform: scaleX(1);
+}
+@media (max-width: 420px) {
+  .nav-solid {
+    padding: 0.4rem 0.6rem;
+    font-size: 12px;
+  }
+  .nav-solid svg {
+    width: 12px;
+    height: 12px;
+  }
+  .nav-plain {
+    font-size: 12px;
+    padding-inline: 0.15rem;
+  }
+  header .container-page {
+    gap: 0.4rem;
+  }
+}
+
+/* الشعار: الكلمة على سطر واحد دايمًا، والوصف يختفي على أضيق الشاشات */
+.logo-word {
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .logo-sub {
+    display: none;
+  }
+}
+
+/* ------------- stagger for lists and card grids ------------- */
+.stagger > * {
+  animation: row-enter var(--motion-base) var(--ease-enter) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 26ms; }
+.stagger > *:nth-child(3) { animation-delay: 52ms; }
+.stagger > *:nth-child(4) { animation-delay: 78ms; }
+.stagger > *:nth-child(5) { animation-delay: 104ms; }
+.stagger > *:nth-child(6) { animation-delay: 130ms; }
+.stagger > *:nth-child(7) { animation-delay: 156ms; }
+.stagger > *:nth-child(8) { animation-delay: 182ms; }
+.stagger > *:nth-child(9) { animation-delay: 208ms; }
+.stagger > *:nth-child(10) { animation-delay: 234ms; }
+.stagger > *:nth-child(11) { animation-delay: 260ms; }
+.stagger > *:nth-child(12) { animation-delay: 286ms; }
+.stagger > *:nth-child(n + 13) { animation-delay: 312ms; }
+
+/* ---------- header nav links: quiet, with hover and current-section state ---------- */
+.nav-link {
+  position: relative;
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: color 220ms var(--ease-out);
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.6rem;
+  bottom: 0.15rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 260ms var(--ease-out);
+  opacity: 0.85;
+}
+.nav-link:hover::after,
+.nav-link.is-current::after {
+  transform: scaleX(1);
+}
+.nav-link.is-current {
+  font-weight: 700;
+}
+.nav-link.is-current::after {
+  opacity: 1;
 }

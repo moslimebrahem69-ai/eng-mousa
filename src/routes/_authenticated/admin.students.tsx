@@ -2,7 +2,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { Copy, MoreVertical, Plus, Power, RotateCcw, Search, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,10 +10,12 @@ import { AdminHeader, EmptyRow, Panel } from "@/components/admin/kit";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FormError, SubmitButton } from "@/components/form-state";
 import { ErrorState, Loading, StatusPill } from "@/components/brand";
 import { Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
+import { copyStudentForm, errorDetail } from "@/lib/errors";
 import { counted, toArabicDigits } from "@/components/data-viz";
 import { shortName } from "@/lib/identity";
 import { createStudent, resetPassword, setAccountStatus } from "@/lib/accounts.functions";
@@ -36,10 +38,12 @@ function genPassword() {
 
 function Students() {
   const qc = useQueryClient();
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState<{ title: string; hint: string; code?: string | undefined } | null>(null);
   const [search, setSearch] = useState("");
   const [grade, setGrade] = useState("");
   const [creating, setCreating] = useState(false);
-  const [shown, setShown] = useState<{ title: string; value: string } | null>(null);
+  const [shown, setShown] = useState<{ title: string; username: string; password: string } | null>(null);
   const create = useServerFn(createStudent);
   const reset = useServerFn(resetPassword);
   const status = useServerFn(setAccountStatus);
@@ -76,6 +80,8 @@ function Students() {
     password: genPassword(),
     gradeId: "4",
     groupName: "",
+    phone: "",
+    parentPhone: "",
   });
 
   if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
@@ -89,13 +95,25 @@ function Students() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pending) return;
+    setFailure(null);
+    setPending(true);
     try {
-      await create({ data: { ...f, gradeId: Number(f.gradeId), groupName: f.groupName || null } });
+      await create({
+        data: {
+          ...f,
+          gradeId: Number(f.gradeId),
+          groupName: f.groupName || null,
+          phone: f.phone.trim() || null,
+          parentPhone: f.parentPhone.trim() || null,
+        },
+      });
 
       setCreating(false);
       setShown({
         title: `بيانات دخول ${f.fullName}`,
-        value: `اسم المستخدم: ${f.username.toLowerCase()}\nكلمة المرور: ${f.password}`,
+        username: f.username.toLowerCase(),
+        password: f.password,
       });
       setF({
         fullName: "",
@@ -103,11 +121,15 @@ function Students() {
         password: genPassword(),
         gradeId: f.gradeId,
         groupName: f.groupName,
+        phone: "",
+        parentPhone: "",
       });
       qc.invalidateQueries({ queryKey: ["admin-students"] });
       toast.success("تم إضافة الطالب بنجاح!");
     } catch (err) {
-      toast.error(errMsg(err));
+      setFailure(errorDetail(err, copyStudentForm));
+    } finally {
+      setPending(false);
     }
   };
 
@@ -156,10 +178,14 @@ function Students() {
           />
         ) : (
           <ul>
-            {list.map((s: any) => {
+            {list.map((s: any, i: number) => {
               const isRoleless = s.roles.length === 0;
               return (
-                <li key={s.id} className="border-b border-border/60 last:border-0">
+                <li
+                  key={s.id}
+                  className="row-enter border-b border-border/60 last:border-0"
+                  style={{ "--i": Math.min(i, 12) } as CSSProperties}
+                >
                   <div className="flex items-center gap-2.5 px-3.5 py-2.5">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
@@ -193,7 +219,7 @@ function Students() {
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
-                            aria-label={`إجراءات ${shortName(s.full_name)}`}
+                            aria-label={`إجراءات ${s.full_name}`}
                             className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <MoreVertical className="size-4" />
@@ -204,13 +230,14 @@ function Students() {
                             className="gap-2 text-[12.5px] font-semibold"
                             onSelect={async () => {
                               const pw = genPassword();
-                              if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${shortName(s.full_name)}؟`)) return;
+                              if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${s.full_name}؟`)) return;
                               try {
                                 await reset({ data: { userId: s.id, password: pw } });
                                 qc.invalidateQueries({ queryKey: ["admin-students"] });
                                 setShown({
-                                  title: `كلمة السر الجديدة لـ ${shortName(s.full_name)}`,
-                                  value: `اسم المستخدم: ${s.username}\nكلمة المرور الجديدة: ${pw}`,
+                                  title: `كلمة سر جديدة لـ ${s.full_name}`,
+                                  username: s.username,
+                                  password: pw,
                                 });
                                 toast.success("تم تحديث كلمة المرور بنجاح");
                               } catch (err) {
@@ -288,6 +315,34 @@ function Students() {
             </Field>
 
             <div className="grid grid-cols-2 gap-3">
+              <Field label="رقم هاتف الطالب">
+                <Input
+                  dir="ltr"
+                  required
+                  inputMode="numeric"
+                  maxLength={11}
+                  pattern="01[0125][0-9]{8}"
+                  className="h-12 rounded-xl bg-background text-start"
+                  placeholder="01xxxxxxxxx"
+                  value={f.phone}
+                  onChange={(e) => setF({ ...f, phone: e.target.value })}
+                />
+              </Field>
+              <Field label="رقم ولي الأمر (اختياري)">
+                <Input
+                  dir="ltr"
+                  inputMode="numeric"
+                  maxLength={11}
+                  pattern="01[0125][0-9]{8}"
+                  className="h-12 rounded-xl bg-background text-start"
+                  placeholder="01xxxxxxxxx"
+                  value={f.parentPhone}
+                  onChange={(e) => setF({ ...f, parentPhone: e.target.value })}
+                />
+              </Field>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
               <Field label="الصف الدراسي">
                 <NativeSelect
                   className="h-12 rounded-xl bg-background"
@@ -311,36 +366,71 @@ function Students() {
               </Field>
             </div>
 
-            <Button type="submit" className="w-full h-12 rounded-xl font-bold shadow-lift mt-2">
+            {failure && (
+              <FormError
+                title={failure.title}
+                hint={failure.hint}
+                code={failure.code}
+                onRetry={() => setFailure(null)}
+              />
+            )}
+            <SubmitButton pending={pending} pendingLabel="بنعمل الحساب…" className="mt-2">
               إنشاء حساب الطالب وحفظ البيانات
-            </Button>
+            </SubmitButton>
           </form>
         </DialogContent>
       </Dialog>
 
       {/* نافذة عرض البيانات المنسوخة */}
       <Dialog open={!!shown} onOpenChange={() => setShown(null)}>
-        <DialogContent dir="rtl" className="rounded-3xl p-6 bg-card border border-border">
+        <DialogContent dir="rtl" className="rounded-3xl border border-border bg-card p-6">
           <DialogHeader>
-            <DialogTitle className="text-xl font-black">{shown?.title}</DialogTitle>
+            <DialogTitle className="text-[17px] font-black leading-snug text-navy">{shown?.title}</DialogTitle>
           </DialogHeader>
-          <pre
-            className="whitespace-pre-wrap rounded-lg border border-border bg-muted/50 p-4 text-base font-mono font-bold text-foreground"
-            dir="ltr"
-          >
-            {shown?.value}
-          </pre>
-          <p className="text-xs text-muted-foreground">
-            يمكنك نسخ هذه البيانات وإرسالها للطالب مباشرة عبر واتساب.
+
+          <div className="mt-1 space-y-2">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-2">
+              <span className="text-[11.5px] font-semibold text-muted-foreground">اسم المستخدم</span>
+              <span dir="ltr" className="font-mono text-[13px] font-bold text-navy">{shown?.username}</span>
+            </div>
+
+            <div className="rounded-xl border border-primary/25 bg-primary-soft/50 px-3 py-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11.5px] font-semibold text-primary-deep">كلمة السر</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(shown?.password ?? "");
+                    toast.success("تم نسخ كلمة السر");
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-card px-2 py-1 text-[11.5px] font-bold text-primary-deep shadow-soft"
+                >
+                  <Copy className="size-3.5" /> نسخ
+                </button>
+              </div>
+              <p
+                dir="ltr"
+                className="mt-1.5 select-all break-all text-center font-mono text-[24px] font-black leading-tight tracking-wider text-navy"
+              >
+                {shown?.password}
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-1 rounded-lg bg-sun/20 px-3 py-2 text-[12px] font-semibold leading-relaxed text-sun-foreground">
+            كلمة السر دي مش هتظهر تاني. انسخها أو ابعتها للطالب دلوقتي.
           </p>
+
           <Button
-            className="w-full h-12 rounded-xl font-bold"
+            className="h-11 w-full rounded-xl font-bold"
             onClick={() => {
-              navigator.clipboard.writeText(shown?.value ?? "");
-              toast.success("تم نسخ البيانات بنجاح!");
+              navigator.clipboard.writeText(
+                `اسم المستخدم: ${shown?.username}\nكلمة السر: ${shown?.password}`,
+              );
+              toast.success("تم نسخ البيانات");
             }}
           >
-            <Copy className="ml-2 size-4" /> نسخ البيانات الحافظة
+            <Copy className="ms-2 size-4" /> نسخ البيانات كلها
           </Button>
         </DialogContent>
       </Dialog>

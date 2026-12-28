@@ -59,7 +59,7 @@ export function CountUp({
 
   return (
     <span ref={ref} className={cn("tabular-nums", className)}>
-      {arabicDigits ? toArabicDigits(value) : value}
+      {arabicDigits ? num(value) : value}
       {suffix}
     </span>
   );
@@ -138,19 +138,19 @@ export function num(value: number | string | null | undefined): string {
   return toArabicDigits(n);
 }
 
-/** Percentages always read ٢٩٪. */
+/** خانتين بالأرقام العربية للعدادات والساعات: ٠٥:٣٢ */
+export function digits2(value: number): string {
+  return toArabicDigits(String(Math.max(0, Math.floor(value))).padStart(2, "0"));
+}
+
+/** Percentages always read ٢٩٪، والصفر منها «صفر٪». */
 export function pct(value: number | null | undefined): string {
   return `${num(Math.round(Number(value ?? 0)))}٪`;
 }
 
-/**
- * النسبة في الواجهة: الصفر العربي بيتقري كنقطة، فبنكتبه كلمة.
- * empty=true يعني الصفر معناه "لسه ما فيش"، فبيتكتب شرطة.
- */
-export function pctLabel(value: number | null | undefined, empty = false): string {
-  const v = Math.round(Number(value ?? 0));
-  if (v === 0) return empty ? "—" : "صفر٪";
-  return `${num(v)}٪`;
+/** نفس النسبة في مكان أضيق: بتقرا ٢٩٪ أو صفر٪، ومفيش شرطة مكان رقم. */
+export function pctLabel(value: number | null | undefined): string {
+  return `${num(Math.round(Number(value ?? 0)))}٪`;
 }
 
 /** Dates always read ٢٧/١٢/٢٠٢٦. */
@@ -179,7 +179,7 @@ export function arPlural(
 export function stat(value: number | string | null | undefined): string {
   if (value == null || value === "") return "—";
   const n = Number(value);
-  if (!Number.isFinite(n) || n === 0) return "—";
+  if (!Number.isFinite(n)) return "—";
   return num(n);
 }
 
@@ -187,22 +187,26 @@ export function stat(value: number | string | null | undefined): string {
  * عبارة عددية بالعربي الصح، من غير "١ دروس" ولا "٢ محاولتان":
  * ١ -> "محاولة واحدة"، ٢ -> "محاولتان"، ٥ -> "٥ محاولات"، ١٥ -> "١٥ محاولة".
  */
-const AR_WORDS = ["صفر", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة"];
+const AR_WORDS_M = ["صفر", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة"];
+const AR_WORDS_F = ["صفر", "واحدة", "اثنتان", "ثلاث", "أربع", "خمس", "ست", "سبع", "ثمان", "تسع", "عشر"];
 
 /** عدد بالكلمة لحد عشرة، عشان «٥» ما تتقريش كإنها صفر. */
-export function countWord(n: number | null | undefined): string {
+export function countWord(n: number | null | undefined, gender: "m" | "f" = "m"): string {
   const v = Math.abs(Number(n ?? 0));
-  return v >= 0 && v <= 10 ? (AR_WORDS[v] as string) : num(v);
+  if (v > 10) return num(v);
+  // الأعداد ٣-١٠ بتاخد عكس جنس المعدود: «ثلاثة طلاب» و«ثلاث محاولات».
+  return (gender === "f" ? AR_WORDS_F[v] : AR_WORDS_M[v]) as string;
 }
 
 export function counted(
   n: number | null | undefined,
   forms: { one: string; two: string; few: string; many: string; zero?: string },
+  gender: "m" | "f" = "m",
 ): string {
   const v = Math.abs(Number(n ?? 0));
   if (v === 0) return forms.zero ?? `بدون ${forms.many}`;
   if (v === 1) return forms.one;
   if (v === 2) return forms.two;
-  if (v >= 3 && v <= 10) return `${countWord(v)} ${forms.few}`;
+  if (v >= 3 && v <= 10) return `${countWord(v, gender)} ${forms.few}`;
   return `${num(v)} ${forms.many}`;
 }

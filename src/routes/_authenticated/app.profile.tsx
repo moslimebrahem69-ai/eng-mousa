@@ -7,7 +7,7 @@ import { Card, Field, PasswordInput, errMsg } from "@/components/forms";
 import { Loading } from "@/components/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, useSignOut } from "@/hooks/use-me";
-import { shortName, usernameToEmail } from "@/lib/identity";
+import { usernameToEmail } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/app/profile")({
@@ -53,11 +53,11 @@ function Profile() {
         <div className="pointer-events-none absolute inset-0 grid-lines text-navy-foreground opacity-[0.06]" aria-hidden />
         <div className="relative flex items-center gap-3.5">
           <span className="grid size-14 shrink-0 place-items-center rounded-full bg-white/12 text-[17px] font-bold text-navy-foreground">
-            {shortName(me.full_name).slice(0, 1)}
+            {me.full_name.slice(0, 1)}
           </span>
           <div className="min-w-0">
             <h1 className="truncate text-[19px] font-bold leading-tight text-navy-foreground">
-              {shortName(me.full_name)}
+              {me.full_name}
             </h1>
             <p className="mt-0.5 text-[12px] font-semibold text-navy-foreground/70" dir="ltr">
               @{me.username}

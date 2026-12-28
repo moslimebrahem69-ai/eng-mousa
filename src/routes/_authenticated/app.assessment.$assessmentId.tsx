@@ -12,8 +12,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
 import { pageMetadata } from "@/lib/seo";
-import { toArabicDigits } from "@/components/data-viz";
+import { digits2, num, toArabicDigits } from "@/components/data-viz";
 import { arabicText } from "@/lib/text";
+
+/** حروف الاختيارات، عشان الطالب يشاور على الإجابة بحرف. */
+const OPTION_LETTERS = ["أ", "ب", "ج", "د", "هـ", "و"];
 
 export const Route = createFileRoute("/_authenticated/app/assessment/$assessmentId")({
   head: () => ({ meta: pageMetadata("اختبار تفاعلي | Eng Mousa", "حل اختبارك واحفظ إجاباتك ونتيجتك على منصة م. موسى بخيت.", true) }),
@@ -87,10 +90,10 @@ function AssessmentPage() {
   }
 
   const stats: [string, string | number][] = [
-    ["الأسئلة", toArabicDigits(qs.length)],
-    ["الدرجة الكلية", toArabicDigits(total)],
-    ["الوقت", a.time_limit_minutes ? `${toArabicDigits(a.time_limit_minutes)} دقيقة` : "مفتوح"],
-    ["المحاولات المتبقية", toArabicDigits(Math.max(left, 0) + (inProgress ? 1 : 0))],
+    ["الأسئلة", num(qs.length)],
+    ["الدرجة الكلية", num(total)],
+    ["الوقت", a.time_limit_minutes ? `${num(a.time_limit_minutes)} دقيقة` : "مفتوح"],
+    ["المحاولات المتبقية", num(Math.max(left, 0) + (inProgress ? 1 : 0))],
   ];
 
   return (
@@ -117,7 +120,7 @@ function AssessmentPage() {
             </p>
           )}
           <p className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11.5px] font-bold text-navy-foreground/80">
-            درجة النجاح {toArabicDigits(a.passing_score)}٪
+            درجة النجاح {num(a.passing_score)}٪
           </p>
         </div>
       </section>
@@ -273,52 +276,73 @@ function Runner({
   const answered = questions.filter((x) => (answers[x.id] ?? "").trim() !== "").length;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <div className="sticky top-[60px] z-20 -mx-1 flex items-center justify-between gap-3 rounded-[18px] border border-border bg-card/95 p-2.5 shadow-soft backdrop-blur lg:top-[70px]">
-        <span className="truncate text-[13px] font-bold text-navy">{title}</span>
-        {remaining != null && (
-          <span
-            className={cn(
-              "flex items-center gap-1.5 rounded-xl px-3 py-1 font-black tabular-nums",
-              remaining < 60 ? "bg-destructive/15 text-destructive" : "bg-accent text-primary",
-            )}
-            dir="ltr"
-          >
-            <Clock className="size-4" /> {String(Math.floor(remaining / 60)).padStart(2, "0")}:
-            {String(remaining % 60).padStart(2, "0")}
+    <div className="mx-auto max-w-2xl pb-3">
+      {/* رأس ثابت: العنوان، العدّاد، والتقدّم — بيفضل قدامه وهو بينزل في السؤال */}
+      <div className="sticky top-[56px] z-20 -mx-4 border-b border-border bg-background/95 px-4 pb-2 pt-2 backdrop-blur lg:top-[64px]">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[12.5px] font-bold text-navy">{title}</p>
+            <p className="mt-0.5 text-[11px] font-semibold text-muted-foreground">
+              جاوبت {num(answered)} من {num(questions.length)}
+            </p>
+          </div>
+          {remaining != null && (
+            <span
+              className={cn(
+                "flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[13px] font-bold tabular-nums transition-colors",
+                remaining < 60 ? "bg-destructive/15 text-destructive" : "bg-accent text-primary",
+              )}
+            >
+              <Clock className="size-4" /> {digits2(remaining / 60)}:{digits2(remaining % 60)}
+            </span>
+          )}
+        </div>
+        <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
+            style={{ width: `${questions.length ? (answered / questions.length) * 100 : 0}%` }}
+          />
+        </div>
+      </div>
+
+      {/* شريط الأسئلة: اللي جاوبته ملوّن، واللي إنت فيه متحدد */}
+      <div className="scrollbar-none mt-2.5 flex gap-1.5 overflow-x-auto pb-1" aria-label="الأسئلة">
+        {questions.map((x, k) => {
+          const done = (answers[x.id] ?? "").trim() !== "";
+          return (
+            <button
+              key={x.id}
+              onClick={() => setI(k)}
+              aria-label={`سؤال ${k + 1}${done ? " مجاوب" : ""}`}
+              aria-current={k === i ? "true" : undefined}
+              className={cn(
+                "size-9 shrink-0 rounded-lg text-[12.5px] font-bold transition-colors",
+                k === i
+                  ? "bg-primary text-primary-foreground shadow-soft"
+                  : done
+                    ? "bg-success/15 text-success"
+                    : "bg-muted text-muted-foreground",
+              )}
+            >
+              {num(k + 1)}
+            </button>
+          );
+        })}
+      </div>
+
+      <section key={q.id} className="mt-2 rounded-2xl border border-border bg-card p-4 shadow-soft animate-rise sm:p-5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="rounded-lg bg-primary-soft px-2 py-1 text-[11px] font-bold text-primary-deep">
+            سؤال {num(i + 1)} من {num(questions.length)}
           </span>
-        )}
-      </div>
-      <div className="flex flex-wrap gap-1.5" aria-label="الأسئلة">
-        {questions.map((x, k) => (
-          <button
-            key={x.id}
-            onClick={() => setI(k)}
-            aria-label={`سؤال ${k + 1}`}
-            className={cn(
-              "size-10 rounded-xl text-sm font-black transition",
-              k === i
-                ? "bg-primary text-primary-foreground"
-                : (answers[x.id] ?? "")
-                  ? "bg-success/20 text-success"
-                  : "bg-muted text-muted-foreground",
-            )}
-          >
-            {toArabicDigits(k + 1)}
-          </button>
-        ))}
-      </div>
-      <section key={q.id} className="rounded-[24px] border border-border bg-card p-5 shadow-soft animate-rise">
-        <p className="text-[11.5px] font-bold text-primary-deep">
-          سؤال {toArabicDigits(i + 1)} من {toArabicDigits(questions.length)} ·{" "}
-          {toArabicDigits(q.max_marks)} درجة
-        </p>
-        <h2 className="mt-2 whitespace-pre-line text-[19px] font-bold leading-relaxed text-navy md:text-xl">
+          <span className="text-[11px] font-bold text-muted-foreground">{num(q.max_marks)} درجة</span>
+        </div>
+        <h2 className="mt-3 whitespace-pre-line break-words text-[18px] font-bold leading-[1.9] text-navy sm:text-[20px]">
           {q.question_text}
         </h2>
-        <div className="mt-5 space-y-2.5">
+        <div className="mt-4 space-y-2">
           {opts.length > 0 ? (
-            opts.map((o) => {
+            opts.map((o, oi) => {
               const sel = answers[q.id] === o;
               return (
                 <button
@@ -326,33 +350,42 @@ function Runner({
                   onClick={() => setAnswer(q.id, o)}
                   aria-pressed={sel}
                   className={cn(
-                    "press flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-right text-[15px] font-semibold transition",
+                    "press flex min-h-[56px] w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-start transition-colors",
                     sel
-                      ? "border-primary bg-primary-soft text-primary-deep animate-pop"
+                      ? "border-primary bg-primary-soft"
                       : "border-border bg-card hover:border-primary/40",
                   )}
                 >
                   <span
                     className={cn(
-                      "size-5 shrink-0 rounded-full border-2",
-                      sel ? "border-primary bg-primary" : "border-input",
+                      "grid size-7 shrink-0 place-items-center rounded-lg text-[12.5px] font-bold transition-colors",
+                      sel ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
                     )}
-                  />
-                  {o}
+                  >
+                    {OPTION_LETTERS[oi] ?? num(oi + 1)}
+                  </span>
+                  <span
+                    className={cn(
+                      "min-w-0 flex-1 whitespace-normal break-words text-[15px] leading-relaxed",
+                      sel ? "font-bold text-primary-deep" : "font-semibold text-navy",
+                    )}
+                  >
+                    {o}
+                  </span>
                 </button>
               );
             })
           ) : q.question_type === "essay" ? (
             <Textarea
-              rows={6}
-              className="rounded-2xl text-base"
+              rows={8}
+              className="rounded-xl text-[15px] leading-[1.9]"
               value={answers[q.id] ?? ""}
               onChange={(e) => setAnswer(q.id, e.target.value, true)}
               placeholder="اكتب إجابتك هنا..."
             />
           ) : (
             <Input
-              className="h-12 rounded-2xl text-base"
+              className="h-12 rounded-xl text-base"
               value={answers[q.id] ?? ""}
               onChange={(e) => setAnswer(q.id, e.target.value, true)}
               placeholder="اكتب إجابتك"
@@ -361,29 +394,38 @@ function Runner({
         </div>
       </section>
 
-      <div className="flex items-center justify-between gap-3 pb-2">
-        <Button variant="outline" disabled={i === 0} onClick={() => setI(i - 1)}>
-          <ArrowRight /> السابق
-        </Button>
-        {i < questions.length - 1 ? (
-          <Button onClick={() => setI(i + 1)}>
-            التالي <ArrowLeft />
-          </Button>
-        ) : (
+      {/* شريط سفلي ثابت: التنقل والتسليم في متناول الإبهام */}
+      <div className="sticky bottom-[calc(4.25rem_+_env(safe-area-inset-bottom))] z-30 -mx-4 mt-3 border-t border-border bg-card/95 px-4 py-2.5 backdrop-blur lg:bottom-0">
+        <div className="mx-auto flex max-w-2xl items-center gap-2">
           <Button
-            variant="hero"
-            disabled={submitting}
-            onClick={() => {
-              const msg =
-                answered < questions.length
-                  ? `جاوبت ${toArabicDigits(answered)} من ${toArabicDigits(questions.length)}. متأكد إنك عايز تسلّم؟`
-                  : "متأكد إنك عايز تسلّم الاختبار؟";
-              if (confirm(msg)) submit();
-            }}
+            variant="outline"
+            className="h-11 rounded-xl px-3 text-[13px] font-bold"
+            disabled={i === 0}
+            onClick={() => setI(i - 1)}
           >
-            {submitting ? <Loader2 className="animate-spin" /> : <Send />} تسليم
+            <ArrowRight className="size-4" /> السابق
           </Button>
-        )}
+          {i < questions.length - 1 ? (
+            <Button className="h-11 flex-1 rounded-xl text-[14px] font-bold" onClick={() => setI(i + 1)}>
+              التالي <ArrowLeft className="size-4" />
+            </Button>
+          ) : (
+            <Button
+              variant="hero"
+              className="h-11 flex-1 rounded-xl text-[14px] font-bold"
+              disabled={submitting}
+              onClick={() => {
+                const msg =
+                  answered < questions.length
+                    ? `جاوبت ${num(answered)} من ${num(questions.length)}. متأكد إنك عايز تسلّم؟`
+                    : "متأكد إنك عايز تسلّم الاختبار؟";
+                if (confirm(msg)) submit();
+              }}
+            >
+              {submitting ? <Loader2 className="animate-spin" /> : <Send />} تسليم الاختبار
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

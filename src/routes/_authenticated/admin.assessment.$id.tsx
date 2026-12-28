@@ -5,6 +5,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { FormError, SubmitButton } from "@/components/form-state";
 import { ArrowRight, Plus, Trash2, Eye, Wand2, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
 import { num } from "@/components/data-viz";
 import { parseQuestionBlocks } from "@/lib/assessment-import";
-import { errorMessage } from "@/lib/errors";
+import { copyAssessmentPage, copyQuestionEditor, errorDetail, errorMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/admin/assessment/$id")({
   head: () => ({ meta: pageMetadata("إعداد الاختبار | Eng Mousa", "تحرير أسئلة الاختبار ومفتاح الإجابة وموعد الإتاحة.", true) }),
@@ -45,45 +46,65 @@ function AssessmentEditor() {
         supabase.from("assessments").select("*").eq("id", id).single(),
         supabase.from("questions").select("*").eq("assessment_id", id).order("sort_order"),
       ]);
+      // A failed read used to come back as {a: null}, which left the page on the
+      // loading line forever instead of the error state.
+      if (a.error) throw a.error;
+      if (qs.error) throw qs.error;
       return { a: a.data!, qs: qs.data ?? [] };
     },
   });
 
   const [s, setS] = useState<any>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveFailure, setSaveFailure] = useState<{ title: string; hint: string; code?: string | undefined } | null>(null);
 
   useEffect(() => {
     if (q.data) setS(q.data.a);
   }, [q.data]);
 
-  if (q.isError) return (
-    <ErrorState
-      title="الاختبار مش موجود"
-      hint="ممكن يكون اتحذف أو اللينك قديم. ارجع لصفحة الاختبارات."
-      onRetry={() => q.refetch()}
-    />
-  );
+  if (q.isError) {
+    const gone = (q.error as { code?: string } | null)?.code === "PGRST116";
+    return (
+      <ErrorState
+        title={gone ? "الاختبار مش موجود" : "الاختبار ما اتحملش"}
+        hint={
+          gone
+            ? "ممكن يكون اتحذف أو اللينك قديم. ارجع لصفحة الاختبارات."
+            : "اتأكد من الاتصال وجرّب تاني. مفيش حاجة اتغيرت في الاختبار."
+        }
+        onRetry={() => q.refetch()}
+      />
+    );
+  }
   if (q.isLoading || !q.data || !s) return <Loading />;
 
   const save = async () => {
-    const { error } = await supabase
-      .from("assessments")
-      .update({
-        title: s.title,
-        instructions: s.instructions,
-        time_limit_minutes: s.time_limit_minutes || null,
-        passing_score: Number(s.passing_score),
-        max_attempts: Number(s.max_attempts),
-        show_results: s.show_results,
-        show_explanations: s.show_explanations,
-        is_published: s.is_published,
-        available_from: s.available_from || null,
-        available_until: s.available_until || null,
-      })
-      .eq("id", id);
-    if (error) toast.error(error.message);
-    else {
-      toast.success("تم الحفظ");
+    if (saving) return;
+    setSaveFailure(null);
+    setSaving(true);
+    try {
+      const { error } = await supabase
+        .from("assessments")
+        .update({
+          title: s.title,
+          instructions: s.instructions,
+          time_limit_minutes: s.time_limit_minutes || null,
+          passing_score: Number(s.passing_score),
+          max_attempts: Number(s.max_attempts),
+          show_results: s.show_results,
+          show_explanations: s.show_explanations,
+          is_published: s.is_published,
+          available_from: s.available_from || null,
+          available_until: s.available_until || null,
+        })
+        .eq("id", id);
+      if (error) throw error;
+      toast.success("تم حفظ الإعدادات");
       q.refetch();
+    } catch (err) {
+      setSaveFailure(errorDetail(err, copyAssessmentPage));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -96,7 +117,7 @@ function AssessmentEditor() {
       options: t === "mcq" ? ["اختيار 1", "اختيار 2", "اختيار 3", "اختيار 4"] : [],
       correct_answer: t === "true_false" ? "صح" : t === "mcq" ? "اختيار 1" : null,
     });
-    if (error) toast.error(error.message);
+    if (error) toast.error(errorMessage(error, "السؤال ما اتضافش، جرّب تاني."));
     else q.refetch();
   };
 
@@ -145,19 +166,26 @@ function AssessmentEditor() {
 
   return (
     <div className="mx-auto min-w-0 max-w-4xl space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2">
+      <div className="min-w-0">
         <Link
           to="/admin/assessments"
-          className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-muted-foreground transition-colors hover:text-primary"
+          className="inline-flex items-center gap-1.5 text-[12px] font-bold text-muted-foreground transition-colors hover:text-primary"
         >
-          <ArrowRight className="size-4" /> الاختبارات
+          <ArrowRight className="size-3.5" /> الاختبارات
         </Link>
-        <div className="flex flex-wrap gap-2">
+        <AdminHeader
+          title="إعداد الاختبار"
+          sub={counted(q.data.qs.length, { one: "سؤال واحد", two: "سؤالان", few: "أسئلة", many: "سؤال", zero: "مفيش أسئلة" })}
+          actions={
+            <>
           <Button
             onClick={save}
+            disabled={saving}
+            aria-busy={saving || undefined}
             className="rounded-xl font-bold bg-primary text-primary-foreground shadow-lift"
           >
-            حفظ الإعدادات
+            {saving && <RefreshCcw className="mr-2 size-4 animate-spin" />}
+            {saving ? "بيتحفظ…" : "حفظ الإعدادات"}
           </Button>
           <Button
             asChild
@@ -168,10 +196,19 @@ function AssessmentEditor() {
               <Eye className="mr-2 size-4" /> معاينة كطالب
             </Link>
           </Button>
-        </div>
+            </>
+          }
+        />
       </div>
 
-      <AdminHeader title="إعداد الاختبار" sub={counted(q.data.qs.length, { one: "سؤال واحد", two: "سؤالان", few: "أسئلة", many: "سؤال", zero: "مفيش أسئلة" })} />
+      {saveFailure && (
+        <FormError
+          title={saveFailure.title}
+          hint={saveFailure.hint}
+          code={saveFailure.code}
+          onRetry={() => void save()}
+        />
+      )}
 
       <Card className="min-w-0 space-y-4 rounded-xl border-border p-4">
         <Field label="عنوان الاختبار">
@@ -229,7 +266,7 @@ function AssessmentEditor() {
           </Field>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/30 p-4 rounded-2xl">
+        <div className="grid grid-cols-1 gap-3 rounded-xl bg-surface-2/60 p-3 md:grid-cols-2">
           <Field label="تاريخ بداية الاختبار (متاح من)">
             <Input
               type="datetime-local"
@@ -274,13 +311,13 @@ function AssessmentEditor() {
         </div>
       </Card>
 
-      <Card className="p-6 rounded-3xl border-2 border-primary/20 bg-primary/5 shadow-soft">
+      <Card className="rounded-xl border border-border bg-card p-4 shadow-soft">
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-primary text-primary-foreground rounded-xl shadow-lg">
-            <Wand2 className="size-6" />
+          <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+            <Wand2 className="size-4.5" />
           </div>
           <div>
-            <h2 className="text-xl font-black text-foreground">
+            <h2 className="text-[15px] font-bold text-navy">
               المُعالج السريع للأسئلة (نسخ ولصق من الوورد مباشرة)
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
@@ -289,9 +326,8 @@ function AssessmentEditor() {
           </div>
         </div>
 
-        <div className="bg-card border border-border p-4 rounded-2xl mb-4 text-sm text-muted-foreground">
-          <strong>مثال التنسيق المدعوم:</strong>
-          <br />
+        <div className="mb-3 rounded-lg border border-dashed border-border bg-transparent p-3 text-[12.5px] leading-relaxed text-muted-foreground">
+          <strong className="block text-[11.5px] font-bold text-navy/70">مثال التنسيق المدعوم</strong>
           .1 أي من التقنيات التالية تسمح للأجهزة بالاتصال؟
           <br />
           أ) AI
@@ -302,9 +338,9 @@ function AssessmentEditor() {
         </div>
 
         <Textarea
-          rows={10}
+          rows={6}
           placeholder="الصق الأسئلة هنا..."
-          className="text-base leading-relaxed bg-card rounded-2xl border-border font-mono"
+          className="rounded-xl border-border bg-background font-mono text-[14px] leading-relaxed"
           value={fastModeText}
           onChange={(e) => setFastModeText(e.target.value)}
         />
@@ -329,14 +365,14 @@ function AssessmentEditor() {
         <h2 className="text-[16px] font-bold text-navy">
           الأسئلة الحالية (<Num>{num(q.data.qs.length)}</Num>)
         </h2>
-        <div className="flex min-w-0 flex-wrap gap-1.5">
+        <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
           {Object.entries(QTYPES).map(([k, v]) => (
             <Button
               key={k}
               variant="outline"
               size="sm"
               onClick={() => addQ(k)}
-              className="h-8 rounded-lg border-border px-2 text-[11.5px] font-bold"
+              className="h-8 justify-start rounded-lg border-border px-2 text-[11.5px] font-bold"
             >
               <Plus className="size-3.5" /> {v}
             </Button>
@@ -355,37 +391,47 @@ function AssessmentEditor() {
 
 function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () => void }) {
   const [x, setX] = useState({ ...q, options: Array.isArray(q.options) ? q.options : [] });
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState<{ title: string; hint: string; code?: string | undefined } | null>(null);
   const save = async () => {
+    if (pending) return;
     const opts = x.options.map((o: string) => o.trim()).filter(Boolean);
     if (x.question_type === "mcq" && !opts.includes(x.correct_answer))
       return toast.error("اختار الإجابة الصحيحة من الاختيارات المكتوبة بالأسفل");
-    const { error } = await supabase
-      .from("questions")
-      .update({
-        question_text: x.question_text,
-        options: opts,
-        correct_answer: x.correct_answer || null,
-        max_marks: Number(x.max_marks),
-        explanation: x.explanation || null,
-      })
-      .eq("id", q.id);
-    if (error) toast.error(error.message);
-    else {
+    setFailure(null);
+    setPending(true);
+    try {
+      const { error } = await supabase
+        .from("questions")
+        .update({
+          question_text: x.question_text,
+          options: opts,
+          correct_answer: x.correct_answer || null,
+          max_marks: Number(x.max_marks),
+          explanation: x.explanation || null,
+        })
+        .eq("id", q.id);
+      if (error) throw error;
       toast.success(`تم حفظ تعديلات السؤال`);
       onChange();
+    } catch (err) {
+      setFailure(errorDetail(err, copyQuestionEditor));
+    } finally {
+      setPending(false);
     }
   };
   return (
-    <Card className="p-5 rounded-2xl border border-border shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
-      <div className="absolute top-0 right-0 w-1.5 h-full bg-primary/40 group-hover:bg-primary transition-colors" />
+    <Card className="group relative overflow-hidden rounded-xl border border-border bg-card p-4 shadow-soft transition-colors hover:border-primary/30">
       <div className="flex items-start justify-between mb-4">
-        <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-foreground text-sm font-bold">
-          سؤال {n} · {QTYPES[q.question_type]}
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-2 px-2.5 py-1 text-[12px] font-bold text-navy/75">
+          <span className="text-primary">سؤال {num(n)}</span>
+          <span className="text-border">·</span>
+          <span>{QTYPES[q.question_type]}</span>
         </span>
         <Button
-          size="sm"
-          variant="destructive"
-          className="rounded-lg opacity-80 hover:opacity-100"
+          size="icon"
+          variant="ghost"
+          className="-mr-1 -mt-1 size-8 rounded-lg text-muted-foreground/70 hover:bg-destructive/10 hover:text-destructive"
           onClick={async () => {
             if (confirm("متأكد من حذف هذا السؤال؟")) {
               await supabase.from("questions").delete().eq("id", q.id);
@@ -399,14 +445,14 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
 
       <Textarea
         rows={2}
-        className="font-bold text-lg mb-4 rounded-xl border-border bg-card"
+        className="mb-3 rounded-xl border-border bg-background text-[15px] font-bold leading-relaxed"
         value={x.question_text}
         onChange={(e) => setX({ ...x, question_text: e.target.value })}
         placeholder="اكتب نص السؤال هنا..."
       />
 
       {x.question_type === "mcq" && (
-        <div className="space-y-3 bg-muted/20 p-4 rounded-2xl border border-border/50">
+        <div className="space-y-2.5 rounded-lg border border-border/70 bg-surface-2/40 p-3">
           <p className="text-sm font-bold text-muted-foreground mb-2">
             الاختيارات (علم على الإجابة الصحيحة):
           </p>
@@ -436,7 +482,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
               <Button
                 size="icon"
                 variant="ghost"
-                className="text-destructive hover:bg-destructive/10 rounded-xl"
+                className="size-8 shrink-0 rounded-lg text-muted-foreground/50 hover:bg-destructive/10 hover:text-destructive"
                 onClick={() =>
                   setX({ ...x, options: x.options.filter((_: any, j: number) => j !== k) })
                 }
@@ -448,7 +494,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
           <Button
             size="sm"
             variant="secondary"
-            className="rounded-xl mt-2 font-bold"
+            className="mt-1 rounded-lg bg-surface-2 font-bold text-navy hover:bg-surface-2/70"
             onClick={() => setX({ ...x, options: [...x.options, ""] })}
           >
             <Plus className="mr-1 size-4" /> إضافة اختيار
@@ -477,7 +523,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
         </Field>
       )}
 
-      <div className="grid grid-cols-[100px_1fr] gap-4 mt-4 bg-muted/30 p-4 rounded-2xl border border-border/50">
+      <div className="mt-3 grid grid-cols-[92px_1fr] gap-3 rounded-lg border border-border/70 bg-surface-2/40 p-3">
         <Field label="درجة السؤال">
           <Input
             type="number"
@@ -498,14 +544,21 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
         </Field>
       </div>
 
-      <div className="mt-4 flex justify-end">
-        <Button
-          size="sm"
-          onClick={save}
-          className="rounded-xl bg-primary text-primary-foreground font-bold px-6"
-        >
-          حفظ تعديلات السؤال
-        </Button>
+      <div className="mt-4 space-y-2">
+        {failure && (
+          <FormError title={failure.title} hint={failure.hint} code={failure.code} onRetry={() => void save()} />
+        )}
+        <div className="flex justify-end">
+          <SubmitButton
+            type="button"
+            onClick={save}
+            pending={pending}
+            pendingLabel="بيتحفظ…"
+            className="h-9 w-auto rounded-xl px-6 text-[13px]"
+          >
+            حفظ تعديلات السؤال
+          </SubmitButton>
+        </div>
       </div>
     </Card>
   );

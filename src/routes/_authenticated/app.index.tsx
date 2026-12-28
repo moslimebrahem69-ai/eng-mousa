@@ -17,7 +17,7 @@ import { Empty, ErrorState, Loading } from "@/components/brand";
 import { CountUp, ProgressRing, counted, fmtDate, pctLabel, toArabicDigits } from "@/components/data-viz";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
-import { percent, shortName } from "@/lib/identity";
+import { percent } from "@/lib/identity";
 import { pageMetadata } from "@/lib/seo";
 import { toast } from "sonner";
 import { openBook } from "@/lib/books";
@@ -174,7 +174,7 @@ function Dashboard() {
             className="shrink-0 md:hidden"
           >
             <span className="text-[22px] font-bold leading-none">
-              {overall === 0 ? "—" : <CountUp to={overall} suffix="٪" />}
+              <CountUp to={overall} suffix="٪" />
             </span>
           </ProgressRing>
           <ProgressRing
@@ -186,7 +186,7 @@ function Dashboard() {
             className="hidden shrink-0 md:grid"
           >
             <span className="text-[28px] font-bold leading-none">
-              {overall === 0 ? "—" : <CountUp to={overall} suffix="٪" />}
+              <CountUp to={overall} suffix="٪" />
             </span>
           </ProgressRing>
 
@@ -221,13 +221,13 @@ function Dashboard() {
       <div className="mt-2 grid grid-cols-2 gap-2">
         <div className="rounded-xl border border-border bg-card p-3.5">
           <div className="text-[34px] font-bold leading-none tracking-tight text-navy md:text-[40px]">
-            {submitted.length === 0 ? "—" : <CountUp to={submitted.length} />}
+            <CountUp to={submitted.length} />
           </div>
           <p className="mt-1.5 text-[11.5px] font-semibold text-muted-foreground">اختبارات اتعملت</p>
         </div>
         <div className="rounded-xl border border-primary/15 bg-primary-soft p-3.5">
           <div className="text-[34px] font-bold leading-none tracking-tight text-primary-deep md:text-[40px]">
-            {submitted.length === 0 ? "—" : <CountUp to={avg} suffix="٪" />}
+            <CountUp to={avg} suffix="٪" />
           </div>
           <p className="mt-1.5 text-[11.5px] font-semibold text-primary-deep/70">متوسط الدرجات</p>
         </div>
@@ -244,7 +244,7 @@ function Dashboard() {
             </p>
           </article>
           {restAnn.length > 0 && (
-            <ul className="mt-2 overflow-hidden rounded-2xl border border-border bg-card">
+            <ul className="stagger mt-2 overflow-hidden rounded-2xl border border-border bg-card">
               {restAnn.map((a) => (
                 <li
                   key={a.id}
@@ -267,7 +267,7 @@ function Dashboard() {
       {terms.length === 0 ? (
         <Empty title="مفيش ترمات متاحة لصفك لسه" hint="أول ما المدرس ينشر المحتوى هيظهر هنا." />
       ) : (
-        <div className="space-y-2">
+        <div className="stagger space-y-2">
           {terms.map((t: any) => {
             const lessonIds: string[] = t.units.flatMap((u: any) => u.lessons.map((l: any) => l.id));
             const done = lessonIds.filter((id) => completed.has(id)).length;
@@ -280,7 +280,7 @@ function Dashboard() {
                 className="press flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-soft transition-colors hover:border-primary/30"
               >
                 <ProgressRing value={pct} size={48} stroke={5}>
-                  <span className="text-[11px] font-bold text-navy">{pctLabel(pct, true)}</span>
+                  <span className="text-[11px] font-bold text-navy">{pctLabel(pct)}</span>
                 </ProgressRing>
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-bold text-navy">{t.name}</p>

@@ -50,7 +50,7 @@ export function Logo({ light = false, className }: { light?: boolean; className?
       <span className="leading-tight">
         <span
           className={cn(
-            "block text-[15px] font-bold tracking-tight md:text-base",
+            "logo-word block text-[15px] font-bold tracking-tight md:text-base",
             light ? "text-navy-foreground" : "text-navy",
           )}
           dir="ltr"
@@ -59,7 +59,7 @@ export function Logo({ light = false, className }: { light?: boolean; className?
         </span>
         <span
           className={cn(
-            "block text-[11px] font-semibold",
+            "logo-sub block text-[11px] font-semibold",
             light ? "text-navy-foreground/65" : "text-muted-foreground",
           )}
         >

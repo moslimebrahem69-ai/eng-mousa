@@ -94,7 +94,7 @@ function AdminLayout() {
         </nav>
         <div className="hidden px-4 pb-6 lg:block">
           <div className="rounded-2xl border border-sidebar-border/60 bg-sidebar-accent/50 p-3">
-            <p className="truncate text-[13px] font-bold">{shortName(me.full_name)}</p>
+            <p className="truncate text-[13px] font-bold">{me.full_name}</p>
             <p className="text-[11px] text-sidebar-foreground/60">منشئ المنصة</p>
             <Button variant="glass" size="sm" className="mt-3 w-full rounded-lg" onClick={signOut}>
               <LogOut /> خروج

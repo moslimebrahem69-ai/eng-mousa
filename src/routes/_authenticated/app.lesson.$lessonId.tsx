@@ -5,14 +5,16 @@ import { toast } from "sonner";
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   Download,
   ExternalLink,
   FileText,
   Target,
 } from "lucide-react";
-import { toArabicDigits } from "@/components/data-viz";
+import { num, toArabicDigits } from "@/components/data-viz";
 import { arabicText } from "@/lib/text";
+import { LessonBody } from "@/components/lesson-body";
 import { Button } from "@/components/ui/button";
 import { Empty, Loading } from "@/components/brand";
 import { Card, errMsg } from "@/components/forms";
@@ -153,11 +155,6 @@ function LessonPage() {
           <h1 className="mt-3 text-[24px] font-bold leading-tight text-navy-foreground md:text-[32px]">
             {arabicText(lesson.title)}
           </h1>
-          {lesson.description && (
-            <p className="mt-2 whitespace-pre-line text-[13.5px] leading-relaxed text-navy-foreground/70">
-              {lesson.description}
-            </p>
-          )}
 
           <div className="mt-5 flex items-center gap-3">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
@@ -172,6 +169,15 @@ function LessonPage() {
           </div>
         </div>
       </section>
+
+      {lesson.description && (
+        <section className="rounded-[22px] border border-border bg-card p-4 shadow-soft">
+          <h2 className="mb-2 flex items-center gap-2 text-[13px] font-bold text-primary-deep">
+            <BookOpen className="size-4 text-primary" /> شرح الدرس
+          </h2>
+          <LessonBody text={lesson.description} />
+        </section>
+      )}
 
       {lesson.objectives && (
         <section className="rounded-[22px] border border-border bg-card p-4 shadow-soft">
@@ -189,7 +195,7 @@ function LessonPage() {
           <h2 className="text-[15px] font-bold text-navy">ملفات الدرس</h2>
           {res.length > 0 && (
             <span className="text-[11.5px] font-semibold text-muted-foreground">
-              {toArabicDigits(res.length)} ملف
+              {num(res.length)} ملف
             </span>
           )}
         </div>

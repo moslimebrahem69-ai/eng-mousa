@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
+import { FormError, SubmitButton } from "@/components/form-state";
+import { copyAnnouncementForm, errorDetail } from "@/lib/errors";
 import { Megaphone, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdminHeader, EmptyRow, IconAction, Panel } from "@/components/admin/kit";
@@ -26,6 +28,8 @@ function Announcements() {
   const { data: me } = useMe();
   const [f, setF] = useState({ title: "", body: "", grade: "" });
   const [composing, setComposing] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState<{ title: string; hint: string; code?: string | undefined } | null>(null);
   const q = useQuery({
     queryKey: ["admin-ann"],
     queryFn: async () => {
@@ -59,8 +63,12 @@ function Announcements() {
           />
         ) : (
           <ul>
-            {q.data.a.map((a) => (
-              <li key={a.id} className="border-b border-border/60 last:border-0">
+            {q.data.a.map((a, i: number) => (
+              <li
+                key={a.id}
+                className="row-enter border-b border-border/60 last:border-0"
+                style={{ "--i": Math.min(i, 13) } as CSSProperties}
+              >
                 <div className="flex items-start gap-2.5 px-3.5 py-2.5">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-bold text-navy">{arabicText(a.title)}</p>
@@ -110,17 +118,26 @@ function Announcements() {
           className="space-y-3"
           onSubmit={async (e) => {
             e.preventDefault();
-            const { error } = await supabase.from("announcements").insert({
-              title: f.title,
-              body: f.body,
-              grade_id: f.grade ? Number(f.grade) : null,
-              created_by: me?.id ?? null,
-            });
-            if (error) return toast.error(error.message);
-            toast.success("تم نشر الإعلان");
-            setF({ title: "", body: "", grade: "" });
-            setComposing(false);
-            q.refetch();
+            if (pending) return;
+            setFailure(null);
+            setPending(true);
+            try {
+              const { error } = await supabase.from("announcements").insert({
+                title: f.title,
+                body: f.body,
+                grade_id: f.grade ? Number(f.grade) : null,
+                created_by: me?.id ?? null,
+              });
+              if (error) throw error;
+              toast.success("تم نشر الإعلان");
+              setF({ title: "", body: "", grade: "" });
+              setComposing(false);
+              q.refetch();
+            } catch (err) {
+              setFailure(errorDetail(err, copyAnnouncementForm));
+            } finally {
+              setPending(false);
+            }
           }}
         >
           <Field label="العنوان">
@@ -148,7 +165,12 @@ function Announcements() {
               ))}
             </NativeSelect>
           </Field>
-          <Button className="mt-1 h-11 w-full rounded-lg font-bold">نشر</Button>
+          {failure && (
+            <FormError title={failure.title} hint={failure.hint} code={failure.code} onRetry={() => setFailure(null)} />
+          )}
+          <SubmitButton pending={pending} pendingLabel="بننشر الإعلان…" className="mt-1 h-11">
+            نشر
+          </SubmitButton>
           </form>
         </DialogContent>
       </Dialog>
