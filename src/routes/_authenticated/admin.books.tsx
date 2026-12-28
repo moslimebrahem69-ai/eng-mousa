@@ -27,6 +27,7 @@ import { pageMetadata } from "@/lib/seo";
 import { bookSignedUrl, bookStorageRef, openBook } from "@/lib/books";
 import { copyBookForm, errorDetail, errorMessage } from "@/lib/errors";
 import { arabicText } from "@/lib/text";
+import { confirmAction } from "@/components/confirm";
 
 export const Route = createFileRoute("/_authenticated/admin/books")({
   head: () => ({
@@ -295,8 +296,9 @@ function AdminBooks() {
                         label={`حذف ${arabicText(book.title)}`}
                         tone="danger"
                         disabled={deleteMutation.isPending}
-                        onClick={() => {
-                          if (window.confirm("هل أنت متأكد من حذف هذا الملف؟")) deleteMutation.mutate(book);
+                        onClick={async () => {
+                          if (await confirmAction("هيتحذف الملف نهائياً.", { confirmLabel: "احذف" }))
+                            deleteMutation.mutate(book);
                         }}
                       >
                         <Trash2 className="size-4" />

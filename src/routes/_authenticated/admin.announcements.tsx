@@ -18,6 +18,7 @@ import { Field, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { pageMetadata } from "@/lib/seo";
+import { confirmAction } from "@/components/confirm";
 
 export const Route = createFileRoute("/_authenticated/admin/announcements")({
   head: () => ({ meta: pageMetadata("إعلانات الطلاب | Eng Mousa", "إنشاء الإعلانات وإدارة ظهورها لصف أو لكل الطلاب.", true) }),
@@ -92,7 +93,7 @@ function Announcements() {
                       label={`حذف ${arabicText(a.title)}`}
                       tone="danger"
                       onClick={async () => {
-                        if (!confirm("حذف الإعلان نهائياً؟")) return;
+                        if (!(await confirmAction("هيتحذف الإعلان نهائياً.", { confirmLabel: "احذف" }))) return;
                         const { error } = await supabase.from("announcements").delete().eq("id", a.id);
                         if (error) return toast.error(error.message);
                         toast.success("تم حذف الإعلان");

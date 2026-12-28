@@ -20,6 +20,7 @@ import { pageMetadata } from "@/lib/seo";
 import { num } from "@/components/data-viz";
 import { parseQuestionBlocks } from "@/lib/assessment-import";
 import { copyAssessmentPage, copyQuestionEditor, errorDetail, errorMessage } from "@/lib/errors";
+import { confirmAction } from "@/components/confirm";
 
 export const Route = createFileRoute("/_authenticated/admin/assessment/$id")({
   head: () => ({ meta: pageMetadata("إعداد الاختبار | Eng Mousa", "تحرير أسئلة الاختبار ومفتاح الإجابة وموعد الإتاحة.", true) }),
@@ -433,7 +434,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
           variant="ghost"
           className="-mr-1 -mt-1 size-10 rounded-lg text-muted-foreground/70 hover:bg-destructive/10 hover:text-danger-ink"
           onClick={async () => {
-            if (confirm("متأكد من حذف هذا السؤال؟")) {
+            if (await confirmAction("هيتحذف السؤال من الاختبار.", { confirmLabel: "احذف" })) {
               await supabase.from("questions").delete().eq("id", q.id);
               onChange();
             }

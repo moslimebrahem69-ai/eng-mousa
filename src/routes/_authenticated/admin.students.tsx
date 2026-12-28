@@ -19,6 +19,7 @@ import { copyStudentForm, errorDetail } from "@/lib/errors";
 import { counted, toArabicDigits } from "@/components/data-viz";
 import { normalizeEgyptPhone, shortName } from "@/lib/identity";
 import { createStudent, resetPassword, setAccountStatus } from "@/lib/accounts.functions";
+import { confirmAction } from "@/components/confirm";
 
 export const Route = createFileRoute("/_authenticated/admin/students")({
   head: () => ({
@@ -230,7 +231,7 @@ function Students() {
                             className="gap-2 text-[12.5px] font-semibold"
                             onSelect={async () => {
                               const pw = genPassword();
-                              if (!confirm(`هل أنت متأكد من تغيير كلمة السر لـ ${s.full_name}؟`)) return;
+                              if (!(await confirmAction(`هل أنت متأكد من تغيير كلمة السر لـ ${s.full_name}؟`, { confirmLabel: "غيّرها", tone: "primary" }))) return;
                               try {
                                 await reset({ data: { userId: s.id, password: pw } });
                                 qc.invalidateQueries({ queryKey: ["admin-students"] });

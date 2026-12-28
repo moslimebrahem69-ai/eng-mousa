@@ -13,6 +13,7 @@ import { Empty, ErrorState, Loading, PageTitle, StatusPill } from "@/components/
 import { Card, NativeSelect } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
+import { confirmAction } from "@/components/confirm";
 
 export const Route = createFileRoute("/_authenticated/admin/curriculum")({
   head: () => ({ meta: pageMetadata("إدارة المنهج | Eng Mousa", "تنظيم الصفوف والترمين والوحدات والدروس المنشورة.", true) }),
@@ -209,9 +210,10 @@ function UnitCard({
           <IconAction
             label="حذف الوحدة"
             tone="danger"
-            onClick={() =>
-              confirm("حذف الوحدة وكل دروسها؟") && run(supabase.from("units").delete().eq("id", u.id))
-            }
+            onClick={async () => {
+              if (await confirmAction("هتتحذف الوحدة وكل دروسها.", { confirmLabel: "احذف" }))
+                run(supabase.from("units").delete().eq("id", u.id));
+            }}
           >
             <Trash2 className="size-4" />
           </IconAction>

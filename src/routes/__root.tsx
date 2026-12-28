@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { ConfirmHost } from "@/components/confirm";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -184,6 +185,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
+      <ConfirmHost />
       <Toaster position="top-center" richColors dir="rtl" />
     </QueryClientProvider>
   );

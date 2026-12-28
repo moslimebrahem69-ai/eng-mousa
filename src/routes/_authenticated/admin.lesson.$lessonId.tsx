@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
 import { openStoredFile } from "@/lib/open-file";
 import { errorMessage } from "@/lib/errors";
+import { confirmAction } from "@/components/confirm";
 
 export const Route = createFileRoute("/_authenticated/admin/lesson/$lessonId")({
   head: () => ({ meta: pageMetadata("إدارة الدرس وملفاته | Eng Mousa", "تحرير تفاصيل الدرس وإدارة ملفات PDF الخاصة به.", true) }),
@@ -224,7 +225,7 @@ function LessonEditor() {
             variant="ghost"
             className="text-danger-ink"
             onClick={async () => {
-              if (!confirm("حذف الدرس نهائياً بكل ملفاته؟")) return;
+              if (!(await confirmAction("هيتحذف الدرس وكل ملفاته نهائياً.", { confirmLabel: "احذف" }))) return;
               if (q.data.r.length)
                 await supabase.storage.from("resources").remove(q.data.r.map((r) => r.file_path));
               await supabase.from("lessons").delete().eq("id", lessonId);
@@ -355,7 +356,7 @@ function LessonEditor() {
               size="sm"
               variant="ghost"
               onClick={async () => {
-                if (!confirm("هل أنت متأكد من حذف هذا الملف؟")) return;
+                if (!(await confirmAction("هيتحذف الملف نهائياً.", { confirmLabel: "احذف" }))) return;
                 await supabase.storage.from("resources").remove([r.file_path]);
                 await supabase.from("learning_resources").delete().eq("id", r.id);
                 q.refetch();
