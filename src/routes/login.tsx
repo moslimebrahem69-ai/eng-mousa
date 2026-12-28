@@ -104,7 +104,7 @@ function Login() {
         <img
           src="/portraits/panel-login.jpg"
           alt="م. موسى بخيت"
-          className="absolute inset-0 size-full object-cover object-[50%_50%]"
+          className="absolute inset-0 size-full object-cover object-[50%_10%]"
           fetchPriority="high"
         />
         <div
