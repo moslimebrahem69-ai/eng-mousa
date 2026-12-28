@@ -1,7 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { isValidUsername, normalizeUsername, usernameToEmail } from "./identity";
+import { isValidEgyptPhone, isValidUsername, normalizeEgyptPhone, normalizeUsername, usernameToEmail } from "./identity";
+
+/** Optional phone: null, "", local 11-digit or +20 form all mean the same thing. */
+const optionalPhone = z
+  .preprocess(
+    (v) => (v === null || v === undefined ? "" : normalizeEgyptPhone(String(v))),
+    z
+      .string()
+      .refine(
+        (v) => v === "" || isValidEgyptPhone(v),
+        "رقم الهاتف غير صحيح. اكتبه 01xxxxxxxxx أو +201xxxxxxxxx.",
+      ),
+  )
+  .transform((v) => (v === "" ? null : v));
 
 const accountInput = z.object({
   fullName: z.string().trim().min(2).max(100),
@@ -40,8 +53,8 @@ async function createAccount(
     id,
     full_name: input.fullName,
     username: input.username,
-    phone: input.phone ?? null,
-    parent_phone: input.parentPhone ?? null,
+    phone: input.phone?.trim() ? input.phone.trim() : null,
+    parent_phone: input.parentPhone?.trim() ? input.parentPhone.trim() : null,
     grade_id: input.role === "student" ? (input.gradeId ?? null) : null,
     group_name: input.groupName ?? null,
   });
@@ -118,18 +131,8 @@ export const selfSignup = createServerFn({ method: "POST" })
             (v) => /^[\u0600-\u06FF\s]+$/.test(v) && v.split(/\s+/).length >= 4,
             "يجب كتابة الاسم رباعياً وصحيحاً باللغة العربية.",
           ),
-        phone: z
-          .string()
-          .trim()
-          .regex(/^01[0125][0-9]{8}$/, "رقم الهاتف غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 01.")
-          .optional()
-          .or(z.literal("")),
-        parentPhone: z
-          .string()
-          .trim()
-          .regex(/^01[0125][0-9]{8}$/, "رقم ولي الأمر غير صحيح. يجب أن يتكون من 11 رقماً.")
-          .optional()
-          .or(z.literal("")),
+        phone: optionalPhone,
+        parentPhone: optionalPhone,
         gradeId: z.number().int().min(4).max(9),
       })
       .parse(d),
@@ -146,7 +149,7 @@ export const selfSignup = createServerFn({ method: "POST" })
       ...data,
       role: "student",
       phone: data.phone,
-      parentPhone: data.parentPhone || null,
+      parentPhone: data.parentPhone,
     });
     return { ok: true };
   });
@@ -158,18 +161,8 @@ export const createStudent = createServerFn({ method: "POST" })
       .extend({
         gradeId: z.number().int().min(4).max(9),
         groupName: z.string().max(60).optional().nullable(),
-        phone: z
-          .string()
-          .trim()
-          .regex(/^01[0125][0-9]{8}$/, "رقم الهاتف غير صحيح. يجب أن يتكون من 11 رقماً ويبدأ بـ 01.")
-          .optional()
-          .or(z.literal("")),
-        parentPhone: z
-          .string()
-          .trim()
-          .regex(/^01[0125][0-9]{8}$/, "رقم ولي الأمر غير صحيح. يجب أن يتكون من 11 رقماً.")
-          .optional()
-          .or(z.literal("")),
+        phone: optionalPhone,
+        parentPhone: optionalPhone,
       })
       .parse(d),
   )
@@ -179,8 +172,8 @@ export const createStudent = createServerFn({ method: "POST" })
     const id = await createAccount(supabaseAdmin, {
       ...data,
       role: "student",
-      phone: data.phone || null,
-      parentPhone: data.parentPhone || null,
+      phone: data.phone,
+      parentPhone: data.parentPhone,
     });
     return { id };
   });

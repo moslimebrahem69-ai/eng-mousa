@@ -33,8 +33,29 @@ export function CountUp({
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
+    // A zero has nothing to animate, and a tile that starts empty reads as a missing
+    // number: paint the final value straight away.
+    if (to === 0) {
+      setValue(0);
+      return;
+    }
     if (prefersReducedMotion()) {
       setValue(to);
+      return;
+    }
+    // Already on screen at mount: run now instead of waiting for the observer, which
+    // may never fire for a tile that is inside the first viewport.
+    const box = node.getBoundingClientRect();
+    if (box.top < window.innerHeight && box.bottom > 0) {
+      started.current = true;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        setValue(Math.round(to * eased));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
       return;
     }
     const run = () => {
