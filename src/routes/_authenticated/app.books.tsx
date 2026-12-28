@@ -119,7 +119,7 @@ function StudentBooksPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex-1 rounded-xl font-bold"
+                  className="h-10 flex-1 rounded-xl font-bold"
                   onClick={async () => {
                     try {
                       setPreviewUrl(await bookSignedUrl(b));
@@ -133,7 +133,7 @@ function StudentBooksPage() {
                 </Button>
                 <Button
                   size="sm"
-                  className="flex-1 rounded-xl font-bold"
+                  className="h-10 flex-1 rounded-xl font-bold"
                   onClick={async () => {
                     try {
                       await openBook(b, { download: true });

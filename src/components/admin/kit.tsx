@@ -129,7 +129,7 @@ export function IconAction({
       aria-label={label}
       title={label}
       className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-lg transition-colors duration-150",
+        "grid size-10 shrink-0 place-items-center rounded-lg transition-colors duration-150",
         "active:scale-95 disabled:opacity-40",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         tone === "danger"

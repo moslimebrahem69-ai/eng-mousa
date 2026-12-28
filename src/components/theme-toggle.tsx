@@ -40,7 +40,7 @@ export function ThemeToggle({
       aria-pressed={dark}
       title={dark ? "الوضع النهاري" : "الوضع الليلي"}
       className={cn(
-        "press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-bold transition-colors",
+        "press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-bold transition-colors",
         tone === "onDark"
           ? "border-white/20 bg-white/10 text-white/85 hover:bg-white/15"
           : "border-border bg-card text-foreground hover:border-primary/40 hover:text-primary",
