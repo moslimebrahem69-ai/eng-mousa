@@ -208,7 +208,7 @@ function LessonPage() {
                 key={r.id}
                 className="flex items-center gap-3 rounded-[20px] border border-border bg-card p-3.5 shadow-soft"
               >
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-destructive/10 text-destructive">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-destructive/10 text-danger-ink">
                   <FileText className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">

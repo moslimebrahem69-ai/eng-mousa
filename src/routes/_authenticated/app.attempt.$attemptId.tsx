@@ -122,7 +122,7 @@ function AttemptReview() {
                 <div className="flex items-start gap-3">
                   <span
                     className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg ${
-                      wait ? "bg-sky/15 text-sky" : ok ? "bg-success/12 text-success" : "bg-destructive/10 text-destructive"
+                      wait ? "bg-sky/15 text-sky" : ok ? "bg-success/12 text-success" : "bg-destructive/10 text-danger-ink"
                     }`}
                   >
                     {wait ? (

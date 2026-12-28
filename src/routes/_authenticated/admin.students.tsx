@@ -191,7 +191,7 @@ function Students() {
                       <div className="flex items-center gap-1.5">
                         <span className="truncate text-[13px] font-bold text-ink" title={s.full_name}>{s.full_name}</span>
                         {isRoleless ? (
-                          <span className="shrink-0 rounded bg-destructive/10 px-1.5 py-0.5 text-[10px] font-bold text-destructive">
+                          <span className="shrink-0 rounded bg-destructive/10 px-1.5 py-0.5 text-[10px] font-bold text-danger-ink">
                             بدون صلاحيات
                           </span>
                         ) : (
@@ -248,7 +248,7 @@ function Students() {
                             <RotateCcw className="size-4" /> تغيير كلمة السر
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            className="gap-2 text-[12.5px] font-semibold text-destructive"
+                            className="gap-2 text-[12.5px] font-semibold text-danger-ink"
                             onSelect={async () => {
                               try {
                                 await status({ data: { userId: s.id, active: s.status !== "active" } });

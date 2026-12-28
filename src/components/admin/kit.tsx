@@ -133,7 +133,7 @@ export function IconAction({
         "active:scale-95 disabled:opacity-40",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         tone === "danger"
-          ? "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+          ? "text-muted-foreground hover:bg-destructive/10 hover:text-danger-ink"
           : "text-muted-foreground hover:bg-surface-2 hover:text-ink",
       )}
     >

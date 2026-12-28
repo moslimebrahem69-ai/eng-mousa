@@ -317,7 +317,7 @@ function Dashboard() {
                 }}
                 className="press flex flex-col gap-2 rounded-2xl border border-border bg-card p-3.5 text-start shadow-soft"
               >
-                <span className="grid size-9 place-items-center rounded-xl bg-destructive/8 text-destructive">
+                <span className="grid size-9 place-items-center rounded-xl bg-destructive/8 text-danger-ink">
                   <FileText className="size-4" />
                 </span>
                 <span className="line-clamp-2 text-[12.5px] font-bold leading-snug text-ink">{arabicText(b.title)}</span>
@@ -365,7 +365,7 @@ function Dashboard() {
                       ? "bg-muted text-muted-foreground"
                       : p >= 50
                         ? "bg-primary-soft text-primary-deep"
-                        : "bg-destructive/10 text-destructive"
+                        : "bg-destructive/10 text-danger-ink"
                   }`}
                 >
                   {label}

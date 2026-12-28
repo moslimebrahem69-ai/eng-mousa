@@ -290,7 +290,7 @@ function Signup() {
             {gradesError && (
               <p
                 role="alert"
-                className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm font-semibold text-destructive"
+                className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm font-semibold text-danger-ink"
               >
                 {gradesError}
               </p>
@@ -298,7 +298,7 @@ function Signup() {
             {error && (
               <p
                 role="alert"
-                className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm font-semibold text-destructive"
+                className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm font-semibold text-danger-ink"
               >
                 {error}
               </p>

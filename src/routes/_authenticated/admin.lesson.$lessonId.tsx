@@ -178,7 +178,7 @@ function LessonEditor() {
     <div className="min-w-0 max-w-3xl space-y-2.5">
       <Link
         to="/admin/curriculum"
-        className="inline-flex items-center gap-1 text-[12.5px] font-bold text-primary"
+        className="inline-flex min-h-10 items-center gap-1 py-2 text-[12.5px] font-bold text-primary"
       >
         <ArrowRight className="size-4" /> المحتوى والدروس
       </Link>
@@ -222,7 +222,7 @@ function LessonEditor() {
           <Button onClick={save}>حفظ التعديلات</Button>
           <Button
             variant="ghost"
-            className="text-destructive"
+            className="text-danger-ink"
             onClick={async () => {
               if (!confirm("حذف الدرس نهائياً بكل ملفاته؟")) return;
               if (q.data.r.length)
@@ -300,7 +300,7 @@ function LessonEditor() {
             key={r.id}
             className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 shadow-soft"
           >
-            <FileText className="text-destructive size-6 shrink-0" />
+            <FileText className="text-danger-ink size-6 shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-bold text-ink">{r.title}</p>
               <p className="text-xs text-muted-foreground">
@@ -361,7 +361,7 @@ function LessonEditor() {
                 q.refetch();
               }}
             >
-              <Trash2 className="text-destructive size-4" />
+              <Trash2 className="text-danger-ink size-4" />
             </Button>
           </li>
         ))}

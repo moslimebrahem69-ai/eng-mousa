@@ -290,7 +290,7 @@ function Runner({
             <span
               className={cn(
                 "flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[13px] font-bold tabular-nums transition-colors",
-                remaining < 60 ? "bg-destructive/15 text-destructive" : "bg-accent text-primary",
+                remaining < 60 ? "bg-destructive/15 text-danger-ink" : "bg-accent text-primary",
               )}
             >
               <Clock className="size-4" /> {digits2(remaining / 60)}:{digits2(remaining % 60)}

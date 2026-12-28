@@ -103,7 +103,7 @@ export function ErrorState({
       className="flex flex-col items-center rounded-2xl border border-destructive/25 bg-card px-6 py-10 text-center shadow-soft"
       role="alert"
     >
-      <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-destructive/10 text-destructive">
+      <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-destructive/10 text-danger-ink">
         <TriangleAlert className="size-6" />
       </div>
       <h3 className="text-lg font-bold text-ink">{title}</h3>

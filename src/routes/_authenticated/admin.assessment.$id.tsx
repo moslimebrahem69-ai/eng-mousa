@@ -169,7 +169,7 @@ function AssessmentEditor() {
       <div className="min-w-0">
         <Link
           to="/admin/assessments"
-          className="inline-flex items-center gap-1.5 text-[12px] font-bold text-muted-foreground transition-colors hover:text-primary"
+          className="inline-flex min-h-10 items-center gap-1.5 py-2 text-[12px] font-bold text-muted-foreground transition-colors hover:text-primary"
         >
           <ArrowRight className="size-3.5" /> الاختبارات
         </Link>
@@ -431,7 +431,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
         <Button
           size="icon"
           variant="ghost"
-          className="-mr-1 -mt-1 size-10 rounded-lg text-muted-foreground/70 hover:bg-destructive/10 hover:text-destructive"
+          className="-mr-1 -mt-1 size-10 rounded-lg text-muted-foreground/70 hover:bg-destructive/10 hover:text-danger-ink"
           onClick={async () => {
             if (confirm("متأكد من حذف هذا السؤال؟")) {
               await supabase.from("questions").delete().eq("id", q.id);
@@ -482,7 +482,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
               <Button
                 size="icon"
                 variant="ghost"
-                className="size-10 shrink-0 rounded-lg text-muted-foreground/50 hover:bg-destructive/10 hover:text-destructive"
+                className="size-10 shrink-0 rounded-lg text-muted-foreground/50 hover:bg-destructive/10 hover:text-danger-ink"
                 onClick={() =>
                   setX({ ...x, options: x.options.filter((_: any, j: number) => j !== k) })
                 }

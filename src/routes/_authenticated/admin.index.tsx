@@ -100,7 +100,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Stat label="طلاب نشطين" value={d.students} icon={<Users className="size-4" />} />
         <Stat label="دروس منشورة" value={d.lessons} icon={<BookOpen className="size-4" />} tone="bg-sun/25 text-sun-ink" />
-        <Stat label="كتب ومذكرات" value={d.resources} icon={<FileText className="size-4" />} tone="bg-destructive/10 text-destructive" />
+        <Stat label="كتب ومذكرات" value={d.resources} icon={<FileText className="size-4" />} tone="bg-destructive/10 text-danger-ink" />
         <Stat label="اختبارات منشورة" value={d.asm} icon={<ClipboardList className="size-4" />} tone="bg-surface-2 text-ink" />
       </div>
 
@@ -184,7 +184,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
           )}
         </Panel>
 
-        <Panel title="آخر الإعلانات" action={<Link to="/admin/announcements" className="text-[11px] font-bold text-primary">الكل</Link>}>
+        <Panel title="آخر الإعلانات" action={<Link to="/admin/announcements" className="-my-1 inline-flex min-h-9 items-center px-1.5 text-[11px] font-bold text-primary">الكل</Link>}>
           {d.anns.length === 0 ? (
             <EmptyRow title="مفيش إعلانات" hint="اكتب أول إعلان للطلاب من صفحة الإعلانات." icon={<Megaphone className="size-4" />} />
           ) : (

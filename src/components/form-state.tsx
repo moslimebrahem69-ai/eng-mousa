@@ -56,7 +56,7 @@ export function FormError({
       role="alert"
       className="animate-rise rounded-xl border border-destructive/30 bg-destructive/6 p-3 text-start"
     >
-      <p className="flex items-start gap-2 text-[13px] font-bold text-destructive">
+      <p className="flex items-start gap-2 text-[13px] font-bold text-danger-ink">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>{title}</span>
       </p>

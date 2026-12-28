@@ -144,7 +144,7 @@ function Results() {
                       className={`shrink-0 whitespace-nowrap rounded-md px-1.5 py-1 text-[10.5px] font-bold ${
                         !delivered
                           ? a.status === "expired"
-                            ? "bg-destructive/10 text-destructive"
+                            ? "bg-destructive/10 text-danger-ink"
                             : a.status === "in_progress"
                               ? "bg-primary-soft text-primary-deep"
                               : "bg-muted text-muted-foreground"
@@ -152,7 +152,7 @@ function Results() {
                             ? "bg-sun/25 text-ink"
                             : passed
                               ? "bg-success/12 text-success"
-                              : "bg-destructive/10 text-destructive"
+                              : "bg-destructive/10 text-danger-ink"
                       }`}
                     >
                       {delivered ? (needsReview ? "يحتاج تصحيح" : passed ? "ناجح" : "لم ينجح") : statusLabel}
@@ -358,7 +358,7 @@ function GradeDialog({
                       {correct != null && correct !== "" && !isEssay && (
                         <p className="flex min-w-0 items-baseline gap-1.5 text-[12px]">
                           <span className="text-muted-foreground">الصحيحة:</span>
-                          <span className={cn("font-bold", right ? "text-success" : "text-destructive")}>
+                          <span className={cn("font-bold", right ? "text-success" : "text-danger-ink")}>
                             {correct}
                           </span>
                         </p>

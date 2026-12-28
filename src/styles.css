@@ -120,6 +120,7 @@
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-success-ink: var(--success-ink);
+  --color-danger-ink: var(--danger-ink);
   --color-warning: var(--warning);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -185,6 +186,7 @@
   --success-foreground: oklch(0.995 0.004 250);
   /* نص أخضر فوق خلفية ناعمة: أغمق من --success عشان يعدّي تباين AA على الأبيض */
   --success-ink: oklch(0.5 0.13 158);
+  --danger-ink: oklch(0.565 0.19 26);
 
   /* ink: dark sections, sidebars */
   --navy: oklch(0.225 0.028 246);
@@ -271,6 +273,7 @@
   --success: oklch(0.725 0.125 158);
   --success-foreground: oklch(0.16 0.02 250);
   --success-ink: oklch(0.78 0.125 158);
+  --danger-ink: oklch(0.76 0.15 25);
 
   /* brand panels keep their identity, lifted just enough to separate from the page */
   --navy: oklch(0.238 0.028 246);

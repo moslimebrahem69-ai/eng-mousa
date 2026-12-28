@@ -175,7 +175,7 @@ function StudentBooksPage() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-xl hover:bg-destructive/10 hover:text-destructive"
+                  className="rounded-xl hover:bg-destructive/10 hover:text-danger-ink"
                   onClick={() => setPreviewUrl(null)}
                   aria-label="إغلاق المعاينة"
                 >
