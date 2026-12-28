@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Empty, ErrorState, Loading } from "@/components/brand";
 import { Card, errMsg } from "@/components/forms";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
@@ -197,6 +198,7 @@ function Runner({
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [askSubmit, setAskSubmit] = useState(false);
   const [deadline, setDeadline] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const pending = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
@@ -414,19 +416,45 @@ function Runner({
               variant="hero"
               className="h-11 flex-1 rounded-xl text-[14px] font-bold"
               disabled={submitting}
-              onClick={() => {
-                const msg =
-                  answered < questions.length
-                    ? `جاوبت ${num(answered)} من ${num(questions.length)}. متأكد إنك عايز تسلّم؟`
-                    : "متأكد إنك عايز تسلّم الاختبار؟";
-                if (confirm(msg)) submit();
-              }}
+              onClick={() => setAskSubmit(true)}
             >
               {submitting ? <Loader2 className="animate-spin" /> : <Send />} تسليم الاختبار
             </Button>
           )}
         </div>
       </div>
+      <Dialog open={askSubmit} onOpenChange={setAskSubmit}>
+        <DialogContent className="max-w-sm rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-right text-[15px] font-extrabold">
+              {answered < questions.length
+                ? `جاوبت ${num(answered)} من ${num(questions.length)}`
+                : "متأكد إنك عايز تسلّم؟"}
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-right text-[12.5px] leading-relaxed text-muted-foreground">
+            {answered < questions.length
+              ? "الأسئلة اللي فاضية هتتحسب غلط. تقدر ترجع تحلها الأول."
+              : "بعد التسليم مش هتقدر تعدّل إجاباتك."}
+          </p>
+          <div className="mt-1 flex gap-2">
+            <Button
+              variant="hero"
+              className="h-11 flex-1 rounded-xl text-[14px] font-bold"
+              disabled={submitting}
+              onClick={() => {
+                setAskSubmit(false);
+                void submit();
+              }}
+            >
+              {submitting ? <Loader2 className="animate-spin" /> : <Send />} سلّم الاختبار
+            </Button>
+            <Button variant="outline" className="h-11 rounded-xl px-4 text-[13px] font-bold" onClick={() => setAskSubmit(false)}>
+              رجوع
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
