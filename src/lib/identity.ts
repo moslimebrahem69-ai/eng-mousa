@@ -14,6 +14,23 @@ export function usernameToEmail(raw: string): string {
   return `${normalizeUsername(raw)}@${INTERNAL_EMAIL_DOMAIN}`;
 }
 
+/**
+ * Egyptian mobile numbers reach us in several shapes: local «01500000016»,
+ * international «+201500000016», or with spaces and dashes from WhatsApp.
+ * Returns the local 11-digit form, or the trimmed input when it is not one.
+ */
+export function normalizeEgyptPhone(raw: string | null | undefined): string {
+  const s = (raw ?? "").replace(/[\s\-()]/g, "").replace(/^00/, "+");
+  if (!s) return "";
+  if (s.startsWith("+20")) return "0" + s.slice(3);
+  if (/^20[0-9]{10}$/.test(s)) return "0" + s.slice(2);
+  return s;
+}
+
+export function isValidEgyptPhone(v: string): boolean {
+  return /^01[0125][0-9]{8}$/.test(v);
+}
+
 export function normalizeAccessCode(raw: string): string {
   return raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
 }

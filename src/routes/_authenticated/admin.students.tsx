@@ -17,7 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
 import { copyStudentForm, errorDetail } from "@/lib/errors";
 import { counted, toArabicDigits } from "@/components/data-viz";
-import { shortName } from "@/lib/identity";
+import { normalizeEgyptPhone, shortName } from "@/lib/identity";
 import { createStudent, resetPassword, setAccountStatus } from "@/lib/accounts.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/students")({
@@ -104,8 +104,8 @@ function Students() {
           ...f,
           gradeId: Number(f.gradeId),
           groupName: f.groupName || null,
-          phone: f.phone.trim() || null,
-          parentPhone: f.parentPhone.trim() || null,
+          phone: normalizeEgyptPhone(f.phone) || null,
+          parentPhone: normalizeEgyptPhone(f.parentPhone) || null,
         },
       });
 
@@ -320,10 +320,11 @@ function Students() {
                   dir="ltr"
                   required
                   inputMode="numeric"
-                  maxLength={11}
-                  pattern="01[0125][0-9]{8}"
+                  maxLength={16}
+                  pattern="(\+?20|0)?1[0125][0-9]{8}"
+                  title="01xxxxxxxxx أو +201xxxxxxxxx"
                   className="h-12 rounded-xl bg-background text-start"
-                  placeholder="01xxxxxxxxx"
+                  placeholder="01xxxxxxxxx أو +201xxxxxxxxx"
                   value={f.phone}
                   onChange={(e) => setF({ ...f, phone: e.target.value })}
                 />
@@ -332,10 +333,11 @@ function Students() {
                 <Input
                   dir="ltr"
                   inputMode="numeric"
-                  maxLength={11}
-                  pattern="01[0125][0-9]{8}"
+                  maxLength={16}
+                  pattern="(\+?20|0)?1[0125][0-9]{8}"
+                  title="01xxxxxxxxx أو +201xxxxxxxxx"
                   className="h-12 rounded-xl bg-background text-start"
-                  placeholder="01xxxxxxxxx"
+                  placeholder="01xxxxxxxxx أو +201xxxxxxxxx"
                   value={f.parentPhone}
                   onChange={(e) => setF({ ...f, parentPhone: e.target.value })}
                 />

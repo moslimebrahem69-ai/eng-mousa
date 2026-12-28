@@ -220,8 +220,12 @@ function Dashboard() {
       {/* stat tiles */}
       <div className="mt-2 grid grid-cols-2 gap-2">
         <div className="rounded-xl border border-border bg-card p-3.5">
-          <div className="text-[34px] font-bold leading-none tracking-tight text-navy md:text-[40px]">
-            <CountUp to={submitted.length} />
+          <div className="flex items-baseline gap-1.5 text-[34px] font-bold leading-none tracking-tight text-navy md:text-[40px]">
+            <CountUp to={submitted?.length ?? 0} />
+            {/* A lone ٠ is a dot; the unit makes the count read as a number. */}
+            <span className="text-[13px] font-semibold text-muted-foreground">
+              {counted(submitted?.length ?? 0, { one: "اختبار", two: "اختبار", few: "اختبارات", many: "اختبار", zero: "اختبار" })}
+            </span>
           </div>
           <p className="mt-1.5 text-[11.5px] font-semibold text-muted-foreground">اختبارات اتعملت</p>
         </div>
