@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { FormError, SubmitButton } from "@/components/form-state";
-import { errorDetail } from "@/lib/errors";
+import { copyAssessmentCreate, errorDetail } from "@/lib/errors";
 import { ChevronLeft, ClipboardList, Plus } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdminHeader, EmptyRow, Num, Panel } from "@/components/admin/kit";
@@ -64,8 +64,8 @@ function Assessments() {
   const term: any = ctx.data.terms.find((t) => t.id === termId);
   const unit: any = term?.units.find((u: any) => u.id === unitId);
 
-  const create = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const create = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (pending) return;
     if (!termId) return toast.error("اختار الترم");
     if ((type === "lesson" || type === "unit") && !unitId) return toast.error("اختار الوحدة");
@@ -88,7 +88,7 @@ function Assessments() {
       if (error) throw error;
       navigate({ to: "/admin/assessment/$id", params: { id: data.id } });
     } catch (err) {
-      setFailure(errorDetail(err));
+      setFailure(errorDetail(err, copyAssessmentCreate));
     } finally {
       setPending(false);
     }
@@ -239,7 +239,7 @@ function Assessments() {
             </Field>
           )}
           {failure && (
-            <FormError title={failure.title} hint={failure.hint} code={failure.code} onRetry={() => setFailure(null)} />
+            <FormError title={failure.title} hint={failure.hint} code={failure.code} onRetry={() => void create()} />
           )}
           <SubmitButton pending={pending} pendingLabel="بنعمل الاختبار…" className="mt-1 h-11 rounded-lg">
             <Plus className="size-4" /> إنشاء ومتابعة

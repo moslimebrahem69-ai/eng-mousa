@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { FormError, SubmitButton } from "@/components/form-state";
-import { errorDetail } from "@/lib/errors";
+import { copyAnnouncementForm, errorDetail } from "@/lib/errors";
 import { Megaphone, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdminHeader, EmptyRow, IconAction, Panel } from "@/components/admin/kit";
@@ -134,7 +134,7 @@ function Announcements() {
               setComposing(false);
               q.refetch();
             } catch (err) {
-              setFailure(errorDetail(err));
+              setFailure(errorDetail(err, copyAnnouncementForm));
             } finally {
               setPending(false);
             }

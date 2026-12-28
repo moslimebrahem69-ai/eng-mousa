@@ -25,7 +25,7 @@ import { Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
 import { bookSignedUrl, bookStorageRef, openBook } from "@/lib/books";
-import { errorMessage, errorDetail } from "@/lib/errors";
+import { copyBookForm, errorDetail, errorMessage } from "@/lib/errors";
 import { arabicText } from "@/lib/text";
 
 export const Route = createFileRoute("/_authenticated/admin/books")({
@@ -146,7 +146,7 @@ function AdminBooks() {
 
       queryClient.invalidateQueries({ queryKey: ["books"] });
     } catch (error) {
-      setFailure(errorDetail(error));
+      setFailure(errorDetail(error, copyBookForm));
     } finally {
       setIsUploading(false);
     }

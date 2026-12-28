@@ -19,7 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
 import { num } from "@/components/data-viz";
 import { parseQuestionBlocks } from "@/lib/assessment-import";
-import { errorMessage, errorDetail } from "@/lib/errors";
+import { copyAssessmentPage, copyQuestionEditor, errorDetail, errorMessage } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authenticated/admin/assessment/$id")({
   head: () => ({ meta: pageMetadata("إعداد الاختبار | Eng Mousa", "تحرير أسئلة الاختبار ومفتاح الإجابة وموعد الإتاحة.", true) }),
@@ -51,6 +51,8 @@ function AssessmentEditor() {
   });
 
   const [s, setS] = useState<any>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveFailure, setSaveFailure] = useState<{ title: string; hint: string; code?: string | undefined } | null>(null);
 
   useEffect(() => {
     if (q.data) setS(q.data.a);
@@ -66,25 +68,32 @@ function AssessmentEditor() {
   if (q.isLoading || !q.data || !s) return <Loading />;
 
   const save = async () => {
-    const { error } = await supabase
-      .from("assessments")
-      .update({
-        title: s.title,
-        instructions: s.instructions,
-        time_limit_minutes: s.time_limit_minutes || null,
-        passing_score: Number(s.passing_score),
-        max_attempts: Number(s.max_attempts),
-        show_results: s.show_results,
-        show_explanations: s.show_explanations,
-        is_published: s.is_published,
-        available_from: s.available_from || null,
-        available_until: s.available_until || null,
-      })
-      .eq("id", id);
-    if (error) toast.error(error.message);
-    else {
-      toast.success("تم الحفظ");
+    if (saving) return;
+    setSaveFailure(null);
+    setSaving(true);
+    try {
+      const { error } = await supabase
+        .from("assessments")
+        .update({
+          title: s.title,
+          instructions: s.instructions,
+          time_limit_minutes: s.time_limit_minutes || null,
+          passing_score: Number(s.passing_score),
+          max_attempts: Number(s.max_attempts),
+          show_results: s.show_results,
+          show_explanations: s.show_explanations,
+          is_published: s.is_published,
+          available_from: s.available_from || null,
+          available_until: s.available_until || null,
+        })
+        .eq("id", id);
+      if (error) throw error;
+      toast.success("تم حفظ الإعدادات");
       q.refetch();
+    } catch (err) {
+      setSaveFailure(errorDetail(err, copyAssessmentPage));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -97,7 +106,7 @@ function AssessmentEditor() {
       options: t === "mcq" ? ["اختيار 1", "اختيار 2", "اختيار 3", "اختيار 4"] : [],
       correct_answer: t === "true_false" ? "صح" : t === "mcq" ? "اختيار 1" : null,
     });
-    if (error) toast.error(error.message);
+    if (error) toast.error(errorMessage(error, "السؤال ما اتضافش، جرّب تاني."));
     else q.refetch();
   };
 
@@ -156,9 +165,12 @@ function AssessmentEditor() {
         <div className="flex flex-wrap gap-2">
           <Button
             onClick={save}
+            disabled={saving}
+            aria-busy={saving || undefined}
             className="rounded-xl font-bold bg-primary text-primary-foreground shadow-lift"
           >
-            حفظ الإعدادات
+            {saving && <RefreshCcw className="mr-2 size-4 animate-spin" />}
+            {saving ? "بيتحفظ…" : "حفظ الإعدادات"}
           </Button>
           <Button
             asChild
@@ -173,6 +185,15 @@ function AssessmentEditor() {
       </div>
 
       <AdminHeader title="إعداد الاختبار" sub={counted(q.data.qs.length, { one: "سؤال واحد", two: "سؤالان", few: "أسئلة", many: "سؤال", zero: "مفيش أسئلة" })} />
+
+      {saveFailure && (
+        <FormError
+          title={saveFailure.title}
+          hint={saveFailure.hint}
+          code={saveFailure.code}
+          onRetry={() => void save()}
+        />
+      )}
 
       <Card className="min-w-0 space-y-4 rounded-xl border-border p-4">
         <Field label="عنوان الاختبار">
@@ -380,7 +401,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
       toast.success(`تم حفظ تعديلات السؤال`);
       onChange();
     } catch (err) {
-      setFailure(errorDetail(err));
+      setFailure(errorDetail(err, copyQuestionEditor));
     } finally {
       setPending(false);
     }
@@ -510,7 +531,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
 
       <div className="mt-4 space-y-2">
         {failure && (
-          <FormError title={failure.title} hint={failure.hint} code={failure.code} onRetry={() => setFailure(null)} />
+          <FormError title={failure.title} hint={failure.hint} code={failure.code} onRetry={() => void save()} />
         )}
         <div className="flex justify-end">
           <SubmitButton

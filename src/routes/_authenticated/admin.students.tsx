@@ -15,7 +15,7 @@ import { ErrorState, Loading, StatusPill } from "@/components/brand";
 import { Field, NativeSelect, errMsg } from "@/components/forms";
 import { supabase } from "@/integrations/supabase/client";
 import { pageMetadata } from "@/lib/seo";
-import { errorDetail } from "@/lib/errors";
+import { copyStudentForm, errorDetail } from "@/lib/errors";
 import { counted, toArabicDigits } from "@/components/data-viz";
 import { shortName } from "@/lib/identity";
 import { createStudent, resetPassword, setAccountStatus } from "@/lib/accounts.functions";
@@ -115,7 +115,7 @@ function Students() {
       qc.invalidateQueries({ queryKey: ["admin-students"] });
       toast.success("تم إضافة الطالب بنجاح!");
     } catch (err) {
-      setFailure(errorDetail(err));
+      setFailure(errorDetail(err, copyStudentForm));
     } finally {
       setPending(false);
     }
