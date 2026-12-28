@@ -99,7 +99,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Stat label="طلاب نشطين" value={d.students} icon={<Users className="size-4" />} />
-        <Stat label="دروس منشورة" value={d.lessons} icon={<BookOpen className="size-4" />} tone="bg-sun/25 text-sun-foreground" />
+        <Stat label="دروس منشورة" value={d.lessons} icon={<BookOpen className="size-4" />} tone="bg-sun/25 text-sun-ink" />
         <Stat label="كتب ومذكرات" value={d.resources} icon={<FileText className="size-4" />} tone="bg-destructive/10 text-destructive" />
         <Stat label="اختبارات منشورة" value={d.asm} icon={<ClipboardList className="size-4" />} tone="bg-surface-2 text-ink" />
       </div>
@@ -147,7 +147,7 @@ export function OverviewView({ data: d }: { data: OverviewData }) {
                   </span>
                   <span
                     className={`shrink-0 rounded-md px-1.5 py-1 text-[11px] font-bold ${
-                      r.grading_status === "needs_review" ? "bg-sun/25 text-sun-foreground" : "bg-primary-soft text-primary-deep"
+                      r.grading_status === "needs_review" ? "bg-sun/25 text-sun-ink" : "bg-primary-soft text-primary-deep"
                     }`}
                   >
                     {r.status !== "submitted"

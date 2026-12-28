@@ -419,7 +419,7 @@ function Students() {
             </div>
           </div>
 
-          <p className="mt-1 rounded-lg bg-sun/20 px-3 py-2 text-[12px] font-semibold leading-relaxed text-sun-foreground">
+          <p className="mt-1 rounded-lg bg-sun/20 px-3 py-2 text-[12px] font-semibold leading-relaxed text-sun-ink">
             كلمة السر دي مش هتظهر تاني. انسخها أو ابعتها للطالب دلوقتي.
           </p>
 

@@ -76,7 +76,7 @@ function Results() {
 
       <div className="grid grid-cols-3 gap-2">
         <Stat label="محاولات" value={rows.length} icon={<ClipboardList className="size-4" />} />
-        <Stat label="المتوسط" value={avg} icon={<TrendingUp className="size-4" />} tone="bg-sun/25 text-sun-foreground" />
+        <Stat label="المتوسط" value={avg} icon={<TrendingUp className="size-4" />} tone="bg-sun/25 text-sun-ink" />
         <Stat label="نجاح" value={passRate} icon={<CheckCircle2 className="size-4" />} tone="bg-success/12 text-success" />
       </div>
 
