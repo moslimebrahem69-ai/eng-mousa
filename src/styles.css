@@ -290,7 +290,7 @@
 }
 
 @utility section-y {
-  padding-block: clamp(2.75rem, 5.5vw, 5rem);
+  padding-block: clamp(2.5rem, 4.4vw, 4.25rem);
 }
 
 @utility hairline {
@@ -476,9 +476,12 @@
   }
 }
 
-/* الأقسام في الصفحة الرئيسية: بتظهر مرة واحدة، ومش بتتردد مع السكرول */
+/* الأقسام في الصفحة الرئيسية: بتظهر مرة واحدة، ومش بتتردد مع السكرول.
+   .reveal للأقسام، و .reveal-item للكروت جوه مجموعة [data-stagger] — نفس الحركة،
+   بس الكروت بتدخل واحدة ورا التانية بتأخير محسوب في useReveal. */
 @media (prefers-reduced-motion: no-preference) {
-  .reveal {
+  .reveal,
+  .reveal-item {
     opacity: 0;
     transform: translateY(var(--rise));
     transition:
@@ -491,6 +494,40 @@
 .reveal-in {
   opacity: 1 !important;
   transform: none !important;
+}
+
+/* ---------- رفع الكروت مع الهوفر ---------- */
+.card-lift {
+  transition:
+    translate var(--dur-3) var(--ease-out),
+    box-shadow var(--dur-3) var(--ease-out),
+    border-color var(--dur-3) var(--ease-out),
+    background-color var(--dur-3) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover,
+  .card-lift:focus-within {
+    translate: 0 -3px;
+  }
+}
+
+/* ---------- الهيرو: الصورة بتتحرك بهدوء مع السكرول ---------- */
+.hero-portrait {
+  will-change: transform;
+  transform: translate3d(0, var(--drift, 0px), 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-portrait {
+    transform: none;
+    will-change: auto;
+  }
+}
+
+/* ---------- أرقام شريط الإحصائيات ---------- */
+.stat-num {
+  font-variant-numeric: tabular-nums;
 }
 
 /* كروت الصفوف في الصفحة الرئيسية ---------- */

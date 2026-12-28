@@ -17,7 +17,9 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         hero: "bg-sun text-sun-foreground shadow-lift hover:brightness-105",
-        glass: "border border-navy-foreground/25 bg-navy-foreground/10 text-navy-foreground backdrop-blur hover:bg-navy-foreground/20",
+        // الزجاج على الهيرو الداكن: الهوفر بيغمّق للتين مش بيفتّح، عشان النص يفضل مقروء
+        glass:
+          "border border-navy-foreground/35 bg-navy-foreground/[0.12] text-navy-foreground backdrop-blur-sm hover:border-primary/70 hover:bg-primary/35 hover:text-white focus-visible:ring-sun active:bg-primary/45",
         whatsapp: "bg-success text-success-foreground shadow-soft hover:brightness-105",
       },
       size: {

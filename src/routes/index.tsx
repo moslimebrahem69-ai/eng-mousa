@@ -34,7 +34,7 @@ import {
   Quote,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { toArabicDigits } from "@/components/data-viz";
+import { CountUp, toArabicDigits } from "@/components/data-viz";
 import { useReveal } from "@/hooks/use-reveal";
 import { Logo } from "@/components/brand";
 import { CONTACT } from "@/lib/identity";
@@ -189,19 +189,39 @@ const NAV = [
   { href: "#contact", label: "تواصل" },
 ];
 
+// شريط الأرقام تحت الهيرو. اللي عنده count بيعدّ لحد ما يوصل، واللي عنده text ثابت.
+const STATS: { v: string; count?: number; suffix?: string; text?: string }[] = [
+  { count: GRADES.length, v: "صفوف دراسية" },
+  { text: "PDF", v: "مذكرات لكل درس" },
+  { count: 100, suffix: "٪", v: "مجانية بدون اشتراك" },
+];
+
 function Home() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [deepScroll, setDeepScroll] = useState(false);
+  const heroImgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 12);
-      setDeepScroll(window.scrollY > 520);
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const y = window.scrollY;
+      setScrolled(y > 12);
+      setDeepScroll(y > 520);
+      // انزلاق هادي لصورة الهيرو: ١٢ بكسل بالكتير، transform بس من غير أي تغيير في الليّاوت
+      const img = heroImgRef.current;
+      if (img) img.style.setProperty("--drift", `${Math.min(y * 0.06, 12).toFixed(1)}px`);
     };
-    onScroll();
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(apply);
+    };
+    apply();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
   }, []);
 
   const spotMove = (e: ReactMouseEvent<HTMLAnchorElement>) => {
@@ -335,12 +355,15 @@ function Home() {
           <h1 className="display-1 max-w-[16ch] text-navy-foreground">
             التكنولوجيا <span className="text-sun">أسهل</span> مما تتخيل
           </h1>
-          <p className="mt-4 max-w-[34ch] text-[14.5px] leading-[1.85] text-navy-foreground/70 md:text-base">
+          <p
+            className="animate-rise mt-4 max-w-[34ch] text-[14.5px] leading-[1.85] text-navy-foreground/70 md:text-base"
+            style={{ animationDelay: "70ms" }}
+          >
             شرح مرتب، مذكرات جاهزة، واختبارات بتصحح نفسها لكل صف من الرابع الابتدائي لتالتة
             الإعدادي.
           </p>
 
-          <div className="mt-6 flex gap-2.5">
+          <div className="animate-rise mt-6 flex gap-2.5" style={{ animationDelay: "140ms" }}>
             <Button asChild size="lg" variant="hero" className="h-13 flex-1 rounded-2xl text-[15px] shadow-lift">
               <Link to="/login">ابدأ رحلتك</Link>
             </Button>
@@ -356,9 +379,10 @@ function Home() {
 
           <div className="relative mx-auto mt-6 h-[248px] w-full max-w-[360px] md:h-[330px]">
             <img
+              ref={heroImgRef}
               src="/portraits/mousa-hero-tech.webp"
               alt="المهندس موسى بخيت، مدرس الكمبيوتر وتكنولوجيا المعلومات"
-              className="absolute inset-x-0 bottom-0 mx-auto h-full w-auto object-contain object-bottom"
+              className="hero-portrait absolute inset-x-0 bottom-0 mx-auto h-full w-auto object-contain object-bottom"
               style={{
                 maskImage: "linear-gradient(to top, transparent 0%, #000 20%)",
                 WebkitMaskImage: "linear-gradient(to top, transparent 0%, #000 20%)",
@@ -376,13 +400,11 @@ function Home() {
           <div className="bg-background pb-1 pt-4">
             <div className="container-page">
               <dl className="grid grid-cols-3 divide-x divide-border rtl:divide-x-reverse">
-                {[
-                  { k: "٦", v: "صفوف دراسية" },
-                  { k: "PDF", v: "مذكرات لكل درس" },
-                  { k: "١٠٠٪", v: "مجانية بدون اشتراك" },
-                ].map((s) => (
+                {STATS.map((s) => (
                   <div key={s.v} className="px-2 text-center">
-                    <dt className="text-[19px] font-bold text-primary md:text-2xl">{s.k}</dt>
+                    <dt className="stat-num text-[19px] font-bold text-primary md:text-2xl">
+                      {s.text ? s.text : <CountUp to={s.count ?? 0} suffix={s.suffix ?? ""} />}
+                    </dt>
                     <dd className="mt-0.5 text-[10.5px] font-semibold text-muted-foreground md:text-[12px]">
                       {s.v}
                     </dd>
@@ -417,7 +439,10 @@ function Home() {
       <section id="how" data-reveal className="reveal section-y scroll-mt-20">
         <div className="container-page">
           <SectionHead kicker="خطوات بسيطة" title="إزاي تبدأ في ٥ خطوات" />
-          <ol className="relative mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-3">
+          <ol
+            data-stagger
+            className="relative mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-3"
+          >
             <span
               className="pointer-events-none absolute inset-x-0 top-[38px] hidden h-px bg-gradient-to-l from-transparent via-border to-transparent lg:block"
               aria-hidden
@@ -425,7 +450,7 @@ function Home() {
             {STEPS.map((s, i) => (
               <li
                 key={s.t}
-                className="relative rounded-2xl border border-border bg-card p-5 shadow-soft transition-shadow hover:shadow-card"
+                className="reveal-item card-lift relative flex flex-col rounded-2xl border border-border bg-card p-5 shadow-soft hover:shadow-card lg:justify-between"
               >
                 <div className="flex items-center justify-between">
                   <span className="grid size-12 place-items-center rounded-xl bg-navy text-navy-foreground">
@@ -435,8 +460,10 @@ function Home() {
                     {toArabicDigits(i + 1)}
                   </span>
                 </div>
-                <p className="mt-4 text-[15px] font-bold text-navy">{s.t}</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{s.d}</p>
+                <div className="mt-4">
+                  <p className="text-[15px] font-bold text-navy">{s.t}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{s.d}</p>
+                </div>
               </li>
             ))}
           </ol>
@@ -453,13 +480,16 @@ function Home() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
+          <div
+            data-stagger
+            className="mt-9 grid gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3"
+          >
             {BENEFITS.map((b) => (
               <div
                 key={b.t}
-                className="group rounded-2xl border border-navy-foreground/10 bg-navy-foreground/[0.04] p-5 transition-colors hover:border-navy-foreground/20 hover:bg-navy-foreground/[0.07]"
+                className="reveal-item card-lift group flex flex-col rounded-2xl border border-navy-foreground/10 bg-navy-foreground/[0.04] p-6 hover:border-navy-foreground/20 hover:bg-navy-foreground/[0.07]"
               >
-                <span className="grid size-11 place-items-center rounded-xl bg-navy-foreground/10 text-sun">
+                <span className="grid size-11 place-items-center rounded-xl bg-navy-foreground/10 text-sun transition-colors group-hover:bg-sun/15">
                   <b.icon className="size-5" />
                 </span>
                 <h3 className="mt-4 text-[15px] font-bold text-navy-foreground">{b.t}</h3>
@@ -471,7 +501,7 @@ function Home() {
           </div>
 
           {/* app install strip */}
-          <div className="mt-10 flex flex-col items-center justify-between gap-5 rounded-2xl border border-navy-foreground/10 bg-navy-foreground/[0.05] p-5 sm:flex-row md:p-6">
+          <div className="mt-8 flex flex-col items-center justify-between gap-5 rounded-2xl border border-navy-foreground/10 bg-navy-foreground/[0.05] p-5 sm:flex-row md:p-6">
             <div className="flex items-center gap-4">
               <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sun text-sun-foreground">
                 <Download className="size-5" />
