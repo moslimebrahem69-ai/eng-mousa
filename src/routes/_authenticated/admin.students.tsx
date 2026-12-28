@@ -220,7 +220,7 @@ function Students() {
                           <button
                             type="button"
                             aria-label={`إجراءات ${s.full_name}`}
-                            className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="grid size-10 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <MoreVertical className="size-4" />
                           </button>
