@@ -764,6 +764,8 @@
 /* ---------- header CTAs: one strong primary, plain text second ---------- */
 .nav-solid {
   position: relative;
+  white-space: nowrap;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   overflow: hidden;
@@ -808,6 +810,7 @@
 }
 .nav-plain {
   position: relative;
+  white-space: nowrap;
   padding: 0.5rem 0.35rem;
   font-size: 13.5px;
   font-weight: 700;
@@ -826,12 +829,20 @@
 .nav-plain:hover::after {
   transform: scaleX(1);
 }
-@media (max-width: 400px) {
+@media (max-width: 420px) {
   .nav-solid {
-    padding: 0.45rem 0.7rem;
-    font-size: 12.5px;
+    padding: 0.4rem 0.6rem;
+    font-size: 12px;
+  }
+  .nav-solid svg {
+    width: 12px;
+    height: 12px;
   }
   .nav-plain {
-    font-size: 12.5px;
+    font-size: 12px;
+    padding-inline: 0.15rem;
+  }
+  header .container-page {
+    gap: 0.4rem;
   }
 }
