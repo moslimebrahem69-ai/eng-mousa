@@ -184,7 +184,7 @@ function AppLayout() {
           </div>
         </header>
 
-        <main className="mx-auto min-h-[calc(100dvh-56px)] max-w-[1240px] px-4 py-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 md:py-7 lg:px-8 lg:pb-14">
+        <main className="mx-auto min-h-[calc(100dvh-56px)] max-w-[1080px] px-4 py-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 md:py-7 lg:px-8 lg:pb-14">
           {me.isLoading ? <Loading /> : <Outlet />}
         </main>
       </div>
