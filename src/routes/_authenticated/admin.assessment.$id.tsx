@@ -270,7 +270,7 @@ function AssessmentEditor() {
           />
         </Field>
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-4">
           <Field label="الوقت (بالدقائق)" hint="اتركه فارغاً ليصبح بدون وقت">
             <Input
               type="number"
@@ -310,7 +310,7 @@ function AssessmentEditor() {
           </Field>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 rounded-xl bg-surface-2/60 p-3 md:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-3 rounded-xl bg-surface-2/60 p-3 md:grid-cols-2">
           <Field label="تاريخ بداية الاختبار (متاح من)">
             <Input
               type="datetime-local"

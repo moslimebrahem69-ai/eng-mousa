@@ -15,8 +15,8 @@ export function Field({
   required?: boolean;
 }) {
   return (
-    <label className="block space-y-1.5">
-      <span className="flex items-center gap-1.5 text-sm font-bold text-ink">
+    <label className="block min-w-0 space-y-1.5">
+      <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm font-bold text-ink">
         {label}
         {required && (
           <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
