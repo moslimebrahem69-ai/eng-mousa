@@ -451,7 +451,7 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
           question_text: x.question_text,
           options: opts,
           correct_answer: x.correct_answer || null,
-          max_marks: Number(x.max_marks),
+          max_marks: Math.max(0.5, Math.min(100, Number(x.max_marks) || 0.5)),
           explanation: x.explanation || null,
         })
         .eq("id", q.id);
@@ -571,7 +571,8 @@ function QuestionEditor({ q, n, onChange }: { q: any; n: number; onChange: () =>
         <Field label="درجة السؤال">
           <Input
             type="number"
-            min={0}
+            min={0.5}
+            max={100}
             step="0.5"
             className="rounded-xl font-bold"
             value={x.max_marks}
