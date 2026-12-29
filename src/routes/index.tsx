@@ -376,7 +376,7 @@ function Home() {
 
           <div className="animate-rise mt-6 flex gap-2.5" style={{ animationDelay: "140ms" }}>
             <Button asChild size="lg" variant="hero" className="h-13 flex-1 rounded-2xl text-[15px] shadow-lift">
-              <Link to="/login">ابدأ رحلتك</Link>
+              <Link to="/signup">إنشاء حساب</Link>
             </Button>
             <Button
               asChild
@@ -384,7 +384,7 @@ function Home() {
               variant="glass"
               className="h-13 flex-1 rounded-2xl text-[15px]"
             >
-              <Link to="/login">تسجيل الدخول</Link>
+              <Link to="/login">تسجيل دخول</Link>
             </Button>
           </div>
 
