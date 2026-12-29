@@ -205,7 +205,7 @@ function Dashboard() {
               >
                 <span className="min-w-0">
                   <span className="block text-[10px] font-bold opacity-70">كمّل من آخر درس</span>
-                  <span className="block truncate text-[12px] font-bold">
+                  <span className="block line-clamp-2 text-[12.5px] font-bold leading-snug">
                     {(lastLesson.lessons as any).title}
                   </span>
                 </span>
@@ -230,8 +230,9 @@ function Dashboard() {
           <p className="mt-1.5 text-[11.5px] font-semibold text-muted-foreground">اختبارات اتعملت</p>
         </div>
         <div className="rounded-xl border border-primary/15 bg-primary-soft p-3.5">
-          <div className="text-[34px] font-bold leading-none tracking-tight text-primary-deep md:text-[40px]">
-            <CountUp to={avg} suffix="٪" />
+          <div className="flex items-baseline gap-1.5 text-[34px] font-bold leading-none tracking-tight text-primary-deep md:text-[40px]">
+            <CountUp to={avg} />
+            <span className="text-[15px] font-semibold text-primary-deep/70">٪</span>
           </div>
           <p className="mt-1.5 text-[11.5px] font-semibold text-primary-deep/70">متوسط الدرجات</p>
         </div>

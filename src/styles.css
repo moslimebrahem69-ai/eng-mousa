@@ -534,14 +534,15 @@
   animation: route-enter var(--motion-enter) var(--ease-enter) both;
 }
 
+/* Fade only. A transform here — even an identity matrix left by fill-mode —
+   makes this wrapper the containing block for position:fixed, which dropped the
+   student tab bar to the bottom of the document instead of the screen. */
 @keyframes route-enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 

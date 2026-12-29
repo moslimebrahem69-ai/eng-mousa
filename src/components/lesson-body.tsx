@@ -1,3 +1,5 @@
+import type { ReactElement } from "react";
+
 /**
  * Renders a lesson body.
  *
@@ -74,6 +76,64 @@ function CodeBlock({ lines }: { lines: string[] }) {
   );
 }
 
+/* العناوين جوه الشرح: السطور اللي زي "المطلوب: ..." أو "خطوات الحل" كانت بتطلع
+   بنفس شكل باقي الكلام، فالدرس بيبقى كتلة واحدة مفيش فيها حاجة تتقري بسرعة. */
+const AR_LABEL = /^([\u0600-\u06FF][\u0600-\u06FF\s]{1,24})\s*:\s*(\S.*)$/;
+const HEADING_START =
+  /^(أهداف|الهدف|المطلوب|نشاط|تدريب|ملاحظة|ملحوظة|خطوات|مثال|الكود|الواجب|تطبيق|تمهيد|مقدمة|الخلاصة|ملخص|تعريف|سؤال|إجابة|الحل|الناتج|النتيجة)\b/;
+
+function headingKind(line: string): "h" | "label" | null {
+  const t = line.trim();
+  if (!t || t.length > 80) return null;
+  if (AR_LABEL.test(t)) return "label";
+  if (t.length <= 45 && !t.endsWith(".") && (t.endsWith(":") || HEADING_START.test(t))) return "h";
+  return null;
+}
+
+function ProseBlock({ lines }: { lines: string[] }) {
+  const out: ReactElement[] = [];
+  let buf: string[] = [];
+  const flush = () => {
+    if (!buf.length) return;
+    out.push(
+      <p key={`p${out.length}`} className="mb-2.5 whitespace-pre-line text-[15px] leading-[2] text-ink/90">
+        {buf.join("\n")}
+      </p>,
+    );
+    buf = [];
+  };
+  lines.forEach((raw, i) => {
+    const t = raw.trim();
+    if (!t) {
+      buf.push(raw);
+      return;
+    }
+    const kind = headingKind(raw);
+    if (kind === "h") {
+      flush();
+      out.push(
+        <h3 key={`h${i}`} className="mb-1.5 mt-4 text-[14.5px] font-bold text-primary-deep">
+          {t}
+        </h3>,
+      );
+      return;
+    }
+    if (kind === "label") {
+      flush();
+      const m = t.match(AR_LABEL)!;
+      out.push(
+        <p key={`l${i}`} className="mb-2.5 text-[15px] leading-[2] text-ink/90">
+          <span className="font-bold text-primary-deep">{(m[1] ?? "").trim()}:</span> {m[2] ?? ""}
+        </p>,
+      );
+      return;
+    }
+    buf.push(raw);
+  });
+  flush();
+  return <>{out}</>;
+}
+
 export function LessonBody({ text, className }: { text: string; className?: string }) {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   const blocks: ({ kind: "p"; lines: string[] } | { kind: "code"; lines: string[] })[] = [];
@@ -105,12 +165,7 @@ export function LessonBody({ text, className }: { text: string; className?: stri
         b.kind === "code" ? (
           <CodeBlock key={i} lines={b.lines} />
         ) : (
-          <p
-            key={i}
-            className="whitespace-pre-line text-[15px] leading-[2] text-ink/90"
-          >
-            {b.lines.join("\n")}
-          </p>
+          <ProseBlock key={i} lines={b.lines} />
         ),
       )}
     </div>
