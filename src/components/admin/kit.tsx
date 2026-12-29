@@ -31,7 +31,7 @@ export function AdminHeader({
         <h1 className="text-[19px] font-bold leading-tight text-ink">{title}</h1>
         {sub && <p className="mt-0.5 text-[12px] font-semibold text-muted-foreground">{sub}</p>}
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }

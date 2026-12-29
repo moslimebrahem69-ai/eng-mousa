@@ -64,7 +64,7 @@ function AdminLayout() {
   ];
 
   return (
-    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[268px_minmax(0,1fr)]">
+    <div className="min-h-dvh overflow-x-clip bg-background lg:grid lg:grid-cols-[268px_minmax(0,1fr)]">
       <aside className="border-b border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-b-0 lg:border-l">
         <div className="flex items-center justify-between px-4 py-3 lg:block lg:px-5 lg:py-6">
           <Logo light />
@@ -76,7 +76,7 @@ function AdminLayout() {
           </div>
         </div>
         <nav
-          className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:gap-0.5 lg:pb-6"
+          className="no-scrollbar flex min-w-0 gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:gap-0.5 lg:pb-6"
           aria-label="لوحة التحكم"
         >
           {items.map((i) => (
